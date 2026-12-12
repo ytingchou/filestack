@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>檔棧 FileStack</title>
+<style>
+:root{
+  --bg:#191b20; --panel:#21242b; --panel2:#282c35; --panel3:#303541;
+  --border:#383d49; --text:#e6e8ee; --muted:#9aa1b1; --accent:#4f8cff;
+  --accent2:#38c6a5; --danger:#f26d6d; --warn:#e8a13a; --sel:#274b7a;
+  --selBorder:#4f8cff; --input:#14161b; --hover:#2c303b; --shadow:0 10px 34px rgba(0,0,0,.5);
+  --radius:10px;
+}
+body.light{
+  --bg:#eef0f4; --panel:#ffffff; --panel2:#f4f6fa; --panel3:#e8ecf3;
+  --border:#d6dbe4; --text:#23262e; --muted:#68707f; --accent:#2563eb;
+  --accent2:#0a8a6d; --danger:#d64545; --sel:#cfe2ff; --input:#ffffff;
+  --hover:#e9edf5; --shadow:0 10px 30px rgba(30,40,70,.18);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;font-size:14px;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:13px;font-family:inherit;transition:background .12s,border-color .12s,transform .05s}
+button:hover{background:var(--hover);border-color:var(--muted)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.12)}
+button.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+button.iconBtn{padding:5px 8px;min-width:32px}
+button.on{background:var(--sel);border-color:var(--accent);color:var(--text)}
+input,select,textarea{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:13px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- workspace bar ---------- */
+#wsbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border-bottom:1px solid var(--border)}
+.logo{font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.logo span{color:var(--accent2)}
+#wsChips{display:flex;gap:6px;align-items:center;overflow-x:auto;flex:1;padding:2px}
+.wsChip{display:flex;align-items:center;gap:7px;padding:5px 13px;border-radius:20px;background:var(--panel2);border:1px solid var(--border);cursor:pointer;white-space:nowrap;font-weight:600;transition:all .15s}
+.wsChip:hover{border-color:var(--muted);transform:translateY(-1px)}
+.wsChip.active{background:var(--sel);border-color:var(--accent);box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.wsChip .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.wsChip .cnt{color:var(--muted);font-size:11px;font-weight:400}
+.spacer{flex:1}
+
+/* ---------- tab bar ---------- */
+#tabbar{display:flex;align-items:flex-end;gap:4px;padding:6px 10px 0;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto;min-height:40px}
+.tab{display:flex;align-items:center;gap:7px;padding:7px 10px 8px;background:var(--panel2);border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap;max-width:220px;position:relative;transition:background .12s}
+.tab:hover{background:var(--hover)}
+.tab.active{background:var(--bg);border-color:var(--muted);box-shadow:0 -3px 10px rgba(0,0,0,.25)}
+.tab.inSplit{outline:1px dashed var(--accent2);outline-offset:-3px}
+.tab .tIcon{flex:none}
+.tab .tName{overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:13px}
+.tab .tClose{flex:none;width:18px;height:18px;line-height:16px;text-align:center;border-radius:50%;color:var(--muted);font-size:12px}
+.tab .tClose:hover{background:var(--danger);color:#fff}
+.tab.pinned{max-width:64px;padding-left:12px;padding-right:12px}
+.tab.pinned .tName{display:none}
+.tab.dragOver{box-shadow:inset 3px 0 0 var(--accent)}
+.groupChip{display:flex;align-items:center;gap:6px;padding:5px 11px;margin-bottom:5px;border-radius:14px;cursor:pointer;font-size:12.5px;font-weight:700;color:#14161b;white-space:nowrap;transition:filter .12s,transform .12s}
+.groupChip:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.groupChip .gCnt{opacity:.75;font-weight:600}
+.groupChip.dragOver{outline:2px dashed #fff;outline-offset:2px}
+#btnNewTab{margin-bottom:4px;border-radius:50%;width:30px;height:30px;padding:0;font-size:17px;line-height:1;flex:none}
+
+/* ---------- toolbar ---------- */
+#toolbar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+#toolbar .sep{width:1px;height:22px;background:var(--border);margin:0 3px}
+#toolbar .lbl{color:var(--muted);font-size:12px}
+
+/* ---------- main layout ---------- */
+#main{flex:1;display:flex;min-height:0}
+#sidebar{width:232px;flex:none;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:10px 8px}
+#sidebar.hidden{display:none}
+.secTitle{font-size:11px;letter-spacing:.14em;color:var(--muted);margin:14px 6px 6px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.secTitle:first-child{margin-top:2px}
+.secTitle .grow{flex:1}
+.secTitle button{padding:0 6px;font-size:12px;border:none;background:none;color:var(--muted)}
+.secTitle button:hover{color:var(--text)}
+.sideItem{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.sideItem:hover{background:var(--hover)}
+.sideItem .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.sideItem .hk{color:var(--muted);font-size:11px;font-family:Consolas,monospace}
+.sideItem .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.sideGroup{font-weight:700;font-size:12.5px;padding:6px 9px 2px;display:flex;gap:7px;align-items:center}
+.driveBar{height:5px;background:var(--panel3);border-radius:3px;margin:3px 9px 7px;overflow:hidden}
+.driveBar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px}
+.driveMeta{color:var(--muted);font-size:11px;padding:0 9px 4px}
+
+.pane{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.pane.focused{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+#paneB{display:none;border-left:1px solid var(--border)}
+#paneB.show{display:flex}
+.paneHead{display:flex;align-items:center;gap:5px;padding:7px 10px;border-bottom:1px solid var(--border);background:var(--panel)}
+.navBtn{padding:4px 9px;font-size:14px}
+.navBtn:disabled{opacity:.35;cursor:default}
+.crumbs{flex:1;display:flex;align-items:center;gap:2px;background:var(--input);border:1px solid var(--border);border-radius:8px;padding:3px 8px;overflow-x:auto;white-space:nowrap;min-width:80px;cursor:text}
+.crumb{padding:2px 7px;border-radius:6px;cursor:pointer;font-weight:600}
+.crumb:hover{background:var(--hover)}
+.crumbSep{color:var(--muted);font-size:11px}
+.addrInput{flex:1;min-width:80px}
+.filterInput{width:150px;flex:none}
+.paneBody{flex:1;overflow:auto;position:relative;outline:none}
+.paneBody:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+
+/* list view */
+.listHead,.row{display:grid;grid-template-columns:minmax(220px,1fr) 110px 150px 110px;gap:10px;align-items:center;padding:0 14px}
+.listHead{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:700;z-index:2;height:32px}
+.listHead div{cursor:pointer;white-space:nowrap}
+.listHead div:hover{color:var(--text)}
+.row{height:36px;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--border) 45%,transparent);border-radius:6px;margin:1px 6px;padding:0 8px}
+.row:hover{background:var(--hover)}
+.row.selected{background:var(--sel);box-shadow:inset 0 0 0 1px var(--selBorder)}
+.row .nameCell{display:flex;align-items:center;gap:10px;overflow:hidden}
+.row .fIcon{font-size:18px;flex:none;width:24px;text-align:center}
+.row .fName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}
+.row .cell{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.hiddenFile{opacity:.55}
+/* grid view */
+.gridWrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 8px 10px;text-align:center;cursor:pointer;transition:all .13s}
+.card:hover{border-color:var(--muted);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.card.selected{background:var(--sel);border-color:var(--selBorder)}
+.card .gIcon{font-size:38px;line-height:1.15}
+.card .gName{font-size:12.5px;font-weight:600;margin-top:6px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .gMeta{color:var(--muted);font-size:11px;margin-top:3px}
+.emptyState{text-align:center;color:var(--muted);padding:64px 30px;line-height:1.9}
+.emptyState .big{font-size:52px}
+.emptyState h3{color:var(--text);margin:8px 0 4px}
+.emptyState .ops{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+/* preview */
+#preview{width:340px;flex:none;background:var(--panel);border-left:1px solid var(--border);overflow-y:auto;display:none;flex-direction:column}
+#preview.show{display:flex}
+#previewHead{padding:10px 14px;border-bottom:1px solid var(--border);font-weight:700;display:flex;gap:8px;align-items:center}
+#previewHead .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#previewBody{padding:14px 16px;line-height:1.75;word-break:break-word;user-select:text}
+#previewBody img{max-width:100%;border-radius:8px;box-shadow:var(--shadow)}
+#previewBody pre.code{background:var(--input);border:1px solid var(--border);padding:12px;border-radius:8px;overflow-x:auto;font-family:Consolas,"Microsoft JhengHei",monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+.md h1{font-size:23px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.md h2{font-size:19px;border-bottom:1px solid var(--border);padding-bottom:4px}
+.md h3{font-size:16px}.md h4{font-size:14.5px}
+.md code{background:var(--panel3);padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:12.5px}
+.md pre{background:var(--input);border:1px solid var(--border);padding:12px;border-radius:8px;overflow-x:auto}
+.md pre code{background:none;padding:0}
+.md blockquote{border-left:4px solid var(--accent2);margin:10px 0;padding:2px 12px;color:var(--muted);background:var(--panel2);border-radius:0 8px 8px 0}
+.md table{border-collapse:collapse;margin:10px 0;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--border);padding:5px 10px;font-size:13px}
+.md th{background:var(--panel2)}
+.md a{color:var(--accent)}
+.md hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+.md .imgNote{background:var(--panel2);border:1px dashed var(--border);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:12.5px}
+.infoTable{width:100%;border-collapse:collapse;font-size:13px}
+.infoTable td{padding:5px 4px;border-bottom:1px solid var(--border);vertical-align:top}
+.infoTable td:first-child{color:var(--muted);width:84px;white-space:nowrap}
+.truncNote{background:#4a3517;color:#ffd9a0;border-radius:8px;padding:7px 11px;font-size:12.5px;margin-bottom:10px}
+body.light .truncNote{background:#fff4e0;color:#7a5200}
+
+/* status bar */
+#statusbar{display:flex;gap:16px;align-items:center;padding:5px 14px;background:var(--panel);border-top:1px solid var(--border);color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
+#statusbar .grow{flex:1}
+#saveState{color:var(--accent2)}
+
+/* context menu / toast */
+#ctxMenu{position:fixed;z-index:200;background:var(--panel2);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);padding:5px;min-width:220px;display:none;animation:pop .1s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(-3px)}to{opacity:1;transform:none}}
+.ctxItem{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:7px;cursor:pointer;font-size:13px}
+.ctxItem:hover{background:var(--sel)}
+.ctxItem.danger{color:var(--danger)}
+.ctxItem.disabled{opacity:.4;cursor:default}
+.ctxItem .hk{margin-left:auto;color:var(--muted);font-size:11.5px;font-family:Consolas,monospace;padding-left:18px}
+.ctxSep{height:1px;background:var(--border);margin:5px 8px}
+#toast{position:fixed;bottom:46px;left:50%;transform:translateX(-50%);background:#2b2f38;color:#fff;padding:10px 18px;border-radius:10px;display:none;gap:12px;align-items:center;box-shadow:var(--shadow);z-index:300;max-width:88vw}
+#toast.show{display:flex;animation:pop .15s ease}
+#toast.err{background:#5a2626}
+
+/* overlays & dialogs */
+.overlay{position:fixed;inset:0;background:rgba(8,10,14,.58);display:none;align-items:flex-start;justify-content:center;z-index:150;backdrop-filter:blur(2px)}
+.overlay.show{display:flex}
+.dialog{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px 26px;width:560px;max-width:94vw;max-height:88vh;overflow-y:auto;margin-top:7vh;box-shadow:var(--shadow);animation:pop .14s ease;line-height:1.65}
+.dialog.wide{width:820px}
+.dialog h2{margin:0 0 6px;font-size:18px}
+.dialog .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.dialog .ops{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.dialog label.row{display:flex;align-items:center;gap:9px;margin:10px 0;cursor:pointer}
+.dialog textarea{width:100%;min-height:110px;font-family:Consolas,monospace;font-size:12px;resize:vertical}
+.dialog input[type=text]{width:100%}
+.kbd{background:var(--panel3);border:1px solid var(--muted);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-family:Consolas,monospace;font-size:12px;white-space:nowrap}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .1s}
+.swatch:hover{transform:scale(1.15)}
+.swatch.sel{border-color:var(--text)}
+.emojiRow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.emojiRow button{font-size:18px;padding:4px 9px}
+.emojiRow button.sel{border-color:var(--accent);background:var(--sel)}
+.mgrRow{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:9px;margin-bottom:7px;background:var(--panel2)}
+.mgrRow .grow{flex:1;min-width:0}
+.mgrRow .path{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgrRow button{padding:3px 9px;font-size:12px}
+
+/* palette */
+#palette{margin-top:9vh;width:640px;max-width:94vw;background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;animation:pop .13s ease}
+#paletteInput{width:100%;border:none;border-radius:0;padding:16px 20px;font-size:16px;background:var(--panel)}
+#paletteInput:focus{box-shadow:none}
+#paletteList{max-height:52vh;overflow-y:auto;padding:6px;border-top:1px solid var(--border)}
+.palItem{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;cursor:pointer}
+.palItem.sel{background:var(--sel)}
+.palItem .pIcon{font-size:17px;flex:none;width:24px;text-align:center}
+.palItem .pMain{flex:1;min-width:0}
+.palItem .pName{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palItem .pSub{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palItem .pKind{color:var(--muted);font-size:11px;border:1px solid var(--border);padding:1px 8px;border-radius:10px;flex:none}
+.palEmpty{padding:26px;text-align:center;color:var(--muted)}
+
+/* board */
+#boardOverlay{align-items:stretch;justify-content:stretch}
+#board{flex:1;margin:22px;background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow-y:auto;padding:24px 28px;animation:pop .15s ease}
+#board h2{margin:0;font-size:21px}
+.boardSec{margin-top:22px}
+.boardSec>h3{margin:0 0 10px;font-size:13px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.boardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.boardCard{background:var(--panel2);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:13px;padding:14px 16px;cursor:pointer;transition:all .14s}
+.boardCard:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.32);border-color:var(--muted)}
+.boardCard .bTitle{font-weight:750;font-size:15px;display:flex;gap:8px;align-items:center}
+.boardCard .bMeta{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.65;word-break:break-all}
+.boardCard .bTabs{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.miniChip{font-size:11.5px;background:var(--panel3);border:1px solid var(--border);border-radius:11px;padding:1px 9px;cursor:pointer}
+.miniChip:hover{border-color:var(--accent)}
+
+/* shortcuts */
+.scTable{width:100%;border-collapse:collapse}
+.scTable td{padding:6px 8px;border-bottom:1px solid var(--border);font-size:13.5px}
+.scTable td:first-child{width:230px}
+.scCat{font-weight:800;margin:18px 0 6px;color:var(--accent2)}
+.small{font-size:12.5px;color:var(--muted);line-height:1.7}
+hr.sep{border:none;border-top:1px solid var(--border);margin:14px 0}
+</style>
+</head>
+<body>
+<header id="wsbar">
+  <div class="logo">🗂️ 檔棧 <span>FileStack</span></div>
+  <div id="wsChips"></div>
+  <button id="btnAddWs" class="iconBtn" title="新增工作區">＋</button>
+  <button id="btnBoard" title="工作板：白板式總覽（Ctrl+Shift+B）">▦ 工作板</button>
+  <button id="btnPalette" title="快速跳轉（Ctrl+P / Ctrl+K）">⌘ 跳轉</button>
+  <button id="btnShortcuts" class="iconBtn" title="全部快捷鍵（Ctrl+/ 或 ?）">⌨</button>
+  <button id="btnSettings" class="iconBtn" title="設定、匯出匯入、備份">⚙</button>
+</header>
+<nav id="tabbar"></nav>
+<div id="toolbar">
+  <button id="tbNewFolder" title="新增資料夾（Ctrl+Shift+N）">📁＋ 資料夾</button>
+  <button id="tbNewFile" title="新增檔案">📄＋ 檔案</button>
+  <div class="sep"></div>
+  <button id="tbRename" title="重新命名（F2）">✏️ 改名</button>
+  <button id="tbCopy" title="複製（Ctrl+C）">⧉ 複製</button>
+  <button id="tbCut" title="剪下（Ctrl+X）">✂ 剪下</button>
+  <button id="tbPaste" title="貼上（Ctrl+V）">📋 貼上</button>
+  <button id="tbDelete" title="移到資源回收筒（Delete）">🗑 刪除</button>
+  <div class="sep"></div>
+  <button id="tbBookmark" title="把目前資料夾加入書籤（Ctrl+D）">⭐ 書籤</button>
+  <button id="tbQuick" title="把目前資料夾加入快速位置">⚡ 快速位置</button>
+  <div class="sep"></div>
+  <button id="tbView" title="切換清單／格狀檢視">▦ 檢視</button>
+  <label class="lbl">排序</label>
+  <select id="tbSort">
+    <option value="name">名稱</option><option value="size">大小</option>
+    <option value="date">修改日期</option><option value="type">類型</option>
+  </select>
+  <button id="tbSortDir" class="iconBtn" title="遞增／遞減">↑</button>
+  <div class="sep"></div>
+  <button id="tbSplit" title="雙窗格分割（Ctrl+\）">◫ 雙窗格</button>
+  <button id="tbCopyOther" title="複製選取項目到另一窗格（Ctrl+Shift+C）">➡⧉ 複製到另一側</button>
+  <button id="tbMoveOther" title="移動選取項目到另一窗格（Ctrl+Shift+M）">➡✂ 移動到另一側</button>
+  <button id="tbPreview" title="預覽窗格（Ctrl+Shift+P）">👁 預覽</button>
+  <button id="tbHidden" title="顯示／隱藏隱藏檔案（Ctrl+H）">👻 隱藏檔</button>
+  <button id="tbSidebar" title="側邊欄（Ctrl+B）">☰</button>
+</div>
+<div id="main">
+  <aside id="sidebar"></aside>
+  <section class="pane" id="paneA"></section>
+  <section class="pane" id="paneB"></section>
+  <aside id="preview">
+    <div id="previewHead"><span class="grow" id="previewTitle">預覽</span>
+      <button id="previewOpen" class="iconBtn" title="用預設程式開啟">↗</button></div>
+    <div id="previewBody"></div>
+  </aside>
+</div>
+<footer id="statusbar">
+  <span id="statusMain">就緒</span><span class="grow"></span>
+  <span id="statusClip"></span><span id="saveState"></span><span id="statusVer"></span>
+</footer>
+
+<div id="ctxMenu"></div>
+<div id="toast"></div>
+<div class="overlay" id="modalOverlay"><div class="dialog" id="modalBox"></div></div>
+<div class="overlay" id="paletteOverlay"><div id="palette">
+  <input id="paletteInput" placeholder="跳轉到… 輸入名稱或路徑（書籤／快速位置／分頁／工作區／最近位置）">
+  <div id="paletteList"></div>
+</div></div>
+<div class="overlay" id="boardOverlay"><div id="board"></div></div>
+
+<script>
+"use strict";
+/* ================= PURE FUNCTIONS (unit-tested, no DOM) ================= */
+// ==PURE-BEGIN==
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtSize(n){
+  if(n==null||n<0)return "—";
+  const u=["B","KB","MB","GB","TB"];let i=0,v=n;
+  while(v>=1024&&i<u.length-1){v/=1024;i++}
+  return (i===0?String(v):v.toFixed(v>=100?0:1))+" "+u[i];
+}
+function fmtDate(ms){
+  if(!ms)return "—";
+  const d=new Date(ms),p=x=>String(x).padStart(2,"0");
+  return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function pathBase(p){
+  if(p==="::pc")return "本機";
+  const s=String(p||"").replace(/[\\/]+$/,"");
+  const i=Math.max(s.lastIndexOf("\\"),s.lastIndexOf("/"));
+  return i>=0?s.slice(i+1):s;
+}
+function parentOf(p){
+  if(!p||p==="::pc")return "";
+  const s=String(p).replace(/[\\/]+$/,"");
+  if(/^[A-Za-z]:$/.test(s))return "::pc";
+  const i=Math.max(s.lastIndexOf("\\"),s.lastIndexOf("/"));
+  if(i<0)return "";
+  const par=s.slice(0,i);
+  if(/^[A-Za-z]:$/.test(par))return par+"\\";
+  return par||"\\";
+}
+function crumbsOf(p){
+  if(p==="::pc")return [{label:"🖥️ 本機",path:"::pc"}];
+  const out=[{label:"🖥️ 本機",path:"::pc"}];
+  const s=String(p||"").replace(/\//g,"\\");
+  const parts=s.split("\\").filter(x=>x!=="");
+  let acc="";
+  parts.forEach((part,i)=>{
+    if(i===0&&/^[A-Za-z]:$/.test(part)){acc=part+"\\";out.push({label:part,path:acc});}
+    else{acc=(acc.endsWith("\\")?acc:acc+"\\")+part;out.push({label:part,path:acc});}
+  });
+  return out;
+}
+function fuzzyScore(query,text){
+  query=String(query||"").toLowerCase();text=String(text||"").toLowerCase();
+  if(!query)return 1;
+  let qi=0,score=0,prevMatch=-2;
+  for(let i=0;i<text.length&&qi<query.length;i++){
+    if(text[i]===query[qi]){
+      score+=1;
+      if(i===prevMatch+1)score+=2;                       // consecutive
+      if(i===0||" \\/_-.".includes(text[i-1]))score+=3;  // word boundary
+      prevMatch=i;qi++;
+    }
+  }
+  if(qi<query.length)return -1;
+  score-=Math.floor(Math.max(0,prevMatch+1-query.length)/4); // gap penalty
+  if(text.includes(query))score+=10;
+  if(text.startsWith(query))score+=6;
+  return score;
+}
+const GROUP_COLORS=["#9aa1b1","#5b8def","#e06c6c","#e8c33a","#4caf7d","#e87fb0","#9b7fe8","#3ab8c9","#e8933a"];
+const EXT_ICONS={
+  folder:"📁",drive:"💾",pc:"🖥️",
+  md:"📝",markdown:"📝",txt:"📄",log:"📄",pdf:"📕",doc:"📘",docx:"📘",xls:"📗",xlsx:"📗",csv:"📗",
+  ppt:"📙",pptx:"📙",png:"🖼️",jpg:"🖼️",jpeg:"🖼️",gif:"🖼️",webp:"🖼️",bmp:"🖼️",svg:"🎨",ico:"🎨",
+  mp3:"🎵",wav:"🎵",flac:"🎵",mp4:"🎬",mkv:"🎬",mov:"🎬",avi:"🎬",zip:"🗜️",rar:"🗜️","7z":"🗜️",tar:"🗜️",gz:"🗜️",
+  exe:"⚙️",msi:"⚙️",dll:"🧩",js:"🟨",ts:"🟦",json:"🧾",html:"🌐",css:"🎨",go:"🐹",py:"🐍",rs:"🦀",
+  java:"☕",c:"🔧",cpp:"🔧",h:"🔧",sh:"💲",bat:"💲",ps1:"💲",yml:"🧾",yaml:"🧾",toml:"🧾",ini:"🧾",xml:"🧾",
+  sql:"🗄️",db:"🗄️",sqlite:"🗄️",ttf:"🔤",otf:"🔤",iso:"💿",lnk:"🔗",url:"🔗"
+};
+function iconFor(entry){
+  if(entry.path==="::pc")return EXT_ICONS.pc;
+  if(entry.isDir)return entry.total!=null?EXT_ICONS.drive:EXT_ICONS.folder;
+  return EXT_ICONS[entry.ext]||"📄";
+}
+const MD_EXTS=["md","markdown","mdx"];
+const IMG_EXTS=["png","jpg","jpeg","gif","webp","bmp","svg","ico"];
+const TEXT_EXTS=["txt","log","json","js","ts","jsx","tsx","html","css","go","py","rs","java","c","cpp","h","hpp","cs","sh","bat","ps1","yml","yaml","toml","ini","cfg","xml","csv","sql","gitignore","env","vue","rb","php","swift","kt"];
+function mdInline(s){
+  s=esc(s);
+  s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
+  s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,alt,src)=>
+    '<span class="imgNote">🖼️ 圖片：'+alt+'（'+src+'）— 預覽不載入外部／相對圖片，點選該圖片檔即可預覽</span>');
+  s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" data-extlink="1">$1</a>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/__([^_]+)__/g,"<strong>$1</strong>");
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+  s=s.replace(/~~([^~]+)~~/g,"<del>$1</del>");
+  return s;
+}
+function mdToHtml(md){
+  const lines=String(md||"").replace(/\r\n?/g,"\n").split("\n");
+  let html="",i=0,inList=null;
+  const closeList=()=>{if(inList){html+="</"+inList+">";inList=null;}};
+  while(i<lines.length){
+    const line=lines[i];
+    if(/^```/.test(line)){
+      closeList();let code="";i++;
+      while(i<lines.length&&!/^```/.test(lines[i])){code+=lines[i]+"\n";i++;}
+      i++;html+="<pre><code>"+esc(code.replace(/\n$/,""))+"</code></pre>";continue;
+    }
+    if(/^\s*$/.test(line)){closeList();i++;continue;}
+    const h=line.match(/^(#{1,6})\s+(.*)$/);
+    if(h){closeList();const n=h[1].length;html+="<h"+n+">"+mdInline(h[2])+"</h"+n+">";i++;continue;}
+    if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){closeList();html+="<hr>";i++;continue;}
+    if(/^\s*>/.test(line)){
+      closeList();let q="";
+      while(i<lines.length&&/^\s*>/.test(lines[i])){q+=lines[i].replace(/^\s*>\s?/,"")+" ";i++;}
+      html+="<blockquote>"+mdInline(q.trim())+"</blockquote>";continue;
+    }
+    // table: header |---| separator
+    if(line.includes("|")&&i+1<lines.length&&/^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i+1])&&lines[i+1].includes("-")){
+      closeList();
+      const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      html+="<table><thead><tr>"+cells(line).map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+      i+=2;
+      while(i<lines.length&&lines[i].includes("|")&&!/^\s*$/.test(lines[i])){
+        html+="<tr>"+cells(lines[i]).map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>";i++;
+      }
+      html+="</tbody></table>";continue;
+    }
+    const task=line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.*)$/);
+    if(task){
+      if(inList!=="ul"){closeList();html+="<ul>";inList="ul";}
+      const done=task[1].toLowerCase()==="x";
+      html+='<li style="list-style:none;margin-left:-18px"><input type="checkbox" disabled'+(done?" checked":"")+"> "+
+        (done?"<del>"+mdInline(task[2])+"</del>":mdInline(task[2]))+"</li>";
+      i++;continue;
+    }
+    const ul=line.match(/^\s*[-*+]\s+(.*)$/);
+    if(ul){if(inList!=="ul"){closeList();html+="<ul>";inList="ul";}html+="<li>"+mdInline(ul[1])+"</li>";i++;continue;}
+    const ol=line.match(/^\s*\d+[.)]\s+(.*)$/);
+    if(ol){if(inList!=="ol"){closeList();html+="<ol>";inList="ol";}html+="<li>"+mdInline(ol[1])+"</li>";i++;continue;}
+    closeList();
+    let para=line;i++;
+    while(i<lines.length&&!/^\s*$/.test(lines[i])&&!/^(#{1,6}\s|```|\s*>|\s*[-*+]\s|\s*\d+[.)]\s)/.test(lines[i])){
+      para+=" "+lines[i].trim();i++;
+    }
+    html+="<p>"+mdInline(para)+"</p>";
+  }
+  closeList();
+  return html;
+}
+function parseHotkey(str){
+  if(!str)return null;
+  const parts=String(str).split("+").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const key=parts[parts.length-1];
+  if(!key||["ctrl","alt","shift","meta"].includes(key))return null;
+  return {ctrl:parts.includes("ctrl"),alt:parts.includes("alt"),
+          shift:parts.includes("shift"),key:key};
+}
+function hotkeyMatches(hk,e){
+  if(!hk)return false;
+  return !!e.ctrlKey===hk.ctrl&&!!e.altKey===hk.alt&&!!e.shiftKey===hk.shift&&
+    String(e.key||"").toLowerCase()===hk.key;
+}
+// ==PURE-END==
+
+/* ================= STATE ================= */
+let INFO=null, S=null;
+let focusedPane="a";               // 'a' | 'b'
+const entryCache=new Map();        // tabId -> {path,entries,error}
+const paneFilter={a:"",b:""};
+const paneAnchor={a:-1,b:-1};
+const paneFocusIdx={a:-1,b:-1};
+let clipboard={mode:null,paths:[]}; // internal file clipboard
+let saveTimer=null, previewTimer=null, previewPath=null;
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function defaultSettings(){
+  return {theme:"dark",showHidden:false,preview:true,sidebar:true,
+    confirmDelete:true,defaultView:"list",defaultSort:"name",
+    autostart:false,closeToTray:false};
+}
+function newTab(path,opts){
+  opts=opts||{};
+  return {id:uid(),path:path,groupId:opts.groupId||null,pinned:!!opts.pinned,
+    view:opts.view||(S?S.settings.defaultView:"list"),
+    sortKey:opts.sortKey||(S?S.settings.defaultSort:"name"),sortDir:opts.sortDir||1,
+    selection:[],scroll:0,history:[path],histIdx:0};
+}
+function seedState(){
+  const g1=uid(),wsId=uid();
+  const tabs=[newTabSeed(INFO.home,{pinned:true}),
+              newTabSeed(INFO.documents,{groupId:g1}),
+              newTabSeed(INFO.downloads,{groupId:g1}),
+              newTabSeed("::pc",{})];
+  const bg=uid();
+  return {
+    version:1,settings:defaultSettings(),
+    workspaces:[{id:wsId,name:"日常工作",color:"#5b8def",icon:"🏠",
+      groups:[{id:g1,name:"常用",color:"#4caf7d",collapsed:false}],
+      tabs:tabs,activeTabId:tabs[1].id,split:{on:false,tabId:null}}],
+    activeWorkspaceId:wsId,
+    bookmarkGroups:[{id:bg,name:"常用",color:"#e8c33a"}],
+    bookmarks:[
+      {id:uid(),name:"家目錄",path:INFO.home,groupId:bg},
+      {id:uid(),name:"文件",path:INFO.documents,groupId:bg},
+      {id:uid(),name:"下載",path:INFO.downloads,groupId:bg},
+      {id:uid(),name:"桌面",path:INFO.desktop,groupId:bg}],
+    quickLocations:[
+      {id:uid(),name:"家目錄",path:INFO.home,hotkey:"Ctrl+Shift+H"},
+      {id:uid(),name:"文件",path:INFO.documents,hotkey:"Ctrl+Shift+O"},
+      {id:uid(),name:"下載",path:INFO.downloads,hotkey:"Ctrl+Shift+L"}],
+    recents:[{path:INFO.home,ts:Date.now()}],
+    closedTabs:[]
+  };
+  function newTabSeed(path,opts){
+    return {id:uid(),path:path,groupId:opts.groupId||null,pinned:!!opts.pinned,
+      view:"list",sortKey:"name",sortDir:1,selection:[],scroll:0,
+      history:[path],histIdx:0};
+  }
+}
+function migrate(st){
+  // Fill any missing fields so older/partial imports never crash the UI.
+  st.settings=Object.assign(defaultSettings(),st.settings||{});
+  st.workspaces=Array.isArray(st.workspaces)&&st.workspaces.length?st.workspaces:[];
+  st.bookmarks=st.bookmarks||[];st.bookmarkGroups=st.bookmarkGroups||[];
+  st.quickLocations=st.quickLocations||[];st.recents=st.recents||[];
+  st.closedTabs=st.closedTabs||[];
+  for(const ws of st.workspaces){
+    ws.groups=ws.groups||[];ws.tabs=ws.tabs||[];
+    ws.split=ws.split||{on:false,tabId:null};
+    ws.color=ws.color||"#5b8def";ws.icon=ws.icon||"🗂️";ws.name=ws.name||"工作區";
+    for(const t of ws.tabs){
+      t.view=t.view||"list";t.sortKey=t.sortKey||"name";t.sortDir=t.sortDir||1;
+      t.selection=t.selection||[];t.scroll=t.scroll||0;
+      t.history=t.history&&t.history.length?t.history:[t.path];
+      t.histIdx=Math.min(t.histIdx||0,t.history.length-1);
+    }
+    if(!ws.tabs.find(t=>t.id===ws.activeTabId))
+      ws.activeTabId=ws.tabs.length?ws.tabs[0].id:null;
+    if(ws.split.on&&!ws.tabs.find(t=>t.id===ws.split.tabId))ws.split.on=false;
+  }
+  if(!st.workspaces.find(w=>w.id===st.activeWorkspaceId))
+    st.activeWorkspaceId=st.workspaces.length?st.workspaces[0].id:null;
+  return st;
+}
+const curWs=()=>S.workspaces.find(w=>w.id===S.activeWorkspaceId)||S.workspaces[0];
+const tabById=(ws,id)=>ws?ws.tabs.find(t=>t.id===id):null;
+function paneTab(pane){
+  const ws=curWs();if(!ws)return null;
+  if(pane==="b"&&ws.split.on)return tabById(ws,ws.split.tabId);
+  return tabById(ws,ws.activeTabId);
+}
+const focusedTab=()=>paneTab(focusedPane);
+function groupOf(ws,tab){return tab&&tab.groupId?ws.groups.find(g=>g.id===tab.groupId):null}
+
+function scheduleSave(){
+  $("saveState").textContent="保存中…";
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveNow,300);
+}
+async function saveNow(){
+  try{
+    const t=await fsSave(JSON.stringify(S));
+    $("saveState").textContent="✓ 已保存 "+t;
+  }catch(e){$("saveState").textContent="⚠ 保存失敗";}
+}
+function touchRecent(path){
+  if(!path||path==="::pc")return;
+  S.recents=S.recents.filter(r=>r.path!==path);
+  S.recents.unshift({path:path,ts:Date.now()});
+  S.recents=S.recents.slice(0,30);
+}
+
+/* ================= TOAST / MODAL / CONTEXT MENU ================= */
+let toastTimer=null;
+function toast(msg,isErr){
+  const t=$("toast");t.textContent=msg;t.className="show"+(isErr?" err":"");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className="",isErr?5200:3200);
+}
+function openModal(html,wide){
+  const box=$("modalBox");box.className="dialog"+(wide?" wide":"");
+  box.innerHTML=html;$("modalOverlay").classList.add("show");
+  const f=box.querySelector("input,textarea,select,button.primary,button");
+  if(f)setTimeout(()=>f.focus(),30);
+  return box;
+}
+function closeModal(){$("modalOverlay").classList.remove("show");$("modalBox").innerHTML="";}
+$("modalOverlay").addEventListener("mousedown",e=>{if(e.target===$("modalOverlay"))closeModal();});
+
+function promptModal(title,label,initial,placeholder){
+  return new Promise(res=>{
+    const box=openModal("<h2>"+esc(title)+"</h2>"+
+      (label?'<div class="sub">'+esc(label)+"</div>":"")+
+      '<input type="text" id="pmInput" value="'+esc(initial||"")+'" placeholder="'+esc(placeholder||"")+'">'+
+      '<div class="ops"><button id="pmCancel">取消</button>'+
+      '<button class="primary" id="pmOk">確定</button></div>');
+    const input=box.querySelector("#pmInput");input.select();
+    const done=v=>{closeModal();res(v);};
+    box.querySelector("#pmOk").onclick=()=>done(input.value.trim());
+    box.querySelector("#pmCancel").onclick=()=>done(null);
+    input.onkeydown=e=>{if(e.key==="Enter")done(input.value.trim());
+      if(e.key==="Escape"){e.stopPropagation();done(null);}};
+  });
+}
+function confirmModal(title,msg,confirmLabel,danger){
+  return new Promise(res=>{
+    const box=openModal("<h2>"+esc(title)+"</h2><div>"+msg+"</div>"+
+      '<div class="ops"><button id="cmCancel">取消</button>'+
+      '<button class="'+(danger?"danger":"primary")+'" id="cmOk">'+esc(confirmLabel||"確定")+"</button></div>");
+    box.querySelector("#cmOk").onclick=()=>{closeModal();res(true);};
+    box.querySelector("#cmCancel").onclick=()=>{closeModal();res(false);};
+  });
+}
+function conflictModal(count,destName){
+  return new Promise(res=>{
+    const box=openModal("<h2>目的地已有同名項目</h2>"+
+      '<div class="sub">「'+esc(destName)+'」裡已經有 '+count+' 個同名項目，要怎麼處理？</div>'+
+      '<div class="ops" style="justify-content:flex-start">'+
+      '<button id="cfSkip">略過同名</button>'+
+      '<button id="cfRename" class="primary">自動改名（建議）</button>'+
+      '<button id="cfOver" class="danger">覆寫</button>'+
+      '<button id="cfCancel">取消</button></div>');
+    const done=v=>{closeModal();res(v);};
+    box.querySelector("#cfSkip").onclick=()=>done("skip");
+    box.querySelector("#cfRename").onclick=()=>done("rename");
+    box.querySelector("#cfOver").onclick=()=>done("overwrite");
+    box.querySelector("#cfCancel").onclick=()=>done(null);
+  });
+}
+let ctxOpen=false;
+function showCtx(x,y,items){
+  const m=$("ctxMenu");m.innerHTML="";
+  for(const it of items){
+    if(it.sep){const d=document.createElement("div");d.className="ctxSep";m.appendChild(d);continue;}
+    const d=document.createElement("div");
+    d.className="ctxItem"+(it.danger?" danger":"")+(it.disabled?" disabled":"");
+    d.innerHTML="<span>"+(it.icon||"")+"</span><span>"+esc(it.label)+"</span>"+
+      (it.hk?'<span class="hk">'+esc(it.hk)+"</span>":"");
+    if(!it.disabled)d.onclick=()=>{hideCtx();it.onClick&&it.onClick();};
+    m.appendChild(d);
+  }
+  m.style.display="block";ctxOpen=true;
+  const r=m.getBoundingClientRect();
+  m.style.left=Math.min(x,innerWidth-r.width-8)+"px";
+  m.style.top=Math.min(y,innerHeight-r.height-8)+"px";
+}
+function hideCtx(){$("ctxMenu").style.display="none";ctxOpen=false;}
+document.addEventListener("mousedown",e=>{
+  if(ctxOpen&&!$("ctxMenu").contains(e.target))hideCtx();
+});
+
+/* ================= RENDER: workspaces / tabs / sidebar ================= */
+function renderWorkspaces(){
+  const wrap=$("wsChips");wrap.innerHTML="";
+  S.workspaces.forEach((ws,i)=>{
+    const chip=document.createElement("div");
+    chip.className="wsChip"+(ws.id===S.activeWorkspaceId?" active":"");
+    chip.title=ws.name+"（Alt+"+(i+1)+"）— 右鍵更多操作";
+    chip.innerHTML='<span class="dot" style="background:'+esc(ws.color)+'"></span>'+
+      "<span>"+esc(ws.icon||"🗂️")+" "+esc(ws.name)+"</span>"+
+      '<span class="cnt">'+ws.tabs.length+" 分頁</span>";
+    chip.onclick=()=>switchWorkspace(ws.id);
+    chip.oncontextmenu=e=>{e.preventDefault();workspaceCtx(e,ws);};
+    wrap.appendChild(chip);
+  });
+}
+function orderedTabs(ws){
+  // Pinned first, then group-contiguous order as stored.
+  const pinned=ws.tabs.filter(t=>t.pinned);
+  const rest=ws.tabs.filter(t=>!t.pinned);
+  return pinned.concat(rest);
+}
+function renderTabs(){
+  const ws=curWs(),bar=$("tabbar");bar.innerHTML="";
+  if(!ws)return;
+  const seenGroups=new Set();
+  for(const tab of orderedTabs(ws)){
+    const g=groupOf(ws,tab);
+    if(g&&!seenGroups.has(g.id)){
+      seenGroups.add(g.id);
+      const members=ws.tabs.filter(t=>t.groupId===g.id);
+      const chip=document.createElement("div");
+      chip.className="groupChip";chip.style.background=g.color;
+      chip.title="群組「"+g.name+"」— 點擊"+(g.collapsed?"展開":"收合")+"，右鍵更多操作，可拖分頁進來";
+      chip.innerHTML="<span>"+(g.collapsed?"▸":"▾")+" "+esc(g.name)+'</span><span class="gCnt">'+members.length+"</span>";
+      chip.onclick=()=>{g.collapsed=!g.collapsed;scheduleSave();renderTabs();};
+      chip.oncontextmenu=e=>{e.preventDefault();groupCtx(e,ws,g);};
+      chip.ondragover=e=>{e.preventDefault();chip.classList.add("dragOver");};
+      chip.ondragleave=()=>chip.classList.remove("dragOver");
+      chip.ondrop=e=>{e.preventDefault();chip.classList.remove("dragOver");
+        const tid=e.dataTransfer.getData("text/filestack-tab");
+        const t=tabById(ws,tid);if(t){t.groupId=g.id;g.collapsed=false;scheduleSave();renderAll();}};
+      bar.appendChild(chip);
+    }
+    if(g&&g.collapsed)continue;
+    const el=document.createElement("div");
+    el.className="tab"+(tab.id===ws.activeTabId?" active":"")+
+      (tab.pinned?" pinned":"")+
+      (ws.split.on&&tab.id===ws.split.tabId?" inSplit":"");
+    if(g)el.style.borderTop="3px solid "+g.color;
+    el.draggable=true;
+    el.title=tab.path+(g?"（群組："+g.name+"）":"");
+    el.innerHTML='<span class="tIcon">'+(tab.pinned?"📌":iconFor({path:tab.path,isDir:true}))+"</span>"+
+      '<span class="tName">'+esc(pathBase(tab.path))+"</span>"+
+      (tab.pinned?"":'<span class="tClose" title="關閉分頁（Ctrl+W）">✕</span>');
+    el.onclick=e=>{
+      if(e.target.classList.contains("tClose")){closeTab(tab.id);return;}
+      activateTab(tab.id);
+    };
+    el.onauxclick=e=>{if(e.button===1)closeTab(tab.id);};
+    el.oncontextmenu=e=>{e.preventDefault();tabCtx(e,ws,tab);};
+    el.ondragstart=e=>{e.dataTransfer.setData("text/filestack-tab",tab.id);
+      e.dataTransfer.effectAllowed="move";};
+    el.ondragover=e=>{e.preventDefault();el.classList.add("dragOver");};
+    el.ondragleave=()=>el.classList.remove("dragOver");
+    el.ondrop=e=>{
+      e.preventDefault();el.classList.remove("dragOver");
+      const tid=e.dataTransfer.getData("text/filestack-tab");
+      if(!tid||tid===tab.id)return;
+      const from=ws.tabs.findIndex(t=>t.id===tid);
+      const dragTab=ws.tabs[from];ws.tabs.splice(from,1);
+      const to=ws.tabs.findIndex(t=>t.id===tab.id);
+      dragTab.groupId=tab.groupId||null;
+      ws.tabs.splice(to,0,dragTab);
+      scheduleSave();renderTabs();
+    };
+    bar.appendChild(el);
+  }
+  const add=document.createElement("button");
+  add.id="btnNewTab";add.textContent="＋";add.title="新增分頁（Ctrl+T）";
+  add.onclick=()=>addTab(focusedTab()?focusedTab().path:INFO.home);
+  bar.appendChild(add);
+  bar.ondragover=e=>e.preventDefault();
+  bar.ondrop=e=>{
+    if(e.target!==bar)return;
+    const tid=e.dataTransfer.getData("text/filestack-tab");
+    const t=tabById(ws,tid);
+    if(t){t.groupId=null;scheduleSave();renderTabs();toast("已移出群組");}
+  };
+}
+function renderSidebar(){
+  const sb=$("sidebar");
+  sb.className=S.settings.sidebar?"":"hidden";
+  if(!S.settings.sidebar)return;
+  let h="";
+  h+='<div class="secTitle">🖥️ 本機</div>';
+  h+='<div class="sideItem" data-nav="::pc"><span>🖥️</span><span class="nm">本機（所有磁碟）</span></div>';
+  for(const d of (INFO.drives||[])){
+    const pct=d.total?Math.round((1-d.free/d.total)*100):0;
+    h+='<div class="sideItem" data-nav="'+esc(d.path)+'"><span>💾</span><span class="nm">'+esc(d.name)+"</span></div>"+
+       '<div class="driveBar"><i style="width:'+pct+'%"></i></div>'+
+       '<div class="driveMeta">可用 '+fmtSize(d.free)+" / "+fmtSize(d.total)+"</div>";
+  }
+  h+='<div class="secTitle">⚡ 快速位置<span class="grow"></span>'+
+     '<button data-act="quickMgr" title="管理快速位置">⚙</button>'+
+     '<button data-act="quickExport" title="匯出快速位置">⬆</button>'+
+     '<button data-act="quickImport" title="匯入快速位置">⬇</button></div>';
+  if(!S.quickLocations.length)h+='<div class="small" style="padding:0 9px">尚無快速位置</div>';
+  for(const q of S.quickLocations){
+    h+='<div class="sideItem" data-quick="'+q.id+'" title="'+esc(q.path)+'"><span>⚡</span>'+
+       '<span class="nm">'+esc(q.name)+"</span>"+
+       (q.hotkey?'<span class="hk">'+esc(q.hotkey)+"</span>":"")+"</div>";
+  }
+  h+='<div class="secTitle">⭐ 書籤<span class="grow"></span>'+
+     '<button data-act="bmMgr" title="管理書籤">⚙</button>'+
+     '<button data-act="bmExport" title="匯出書籤">⬆</button>'+
+     '<button data-act="bmImport" title="匯入書籤">⬇</button></div>';
+  const renderBm=b=>'<div class="sideItem" data-bm="'+b.id+'" title="'+esc(b.path)+'">'+
+    "<span>📁</span>"+'<span class="nm">'+esc(b.name)+"</span></div>";
+  for(const g of S.bookmarkGroups){
+    const items=S.bookmarks.filter(b=>b.groupId===g.id);
+    h+='<div class="sideGroup"><span class="dot" style="background:'+esc(g.color)+
+       ';width:8px;height:8px;border-radius:50%;display:inline-block"></span>'+esc(g.name)+"</div>";
+    h+=items.length?items.map(renderBm).join(""):'<div class="small" style="padding:0 9px">（空）</div>';
+  }
+  const ungrouped=S.bookmarks.filter(b=>!S.bookmarkGroups.find(g=>g.id===b.groupId));
+  if(ungrouped.length)h+=ungrouped.map(renderBm).join("");
+  if(!S.bookmarks.length)h+='<div class="small" style="padding:0 9px">按 Ctrl+D 加入目前資料夾</div>';
+  h+='<div class="secTitle">🕘 最近位置</div>';
+  h+=S.recents.slice(0,10).map(r=>
+    '<div class="sideItem" data-nav="'+esc(r.path)+'" title="'+esc(r.path)+'"><span>📂</span>'+
+    '<span class="nm">'+esc(pathBase(r.path))+"</span></div>").join("")||
+    '<div class="small" style="padding:0 9px">尚無紀錄</div>';
+  sb.innerHTML=h;
+  sb.querySelectorAll("[data-nav]").forEach(el=>{
+    el.onclick=e=>navigateFocused(el.dataset.nav,e.ctrlKey);
+    el.onauxclick=e=>{if(e.button===1)addTab(el.dataset.nav);};
+  });
+  sb.querySelectorAll("[data-quick]").forEach(el=>{
+    const q=S.quickLocations.find(x=>x.id===el.dataset.quick);
+    el.onclick=e=>navigateFocused(q.path,e.ctrlKey);
+    el.onauxclick=e=>{if(e.button===1)addTab(q.path);};
+    el.oncontextmenu=e=>{e.preventDefault();quickCtx(e,q);};
+  });
+  sb.querySelectorAll("[data-bm]").forEach(el=>{
+    const b=S.bookmarks.find(x=>x.id===el.dataset.bm);
+    el.onclick=e=>navigateFocused(b.path,e.ctrlKey);
+    el.onauxclick=e=>{if(e.button===1)addTab(b.path);};
+    el.oncontextmenu=e=>{e.preventDefault();bookmarkCtx(e,b);};
+  });
+  sb.querySelectorAll("[data-act]").forEach(el=>{
+    el.onclick=()=>{
+      const a=el.dataset.act;
+      if(a==="quickMgr")quickManager();
+      if(a==="quickExport")exportKind("quickLocations");
+      if(a==="quickImport")importKind("quickLocations");
+      if(a==="bmMgr")bookmarkManager();
+      if(a==="bmExport")exportKind("bookmarks");
+      if(a==="bmImport")importKind("bookmarks");
+    };
+  });
+}
+
+/* ================= RENDER: panes ================= */
+function sortedEntries(tab,entries){
+  const dir=tab.sortDir;
+  const key=tab.sortKey;
+  return entries.slice().sort((a,b)=>{
+    if(a.isDir!==b.isDir)return a.isDir?-1:1;   // folders first, always
+    let r=0;
+    if(key==="size")r=(a.size||0)-(b.size||0);
+    else if(key==="date")r=(a.mtime||0)-(b.mtime||0);
+    else if(key==="type")r=String(a.ext).localeCompare(String(b.ext))||
+      a.name.localeCompare(b.name,"zh-Hant");
+    else r=a.name.localeCompare(b.name,"zh-Hant",{numeric:true});
+    return r*dir;
+  });
+}
+function visibleEntries(pane,tab){
+  const cache=entryCache.get(tab.id);
+  if(!cache||cache.path!==tab.path)return null;
+  let list=sortedEntries(tab,cache.entries);
+  const f=paneFilter[pane].trim().toLowerCase();
+  if(f)list=list.filter(e=>e.name.toLowerCase().includes(f));
+  return list;
+}
+function renderPane(pane){
+  const ws=curWs(),tab=paneTab(pane);
+  const el=pane==="a"?$("paneA"):$("paneB");
+  el.className="pane"+(pane==="b"?" show":"")+(focusedPane===pane?" focused":"");
+  if(pane==="b"&&(!ws||!ws.split.on)){el.className="pane";el.innerHTML="";return;}
+  if(!tab){el.innerHTML='<div class="emptyState"><div class="big">🗂️</div><h3>沒有分頁</h3>'+
+    '<div class="ops"><button class="primary" onclick="addTab(INFO.home)">開啟家目錄</button></div></div>';return;}
+  const cache=entryCache.get(tab.id);
+  const canBack=tab.histIdx>0,canFwd=tab.histIdx<tab.history.length-1;
+  const parent=parentOf(tab.path);
+  let h='<div class="paneHead">'+
+    '<button class="navBtn" data-nav="back" '+(canBack?"":"disabled")+' title="上一頁（Alt+←）">←</button>'+
+    '<button class="navBtn" data-nav="fwd" '+(canFwd?"":"disabled")+' title="下一頁（Alt+→）">→</button>'+
+    '<button class="navBtn" data-nav="up" '+(parent?"":"disabled")+' title="上一層（Backspace / Alt+↑）">↑</button>'+
+    '<button class="navBtn" data-nav="refresh" title="重新整理（F5）">↻</button>'+
+    '<div class="crumbs" data-crumbs title="點擊跳轉；點空白處或 Ctrl+L 編輯路徑">'+
+    crumbsOf(tab.path).map(c=>'<span class="crumb" data-path="'+esc(c.path)+'">'+esc(c.label)+"</span>")
+      .join('<span class="crumbSep">›</span>')+"</div>"+
+    '<input class="filterInput" data-filter placeholder="🔍 篩選此資料夾（Ctrl+F）" value="'+esc(paneFilter[pane])+'">'+
+    "</div>";
+  h+='<div class="paneBody" data-body tabindex="0">';
+  if(!cache||cache.path!==tab.path){
+    h+='<div class="emptyState"><div class="big">⏳</div><h3>載入中…</h3></div>';
+  }else if(cache.error){
+    h+='<div class="emptyState"><div class="big">⚠️</div><h3>無法開啟這個位置</h3>'+
+      "<div>"+esc(cache.error)+"</div>"+
+      '<div class="ops"><button class="primary" data-act="retry">↻ 重試</button>'+
+      '<button data-act="home">🏠 回家目錄</button>'+
+      '<button data-act="closeTab">關閉此分頁</button></div></div>';
+  }else{
+    const list=visibleEntries(pane,tab);
+    if(!list.length){
+      h+='<div class="emptyState"><div class="big">'+(paneFilter[pane]?"🔍":"📭")+"</div><h3>"+
+        (paneFilter[pane]?"沒有符合「"+esc(paneFilter[pane])+"」的項目":"這個資料夾是空的")+"</h3>"+
+        (paneFilter[pane]?"<div>清除篩選即可看到全部項目</div>":
+          "<div>可以新增資料夾或檔案，或把檔案貼上到這裡</div>")+
+        '<div class="ops"><button data-act="newFolder">📁 新增資料夾</button>'+
+        '<button data-act="newFile">📄 新增檔案</button></div></div>';
+    }else if(tab.view==="grid"){
+      h+='<div class="gridWrap">'+list.map((e,i)=>entryCard(pane,tab,e,i)).join("")+"</div>";
+    }else{
+      const arrow=k=>tab.sortKey===k?(tab.sortDir>0?" ▲":" ▼"):"";
+      h+='<div class="listHead"><div data-sort="name">名稱'+arrow("name")+"</div>"+
+        '<div data-sort="size">大小'+arrow("size")+"</div>"+
+        '<div data-sort="date">修改日期'+arrow("date")+"</div>"+
+        '<div data-sort="type">類型'+arrow("type")+"</div></div>";
+      h+=list.map((e,i)=>entryRow(pane,tab,e,i)).join("");
+    }
+  }
+  h+="</div>";
+  const scrollTop=el.querySelector("[data-body]")?el.querySelector("[data-body]").scrollTop:null;
+  el.innerHTML=h;
+  const body=el.querySelector("[data-body]");
+  body.scrollTop=scrollTop!=null&&cache&&cache.path===tab.path?scrollTop:(tab.scroll||0);
+  body.addEventListener("scroll",()=>{
+    tab.scroll=body.scrollTop;clearTimeout(body._st);
+    body._st=setTimeout(scheduleSave,400);
+  });
+  body.addEventListener("mousedown",()=>setFocusPane(pane));
+  body.addEventListener("contextmenu",e=>{
+    if(e.target===body||e.target.classList.contains("gridWrap")||
+       e.target.classList.contains("emptyState")){
+      e.preventDefault();setFocusPane(pane);paneCtx(e,pane,tab);
+    }
+  });
+  el.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
+    setFocusPane(pane);
+    if(b.dataset.nav==="back")goHistory(tab,-1);
+    if(b.dataset.nav==="fwd")goHistory(tab,1);
+    if(b.dataset.nav==="up"&&parent)navigateTab(tab,parent);
+    if(b.dataset.nav==="refresh")loadTab(tab,true);
+  });
+  const crumbs=el.querySelector("[data-crumbs]");
+  crumbs.querySelectorAll(".crumb").forEach(c=>c.onclick=e=>{
+    e.stopPropagation();setFocusPane(pane);navigateTab(tab,c.dataset.path);
+  });
+  crumbs.onclick=()=>{setFocusPane(pane);editAddress(pane,tab);};
+  const filter=el.querySelector("[data-filter]");
+  filter.oninput=()=>{paneFilter[pane]=filter.value;renderPane(pane);
+    const f2=el.querySelector("[data-filter]");f2.focus();
+    f2.setSelectionRange(f2.value.length,f2.value.length);updateStatus();};
+  filter.onkeydown=e=>{
+    if(e.key==="Escape"){paneFilter[pane]="";renderPane(pane);focusPaneBody(pane);}
+    if(e.key==="Enter"){const list=visibleEntries(pane,tab);
+      if(list&&list.length)openEntry(pane,tab,list[0]);}
+    e.stopPropagation();
+  };
+  el.querySelectorAll("[data-sort]").forEach(d=>d.onclick=()=>{
+    const k=d.dataset.sort;
+    if(tab.sortKey===k)tab.sortDir*=-1;else{tab.sortKey=k;tab.sortDir=1;}
+    scheduleSave();renderPane(pane);syncToolbar();
+  });
+  el.querySelectorAll("[data-entry]").forEach(node=>{
+    const idx=Number(node.dataset.entry);
+    node.onclick=e=>{setFocusPane(pane);selectEntry(pane,tab,idx,e);};
+    node.ondblclick=()=>{const list=visibleEntries(pane,tab);
+      if(list&&list[idx])openEntry(pane,tab,list[idx]);};
+    node.oncontextmenu=e=>{
+      e.preventDefault();setFocusPane(pane);
+      const list=visibleEntries(pane,tab);
+      if(list&&list[idx]&&!tab.selection.includes(list[idx].path))
+        selectEntry(pane,tab,idx,{});
+      entryCtx(e,pane,tab);
+    };
+  });
+  el.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+    setFocusPane(pane);
+    if(b.dataset.act==="retry")loadTab(tab,true);
+    if(b.dataset.act==="home")navigateTab(tab,INFO.home);
+    if(b.dataset.act==="closeTab")closeTab(tab.id);
+    if(b.dataset.act==="newFolder")newFolder();
+    if(b.dataset.act==="newFile")newFile();
+  });
+}
+function entryRow(pane,tab,e,i){
+  const sel=tab.selection.includes(e.path);
+  const type=e.isDir?(e.total!=null?"磁碟":"資料夾"):(e.ext?e.ext.toUpperCase()+" 檔案":"檔案");
+  const size=e.isDir?(e.total!=null?fmtSize(e.free)+" 可用":"—"):fmtSize(e.size);
+  return '<div class="row'+(sel?" selected":"")+(e.hidden?" hiddenFile":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'">'+
+    '<div class="nameCell"><span class="fIcon">'+iconFor(e)+'</span><span class="fName">'+esc(e.name)+"</span></div>"+
+    '<div class="cell">'+size+"</div>"+
+    '<div class="cell">'+fmtDate(e.mtime)+"</div>"+
+    '<div class="cell">'+esc(type)+"</div></div>";
+}
+function entryCard(pane,tab,e,i){
+  const sel=tab.selection.includes(e.path);
+  const meta=e.isDir?(e.total!=null?fmtSize(e.free)+" 可用":"資料夾"):fmtSize(e.size);
+  return '<div class="card'+(sel?" selected":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'">'+
+    '<div class="gIcon">'+iconFor(e)+'</div><div class="gName">'+esc(e.name)+"</div>"+
+    '<div class="gMeta">'+meta+"</div></div>";
+}
+function renderAll(){
+  renderWorkspaces();renderTabs();renderSidebar();
+  renderPane("a");renderPane("b");syncToolbar();updateStatus();schedulePreview();
+}
+function syncToolbar(){
+  const tab=focusedTab(),ws=curWs();
+  $("tbView").textContent=tab&&tab.view==="grid"?"☰ 清單":"▦ 格狀";
+  $("tbView").classList.toggle("on",!!tab&&tab.view==="grid");
+  if(tab){$("tbSort").value=tab.sortKey;
+    $("tbSortDir").textContent=tab.sortDir>0?"↑":"↓";}
+  $("tbSplit").classList.toggle("on",!!ws&&ws.split.on);
+  $("tbPreview").classList.toggle("on",S.settings.preview);
+  $("tbHidden").classList.toggle("on",S.settings.showHidden);
+  $("tbSidebar").classList.toggle("on",S.settings.sidebar);
+  $("preview").className=S.settings.preview?"show":"";
+  document.body.className=S.settings.theme==="light"?"light":"";
+}
+function updateStatus(){
+  const tab=focusedTab();
+  if(!tab){$("statusMain").textContent="就緒";return;}
+  const cache=entryCache.get(tab.id);
+  const list=cache&&cache.path===tab.path?visibleEntries(focusedPane,tab):null;
+  let msg=pathBase(tab.path);
+  if(list){
+    msg+=" · "+list.length+" 個項目";
+    if(paneFilter[focusedPane])msg+="（已篩選）";
+    const sel=list.filter(e=>tab.selection.includes(e.path));
+    if(sel.length){
+      const bytes=sel.filter(e=>!e.isDir).reduce((a,e)=>a+(e.size||0),0);
+      msg+=" · 已選 "+sel.length+" 個"+(bytes?"（"+fmtSize(bytes)+"）":"");
+    }
+  }
+  const ws=curWs();
+  msg+=" · 工作區「"+ws.name+"」"+(ws.split.on?" · 雙窗格（焦點："+(focusedPane==="a"?"左":"右")+"）":"");
+  $("statusMain").textContent=msg;
+  $("statusClip").textContent=clipboard.paths.length?
+    (clipboard.mode==="cut"?"✂ 已剪下 ":"⧉ 已複製 ")+clipboard.paths.length+" 個項目（Ctrl+V 貼上）":"";
+}
+function setFocusPane(pane){
+  if(focusedPane!==pane){focusedPane=pane;renderPane("a");renderPane("b");
+    syncToolbar();updateStatus();schedulePreview();}
+}
+function focusPaneBody(pane){
+  const el=(pane==="a"?$("paneA"):$("paneB")).querySelector("[data-body]");
+  if(el)el.focus();
+}
+
+/* ================= NAVIGATION / TABS / WORKSPACES ================= */
+async function loadTab(tab,force){
+  const cache=entryCache.get(tab.id);
+  if(cache&&cache.path===tab.path&&!force){renderAll();return;}
+  try{
+    const res=JSON.parse(await fsList(tab.path,S.settings.showHidden));
+    entryCache.set(tab.id,{path:tab.path,entries:res.entries||[],
+      error:res.ok?null:(res.error||"無法開啟")});
+    if(res.ok&&res.path&&res.path!==tab.path)tab.path=res.path;
+  }catch(e){
+    entryCache.set(tab.id,{path:tab.path,entries:[],error:String(e)});
+  }
+  renderAll();
+}
+function navigateTab(tab,path){
+  if(!tab||!path)return;
+  tab.path=path;tab.selection=[];tab.scroll=0;
+  tab.history=tab.history.slice(0,tab.histIdx+1);
+  if(tab.history[tab.history.length-1]!==path)tab.history.push(path);
+  tab.histIdx=tab.history.length-1;
+  paneFilter[tab===paneTab("b")?"b":"a"]="";
+  touchRecent(path);scheduleSave();loadTab(tab,true);
+}
+function navigateFocused(path,newTabFlag){
+  if(newTabFlag){addTab(path);return;}
+  const tab=focusedTab();
+  if(tab)navigateTab(tab,path);else addTab(path);
+}
+function goHistory(tab,delta){
+  const next=tab.histIdx+delta;
+  if(next<0||next>=tab.history.length)return;
+  tab.histIdx=next;tab.path=tab.history[next];tab.selection=[];tab.scroll=0;
+  scheduleSave();loadTab(tab,true);
+}
+function addTab(path,opts){
+  const ws=curWs();opts=opts||{};
+  const tab=newTab(path||INFO.home,opts);
+  if(opts.afterId){
+    const i=ws.tabs.findIndex(t=>t.id===opts.afterId);
+    ws.tabs.splice(i+1,0,tab);
+  }else ws.tabs.push(tab);
+  if(!opts.background){ws.activeTabId=tab.id;focusedPane="a";}
+  scheduleSave();loadTab(tab,true);
+  return tab;
+}
+function activateTab(id){
+  const ws=curWs();ws.activeTabId=id;focusedPane="a";
+  const t0=tabById(ws,id),g0=t0?groupOf(ws,t0):null;
+  if(g0)g0.collapsed=false;
+  scheduleSave();
+  const tab=tabById(ws,id);
+  if(tab)loadTab(tab,false);else renderAll();
+}
+async function closeTab(id){
+  const ws=curWs();
+  const idx=ws.tabs.findIndex(t=>t.id===id);
+  if(idx<0)return;
+  const tab=ws.tabs[idx];
+  if(tab.pinned){
+    const ok=await confirmModal("關閉釘選分頁？","「"+esc(pathBase(tab.path))+"」是釘選的分頁。","關閉",true);
+    if(!ok)return;
+  }
+  S.closedTabs.unshift(clone(tab));S.closedTabs=S.closedTabs.slice(0,20);
+  ws.tabs.splice(idx,1);entryCache.delete(id);
+  if(ws.split.tabId===id){ws.split.on=false;ws.split.tabId=null;focusedPane="a";}
+  if(ws.activeTabId===id){
+    const next=ws.tabs[Math.min(idx,ws.tabs.length-1)];
+    ws.activeTabId=next?next.id:null;
+  }
+  if(!ws.tabs.length){
+    const t=newTab(INFO.home);ws.tabs.push(t);ws.activeTabId=t.id;
+    scheduleSave();loadTab(t,true);return;
+  }
+  scheduleSave();
+  const act=tabById(ws,ws.activeTabId);
+  if(act)loadTab(act,false);else renderAll();
+}
+function reopenClosedTab(){
+  const t=S.closedTabs.shift();
+  if(!t){toast("沒有可復原的分頁");return;}
+  const ws=curWs();t.id=uid();
+  ws.tabs.push(t);ws.activeTabId=t.id;focusedPane="a";
+  scheduleSave();loadTab(t,true);
+}
+function switchWorkspace(id){
+  if(S.activeWorkspaceId===id)return;
+  S.activeWorkspaceId=id;focusedPane="a";paneFilter.a="";paneFilter.b="";
+  scheduleSave();
+  const ws=curWs(),tab=tabById(ws,ws.activeTabId);
+  renderAll();
+  if(tab)loadTab(tab,false);
+  if(ws.split.on){const b=tabById(ws,ws.split.tabId);if(b)loadTab(b,false);}
+  toast("已切換到工作區「"+ws.name+"」");
+}
+async function addWorkspace(fromCurrent){
+  const name=await promptModal(fromCurrent?"從目前分頁建立工作區":"新增工作區",
+    "工作區會保存自己的分頁群組、分頁、分割與版面，切換即回復。","新工作區");
+  if(!name)return;
+  const ws=curWs();
+  const colors=GROUP_COLORS;
+  const n_ws={id:uid(),name:name,color:colors[S.workspaces.length%colors.length],
+    icon:"🗂️",groups:[],tabs:[],activeTabId:null,split:{on:false,tabId:null}};
+  if(fromCurrent&&ws){
+    n_ws.groups=clone(ws.groups);n_ws.tabs=clone(ws.tabs);
+    n_ws.tabs.forEach(t=>t.id=uid());
+    n_ws.activeTabId=n_ws.tabs.length?n_ws.tabs[0].id:null;
+  }else{
+    const t=newTab(INFO.home);n_ws.tabs=[t];n_ws.activeTabId=t.id;
+  }
+  S.workspaces.push(n_ws);scheduleSave();switchWorkspace(n_ws.id);
+}
+function editAddress(pane,tab){
+  const el=(pane==="a"?$("paneA"):$("paneB"));
+  const crumbs=el.querySelector("[data-crumbs]");
+  if(!crumbs)return;
+  const input=document.createElement("input");
+  input.className="addrInput";input.value=tab.path==="::pc"?"":tab.path;
+  input.placeholder="輸入路徑，例如 C:\\Users 或 %USERPROFILE%\\Documents";
+  crumbs.replaceWith(input);input.focus();input.select();
+  let done=false;
+  const finish=go=>{
+    if(done)return;done=true;
+    const v=input.value.trim();
+    if(go&&v)goToPath(v);else renderPane(pane);
+  };
+  input.onkeydown=e=>{
+    if(e.key==="Enter")finish(true);
+    if(e.key==="Escape"){e.stopPropagation();finish(false);}
+    e.stopPropagation();
+  };
+  input.onblur=()=>finish(false);
+}
+async function goToPath(raw){
+  let p=raw.trim().replace(/^"|"$/g,"");
+  if(!p)return;
+  try{
+    const st=JSON.parse(await fsStat(p));
+    if(st.exists&&st.isDir){navigateFocused(st.path);return;}
+    if(st.exists&&!st.isDir){
+      navigateFocused(parentOf(st.path));
+      setTimeout(()=>{const tab=focusedTab();
+        if(tab){tab.selection=[st.path];scheduleSave();renderAll();}},350);
+      return;
+    }
+  }catch(e){/* fall through */}
+  navigateFocused(p);  // let the pane show the friendly missing-folder state
+}
+
+/* ================= SELECTION & OPEN ================= */
+function selectEntry(pane,tab,idx,e){
+  const list=visibleEntries(pane,tab);if(!list||!list[idx])return;
+  paneFocusIdx[pane]=idx;
+  if(e.shiftKey&&paneAnchor[pane]>=0){
+    const [a,b]=[Math.min(paneAnchor[pane],idx),Math.max(paneAnchor[pane],idx)];
+    tab.selection=list.slice(a,b+1).map(x=>x.path);
+  }else if(e.ctrlKey||e.metaKey){
+    const p=list[idx].path;
+    tab.selection=tab.selection.includes(p)?
+      tab.selection.filter(x=>x!==p):tab.selection.concat(p);
+    paneAnchor[pane]=idx;
+  }else{
+    tab.selection=[list[idx].path];paneAnchor[pane]=idx;
+  }
+  scheduleSave();renderPane(pane);updateStatus();schedulePreview();
+}
+function selectedEntries(pane,tab){
+  const list=visibleEntries(pane,tab)||[];
+  return list.filter(e=>tab.selection.includes(e.path));
+}
+async function openEntry(pane,tab,entry){
+  if(entry.isDir){navigateTab(tab,entry.path);return;}
+  const res=JSON.parse(await fsOpen(entry.path));
+  if(!res.ok)toast(res.error,true);
+}
+function refreshPanes(){
+  const ws=curWs();
+  const a=tabById(ws,ws.activeTabId);if(a)loadTab(a,true);
+  if(ws.split.on){const b=tabById(ws,ws.split.tabId);if(b)loadTab(b,true);}
+}
+
+/* ================= FILE OPERATIONS ================= */
+async function newFolder(){
+  const tab=focusedTab();if(!tab||tab.path==="::pc"){toast("請先進入一個資料夾",true);return;}
+  const name=await promptModal("新增資料夾","建立在 "+tab.path,"新資料夾");
+  if(!name)return;
+  const res=JSON.parse(await fsMkdir(tab.path,name));
+  if(!res.ok){toast(res.error,true);return;}
+  toast("已建立資料夾「"+name+"」");refreshPanes();
+}
+async function newFile(){
+  const tab=focusedTab();if(!tab||tab.path==="::pc"){toast("請先進入一個資料夾",true);return;}
+  const name=await promptModal("新增檔案","建立在 "+tab.path+"（.md 會自動有預覽）","未命名.md");
+  if(!name)return;
+  const res=JSON.parse(await fsCreateFile(tab.path,name));
+  if(!res.ok){toast(res.error,true);return;}
+  toast("已建立檔案「"+name+"」");refreshPanes();
+}
+async function renameSelected(){
+  const tab=focusedTab();if(!tab)return;
+  const sel=selectedEntries(focusedPane,tab);
+  if(sel.length!==1){toast("請選取一個項目來重新命名",true);return;}
+  const entry=sel[0];
+  const name=await promptModal("重新命名","原名稱："+entry.name,entry.name);
+  if(!name||name===entry.name)return;
+  const res=JSON.parse(await fsRename(entry.path,name));
+  if(!res.ok){toast(res.error,true);return;}
+  tab.selection=[res.path];scheduleSave();
+  toast("已改名為「"+name+"」");refreshPanes();
+}
+function copyCut(mode){
+  const tab=focusedTab();if(!tab)return;
+  const sel=selectedEntries(focusedPane,tab);
+  if(!sel.length){toast("沒有選取任何項目",true);return;}
+  clipboard={mode:mode,paths:sel.map(e=>e.path)};
+  updateStatus();
+  toast((mode==="cut"?"✂ 已剪下 ":"⧉ 已複製 ")+sel.length+" 個項目，到目的地按 Ctrl+V");
+}
+async function checkConflicts(sources,destDir){
+  // Count name collisions by listing destination once.
+  try{
+    const res=JSON.parse(await fsList(destDir,true));
+    if(!res.ok)return 0;
+    const names=new Set((res.entries||[]).map(e=>e.name.toLowerCase()));
+    return sources.filter(p=>names.has(pathBase(p).toLowerCase())).length;
+  }catch(e){return 0;}
+}
+async function doCopyMove(sources,destDir,mode){
+  if(!sources.length)return false;
+  if(destDir==="::pc"){toast("不能貼上到「本機」，請進入一個資料夾",true);return false;}
+  let conflict="rename";
+  const collisions=await checkConflicts(sources,destDir);
+  const selfCopy=sources.every(p=>parentOf(p)===destDir);
+  if(collisions>0&&!(mode==="copy"&&selfCopy)){
+    conflict=await conflictModal(collisions,pathBase(destDir));
+    if(!conflict)return false;
+  }
+  const req=JSON.stringify({sources:sources,destDir:destDir,mode:mode,conflict:conflict});
+  const res=JSON.parse(await fsCopyMove(req));
+  const done=(res.done||[]).length,skipped=(res.skipped||[]).length;
+  if(res.errors&&res.errors.length)
+    toast("完成 "+done+" 個，失敗："+res.errors.join("；"),true);
+  else toast((mode==="move"?"已移動 ":"已複製 ")+done+" 個項目"+
+    (skipped?"（略過 "+skipped+" 個同名）":"")+"到「"+pathBase(destDir)+"」");
+  refreshPanes();
+  return res.ok;
+}
+async function pasteClipboard(){
+  const tab=focusedTab();if(!tab)return;
+  if(!clipboard.paths.length){toast("剪貼簿是空的（先 Ctrl+C 或 Ctrl+X）",true);return;}
+  const mode=clipboard.mode==="cut"?"move":"copy";
+  const ok=await doCopyMove(clipboard.paths,tab.path,mode);
+  if(ok&&mode==="move"){clipboard={mode:null,paths:[]};updateStatus();}
+}
+async function duplicateSelected(){
+  const tab=focusedTab();if(!tab)return;
+  const sel=selectedEntries(focusedPane,tab);
+  if(!sel.length){toast("沒有選取任何項目",true);return;}
+  await doCopyMove(sel.map(e=>e.path),tab.path,"copy");
+}
+async function deleteSelected(){
+  const tab=focusedTab();if(!tab)return;
+  const sel=selectedEntries(focusedPane,tab);
+  if(!sel.length){toast("沒有選取任何項目",true);return;}
+  if(S.settings.confirmDelete){
+    const names=sel.slice(0,6).map(e=>"・"+esc(e.name)).join("<br>")+
+      (sel.length>6?"<br>…等共 "+sel.length+" 個":"");
+    const ok=await confirmModal("移到資源回收筒？",
+      names+'<br><span class="small">這是移到資源回收筒，不是永久刪除，隨時可以還原。</span>',
+      "移到資源回收筒",true);
+    if(!ok)return;
+  }
+  const res=JSON.parse(await fsRecycle(JSON.stringify(sel.map(e=>e.path))));
+  if(!res.ok){toast(res.error,true);return;}
+  tab.selection=[];scheduleSave();
+  toast("🗑 已把 "+sel.length+" 個項目移到資源回收筒");
+  refreshPanes();
+}
+async function copyPathText(paths){
+  const res=JSON.parse(await fsClipboard(paths.join("\r\n")));
+  toast(res.ok?"📋 已複製路徑到剪貼簿":res.error,!res.ok);
+}
+async function copyToOtherPane(mode){
+  const ws=curWs();
+  if(!ws.split.on){toast("先開啟雙窗格（Ctrl+\\）",true);return;}
+  const srcTab=focusedTab(),dstTab=paneTab(focusedPane==="a"?"b":"a");
+  if(!srcTab||!dstTab)return;
+  const sel=selectedEntries(focusedPane,srcTab);
+  if(!sel.length){toast("沒有選取任何項目",true);return;}
+  await doCopyMove(sel.map(e=>e.path),dstTab.path,mode);
+}
+
+/* ================= CONTEXT MENUS ================= */
+function entryCtx(e,pane,tab){
+  const sel=selectedEntries(pane,tab);
+  const one=sel.length===1?sel[0]:null;
+  const ws=curWs();
+  const items=[];
+  if(one&&one.isDir){
+    items.push({icon:"📂",label:"開啟",hk:"Enter",onClick:()=>navigateTab(tab,one.path)});
+    items.push({icon:"🗂️",label:"在新分頁開啟",onClick:()=>addTab(one.path)});
+    items.push({icon:"◫",label:"在右側窗格開啟",onClick:()=>{
+      const t=addTab(one.path,{background:true});
+      ws.split={on:true,tabId:t.id};scheduleSave();renderAll();}});
+    items.push({icon:"⭐",label:"加入書籤",onClick:()=>addBookmark(one.path,one.name)});
+    items.push({icon:"⚡",label:"加入快速位置",onClick:()=>addQuick(one.path,one.name)});
+  }else if(one){
+    items.push({icon:"↗",label:"用預設程式開啟",hk:"Enter",onClick:()=>openEntry(pane,tab,one)});
+    items.push({icon:"📂",label:"開啟所在資料夾（新分頁）",onClick:()=>addTab(parentOf(one.path))});
+  }
+  if(sel.length){
+    items.push({sep:true});
+    items.push({icon:"⧉",label:"複製",hk:"Ctrl+C",onClick:()=>copyCut("copy")});
+    items.push({icon:"✂",label:"剪下",hk:"Ctrl+X",onClick:()=>copyCut("cut")});
+    items.push({icon:"📄",label:"建立副本",hk:"Ctrl+Shift+D",onClick:duplicateSelected});
+    if(ws.split.on){
+      items.push({icon:"➡",label:"複製到另一窗格",hk:"Ctrl+Shift+C",onClick:()=>copyToOtherPane("copy")});
+      items.push({icon:"➡",label:"移動到另一窗格",hk:"Ctrl+Shift+M",onClick:()=>copyToOtherPane("move")});
+    }
+    items.push({icon:"📋",label:"複製路徑",hk:"Ctrl+Shift+K",onClick:()=>copyPathText(sel.map(x=>x.path))});
+    items.push({sep:true});
+    if(one)items.push({icon:"✏️",label:"重新命名",hk:"F2",onClick:renameSelected});
+    items.push({icon:"🔎",label:"在 Windows 檔案總管中顯示",
+      onClick:async()=>{const r=JSON.parse(await fsReveal(sel[0].path));
+        if(!r.ok)toast(r.error,true);}});
+    items.push({icon:"🗑",label:"移到資源回收筒",hk:"Delete",danger:true,onClick:deleteSelected});
+  }
+  showCtx(e.clientX,e.clientY,items);
+}
+function paneCtx(e,pane,tab){
+  showCtx(e.clientX,e.clientY,[
+    {icon:"📁",label:"新增資料夾",hk:"Ctrl+Shift+N",onClick:newFolder},
+    {icon:"📄",label:"新增檔案",onClick:newFile},
+    {sep:true},
+    {icon:"📋",label:"貼上",hk:"Ctrl+V",disabled:!clipboard.paths.length,onClick:pasteClipboard},
+    {icon:"⭐",label:"把此資料夾加入書籤",hk:"Ctrl+D",onClick:()=>addBookmark(tab.path)},
+    {icon:"⚡",label:"把此資料夾加入快速位置",onClick:()=>addQuick(tab.path)},
+    {sep:true},
+    {icon:"↻",label:"重新整理",hk:"F5",onClick:()=>loadTab(tab,true)},
+    {icon:"🔎",label:"在 Windows 檔案總管中開啟此資料夾",
+      onClick:async()=>{const r=JSON.parse(await fsOpen(tab.path));
+        if(!r.ok)toast(r.error,true);}},
+    {icon:"📋",label:"複製此資料夾路徑",onClick:()=>copyPathText([tab.path])},
+  ]);
+}
+function tabCtx(e,ws,tab){
+  const g=groupOf(ws,tab);
+  const items=[
+    {icon:"📌",label:tab.pinned?"取消釘選":"釘選分頁",onClick:()=>{
+      tab.pinned=!tab.pinned;scheduleSave();renderTabs();}},
+    {icon:"⧉",label:"複製分頁",onClick:()=>{
+      const t=clone(tab);t.id=uid();
+      ws.tabs.splice(ws.tabs.indexOf(tab)+1,0,t);
+      ws.activeTabId=t.id;scheduleSave();loadTab(t,true);}},
+    {icon:"◫",label:"在右側窗格顯示",onClick:()=>{
+      ws.split={on:true,tabId:tab.id};scheduleSave();renderAll();}},
+    {sep:true},
+  ];
+  if(g){
+    items.push({icon:"🎨",label:"編輯群組「"+g.name+"」",onClick:()=>editGroup(ws,g)});
+    items.push({icon:"↩",label:"移出群組",onClick:()=>{
+      tab.groupId=null;scheduleSave();renderTabs();}});
+  }else{
+    items.push({icon:"🎨",label:"加入新群組…",onClick:()=>createGroupWithTab(ws,tab)});
+    for(const gg of ws.groups)
+      items.push({icon:"●",label:"加入群組「"+gg.name+"」",onClick:()=>{
+        tab.groupId=gg.id;scheduleSave();renderTabs();}});
+  }
+  items.push({sep:true});
+  items.push({icon:"✕",label:"關閉分頁",hk:"Ctrl+W",onClick:()=>closeTab(tab.id)});
+  items.push({icon:"✕",label:"關閉其他分頁",onClick:()=>{
+    ws.tabs.filter(t=>t.id!==tab.id&&!t.pinned)
+      .forEach(t=>{S.closedTabs.unshift(clone(t));entryCache.delete(t.id);});
+    ws.tabs=ws.tabs.filter(t=>t.id===tab.id||t.pinned);
+    ws.activeTabId=tab.id;
+    if(ws.split.on&&!tabById(ws,ws.split.tabId))ws.split.on=false;
+    scheduleSave();renderAll();}});
+  items.push({icon:"✕",label:"關閉右側分頁",onClick:()=>{
+    const i=ws.tabs.indexOf(tab);
+    ws.tabs.slice(i+1).filter(t=>!t.pinned)
+      .forEach(t=>{S.closedTabs.unshift(clone(t));entryCache.delete(t.id);});
+    ws.tabs=ws.tabs.filter((t,j)=>j<=i||t.pinned);
+    if(!tabById(ws,ws.activeTabId))ws.activeTabId=tab.id;
+    if(ws.split.on&&!tabById(ws,ws.split.tabId))ws.split.on=false;
+    scheduleSave();renderAll();}});
+  showCtx(e.clientX,e.clientY,items);
+}
+function groupCtx(e,ws,g){
+  showCtx(e.clientX,e.clientY,[
+    {icon:"✏️",label:"編輯群組（名稱／顏色）",onClick:()=>editGroup(ws,g)},
+    {icon:g.collapsed?"▾":"▸",label:g.collapsed?"展開群組":"收合群組",onClick:()=>{
+      g.collapsed=!g.collapsed;scheduleSave();renderTabs();}},
+    {icon:"🗂️",label:"新增分頁到此群組",onClick:()=>{
+      const t=addTab(INFO.home,{groupId:g.id});g.collapsed=false;renderTabs();}},
+    {sep:true},
+    {icon:"⬆",label:"匯出此群組",onClick:()=>exportKind("tabGroups",g.id)},
+    {icon:"↩",label:"解散群組（保留分頁）",onClick:()=>{
+      ws.tabs.forEach(t=>{if(t.groupId===g.id)t.groupId=null;});
+      ws.groups=ws.groups.filter(x=>x.id!==g.id);
+      scheduleSave();renderTabs();toast("已解散群組，分頁保留");}},
+    {icon:"✕",label:"關閉整個群組",danger:true,onClick:async()=>{
+      const members=ws.tabs.filter(t=>t.groupId===g.id);
+      const ok=await confirmModal("關閉群組「"+esc(g.name)+"」？",
+        "將關閉群組內的 "+members.length+" 個分頁（可用 Ctrl+Shift+T 復原）。","關閉群組",true);
+      if(!ok)return;
+      members.forEach(t=>{S.closedTabs.unshift(clone(t));entryCache.delete(t.id);});
+      ws.tabs=ws.tabs.filter(t=>t.groupId!==g.id);
+      ws.groups=ws.groups.filter(x=>x.id!==g.id);
+      if(!tabById(ws,ws.activeTabId))
+        ws.activeTabId=ws.tabs.length?ws.tabs[0].id:null;
+      if(ws.split.on&&!tabById(ws,ws.split.tabId))ws.split.on=false;
+      if(!ws.tabs.length){const t=newTab(INFO.home);ws.tabs.push(t);ws.activeTabId=t.id;}
+      scheduleSave();renderAll();}},
+  ]);
+}
+function workspaceCtx(e,ws){
+  const idx=S.workspaces.indexOf(ws);
+  showCtx(e.clientX,e.clientY,[
+    {icon:"↪",label:"切換到此工作區",hk:"Alt+"+(idx+1),onClick:()=>switchWorkspace(ws.id)},
+    {icon:"✏️",label:"編輯（名稱／顏色／圖示）",onClick:()=>editWorkspace(ws)},
+    {icon:"⧉",label:"複製工作區",onClick:()=>{
+      const c=clone(ws);c.id=uid();c.name=ws.name+"（副本）";
+      c.tabs.forEach(t=>t.id=uid());
+      c.activeTabId=c.tabs.length?c.tabs[0].id:null;c.split={on:false,tabId:null};
+      S.workspaces.push(c);scheduleSave();renderWorkspaces();
+      toast("已複製工作區「"+c.name+"」");}},
+    {icon:"🗂️",label:"從目前分頁建立新工作區",onClick:()=>addWorkspace(true)},
+    {sep:true},
+    {icon:"⬆",label:"匯出此工作區",onClick:()=>exportKind("workspace",ws.id)},
+    {icon:"⬆",label:"匯出全部工作區",onClick:()=>exportKind("workspaces")},
+    {icon:"⬇",label:"匯入工作區…",onClick:()=>importKind("workspace")},
+    {sep:true},
+    {icon:"🗑",label:"刪除工作區",danger:true,disabled:S.workspaces.length<=1,
+      onClick:async()=>{
+        const ok=await confirmModal("刪除工作區「"+esc(ws.name)+"」？",
+          "此工作區的 "+ws.tabs.length+" 個分頁與群組設定將被移除（檔案本身不受影響）。",
+          "刪除",true);
+        if(!ok)return;
+        S.workspaces=S.workspaces.filter(w=>w.id!==ws.id);
+        if(S.activeWorkspaceId===ws.id)S.activeWorkspaceId=S.workspaces[0].id;
+        scheduleSave();renderAll();}},
+  ]);
+}
+function bookmarkCtx(e,b){
+  showCtx(e.clientX,e.clientY,[
+    {icon:"📂",label:"開啟",onClick:()=>navigateFocused(b.path)},
+    {icon:"🗂️",label:"在新分頁開啟",onClick:()=>addTab(b.path)},
+    {icon:"✏️",label:"重新命名",onClick:async()=>{
+      const n=await promptModal("重新命名書籤","",b.name);
+      if(n){b.name=n;scheduleSave();renderSidebar();}}},
+    {icon:"📋",label:"複製路徑",onClick:()=>copyPathText([b.path])},
+    {sep:true},
+    {icon:"🗑",label:"刪除書籤",danger:true,onClick:()=>{
+      S.bookmarks=S.bookmarks.filter(x=>x.id!==b.id);
+      scheduleSave();renderSidebar();toast("已刪除書籤「"+b.name+"」");}},
+  ]);
+}
+function quickCtx(e,q){
+  showCtx(e.clientX,e.clientY,[
+    {icon:"⚡",label:"跳轉",hk:q.hotkey||"",onClick:()=>navigateFocused(q.path)},
+    {icon:"🗂️",label:"在新分頁開啟",onClick:()=>addTab(q.path)},
+    {icon:"✏️",label:"編輯（名稱／路徑／快捷鍵）",onClick:()=>editQuick(q)},
+    {icon:"📋",label:"複製路徑",onClick:()=>copyPathText([q.path])},
+    {sep:true},
+    {icon:"🗑",label:"刪除快速位置",danger:true,onClick:()=>{
+      S.quickLocations=S.quickLocations.filter(x=>x.id!==q.id);
+      scheduleSave();renderSidebar();toast("已刪除快速位置「"+q.name+"」");}},
+  ]);
+}
+
+/* ================= GROUPS / WORKSPACE EDITING ================= */
+function colorPickerHTML(selected){
+  return '<div class="swatches">'+GROUP_COLORS.map(c=>
+    '<div class="swatch'+(c===selected?" sel":"")+'" data-color="'+c+
+    '" style="background:'+c+'" title="'+c+'"></div>').join("")+"</div>";
+}
+function wireSwatches(box,onPick){
+  box.querySelectorAll(".swatch").forEach(s=>s.onclick=()=>{
+    box.querySelectorAll(".swatch").forEach(x=>x.classList.remove("sel"));
+    s.classList.add("sel");onPick(s.dataset.color);});
+}
+async function createGroupWithTab(ws,tab){
+  const name=await promptModal("建立分頁群組","像 Chrome 一樣用顏色整理分頁，可收合、可匯出。","新群組");
+  if(!name)return;
+  const g={id:uid(),name:name,
+    color:GROUP_COLORS[ws.groups.length%GROUP_COLORS.length],collapsed:false};
+  ws.groups.push(g);tab.groupId=g.id;
+  scheduleSave();renderTabs();
+  toast("已建立群組「"+name+"」，右鍵群組標籤可改顏色");
+}
+function editGroup(ws,g){
+  let color=g.color;
+  const box=openModal("<h2>編輯群組</h2>"+
+    '<div class="sub">名稱與顏色；分頁可拖進／拖出群組。</div>'+
+    '<input type="text" id="gName" value="'+esc(g.name)+'">'+
+    colorPickerHTML(color)+
+    '<div class="ops"><button id="gCancel">取消</button>'+
+    '<button class="primary" id="gOk">儲存</button></div>');
+  wireSwatches(box,c=>color=c);
+  box.querySelector("#gOk").onclick=()=>{
+    g.name=box.querySelector("#gName").value.trim()||g.name;
+    g.color=color;scheduleSave();closeModal();renderTabs();
+  };
+  box.querySelector("#gCancel").onclick=closeModal;
+}
+function editWorkspace(ws){
+  let color=ws.color,icon=ws.icon||"🗂️";
+  const icons=["🏠","💼","💻","🎨","📚","🎵","🎬","💰","🧪","🚀","❤️","🌱","🗂️","⭐"];
+  const box=openModal("<h2>編輯工作區</h2>"+
+    '<div class="sub">每個工作區保存自己的分頁群組、分頁、選取與分割狀態。</div>'+
+    '<input type="text" id="wName" value="'+esc(ws.name)+'">'+
+    '<div class="emojiRow">'+icons.map(i=>
+      '<button data-icon="'+i+'" class="'+(i===icon?"sel":"")+'">'+i+"</button>").join("")+"</div>"+
+    colorPickerHTML(color)+
+    '<div class="ops"><button id="wCancel">取消</button>'+
+    '<button class="primary" id="wOk">儲存</button></div>');
+  wireSwatches(box,c=>color=c);
+  box.querySelectorAll("[data-icon]").forEach(b=>b.onclick=()=>{
+    box.querySelectorAll("[data-icon]").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");icon=b.dataset.icon;});
+  box.querySelector("#wOk").onclick=()=>{
+    ws.name=box.querySelector("#wName").value.trim()||ws.name;
+    ws.color=color;ws.icon=icon;scheduleSave();closeModal();renderAll();
+  };
+  box.querySelector("#wCancel").onclick=closeModal;
+}
+
+/* ================= BOOKMARKS & QUICK LOCATIONS ================= */
+async function addBookmark(path,name){
+  if(!path||path==="::pc"){toast("請先進入一個資料夾",true);return;}
+  if(S.bookmarks.find(b=>b.path===path)){toast("這個位置已經在書籤裡了");return;}
+  const n=await promptModal("加入書籤",path,name||pathBase(path));
+  if(!n)return;
+  const gid=S.bookmarkGroups.length?S.bookmarkGroups[0].id:null;
+  S.bookmarks.push({id:uid(),name:n,path:path,groupId:gid});
+  scheduleSave();renderSidebar();toast("⭐ 已加入書籤「"+n+"」");
+}
+async function addQuick(path,name){
+  if(!path||path==="::pc"){toast("請先進入一個資料夾",true);return;}
+  const n=await promptModal("加入快速位置",path+"（之後可在管理中設定專屬快捷鍵）",
+    name||pathBase(path));
+  if(!n)return;
+  S.quickLocations.push({id:uid(),name:n,path:path,hotkey:""});
+  scheduleSave();renderSidebar();toast("⚡ 已加入快速位置「"+n+"」");
+}
+function bookmarkManager(){
+  const box=openModal("<h2>⭐ 書籤管理</h2>"+
+    '<div class="sub">重新命名、換群組、排序、刪除；書籤可匯出／匯入 JSON。</div>'+
+    '<div id="bmList"></div>'+
+    '<div class="ops" style="justify-content:flex-start">'+
+    '<button id="bmAddGroup">＋ 新增群組</button>'+
+    '<button id="bmExport">⬆ 匯出書籤</button>'+
+    '<button id="bmImport">⬇ 匯入書籤</button>'+
+    '<span class="spacer" style="flex:1"></span>'+
+    '<button class="primary" id="bmClose">完成</button></div>',true);
+  const render=()=>{
+    const list=box.querySelector("#bmList");
+    if(!S.bookmarks.length){list.innerHTML='<div class="small">尚無書籤，按 Ctrl+D 加入目前資料夾。</div>';return;}
+    list.innerHTML=S.bookmarks.map((b,i)=>
+      '<div class="mgrRow"><span>📁</span><div class="grow"><div><b>'+esc(b.name)+
+      '</b></div><div class="path">'+esc(b.path)+'</div></div>'+
+      '<select data-group="'+i+'"><option value="">（無群組）</option>'+
+      S.bookmarkGroups.map(g=>'<option value="'+g.id+'"'+(b.groupId===g.id?" selected":"")+">"+esc(g.name)+"</option>").join("")+
+      "</select>"+
+      '<button data-up="'+i+'" title="上移">↑</button>'+
+      '<button data-down="'+i+'" title="下移">↓</button>'+
+      '<button data-rename="'+i+'">改名</button>'+
+      '<button data-open="'+i+'">開啟</button>'+
+      '<button data-del="'+i+'">刪除</button></div>').join("");
+    list.querySelectorAll("[data-group]").forEach(s=>s.onchange=()=>{
+      S.bookmarks[Number(s.dataset.group)].groupId=s.value||null;
+      scheduleSave();renderSidebar();});
+    const swap=(i,j)=>{if(j<0||j>=S.bookmarks.length)return;
+      [S.bookmarks[i],S.bookmarks[j]]=[S.bookmarks[j],S.bookmarks[i]];
+      scheduleSave();renderSidebar();render();};
+    list.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>swap(Number(b.dataset.up),Number(b.dataset.up)-1));
+    list.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>swap(Number(b.dataset.down),Number(b.dataset.down)+1));
+    list.querySelectorAll("[data-rename]").forEach(b=>b.onclick=async()=>{
+      const bm=S.bookmarks[Number(b.dataset.rename)];
+      const n=await promptModal("重新命名書籤","",bm.name);
+      if(n){bm.name=n;scheduleSave();renderSidebar();}
+      bookmarkManager();});
+    list.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{
+      closeModal();navigateFocused(S.bookmarks[Number(b.dataset.open)].path);});
+    list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+      S.bookmarks.splice(Number(b.dataset.del),1);
+      scheduleSave();renderSidebar();render();});
+  };
+  render();
+  box.querySelector("#bmAddGroup").onclick=async()=>{
+    const n=await promptModal("新增書籤群組","","新群組");
+    if(n){S.bookmarkGroups.push({id:uid(),name:n,
+      color:GROUP_COLORS[S.bookmarkGroups.length%GROUP_COLORS.length]});
+      scheduleSave();renderSidebar();}
+    bookmarkManager();};
+  box.querySelector("#bmExport").onclick=()=>exportKind("bookmarks");
+  box.querySelector("#bmImport").onclick=()=>importKind("bookmarks");
+  box.querySelector("#bmClose").onclick=closeModal;
+}
+function quickManager(){
+  const box=openModal("<h2>⚡ 快速位置管理</h2>"+
+    '<div class="sub">每個快速位置可設定專屬快捷鍵（例如 Ctrl+Shift+D），在任何分頁按下就跳過去。</div>'+
+    '<div id="qList"></div>'+
+    '<div class="ops" style="justify-content:flex-start">'+
+    '<button id="qAdd">＋ 新增目前資料夾</button>'+
+    '<button id="qExport">⬆ 匯出</button>'+
+    '<button id="qImport">⬇ 匯入</button>'+
+    '<span style="flex:1"></span>'+
+    '<button class="primary" id="qClose">完成</button></div>',true);
+  const render=()=>{
+    const list=box.querySelector("#qList");
+    if(!S.quickLocations.length){list.innerHTML='<div class="small">尚無快速位置。</div>';return;}
+    list.innerHTML=S.quickLocations.map((q,i)=>
+      '<div class="mgrRow"><span>⚡</span><div class="grow"><div><b>'+esc(q.name)+
+      "</b> "+(q.hotkey?'<span class="kbd">'+esc(q.hotkey)+"</span>":"")+
+      '</div><div class="path">'+esc(q.path)+'</div></div>'+
+      '<button data-up="'+i+'">↑</button><button data-down="'+i+'">↓</button>'+
+      '<button data-edit="'+i+'">編輯</button>'+
+      '<button data-open="'+i+'">跳轉</button>'+
+      '<button data-del="'+i+'">刪除</button></div>').join("");
+    const swap=(i,j)=>{if(j<0||j>=S.quickLocations.length)return;
+      [S.quickLocations[i],S.quickLocations[j]]=[S.quickLocations[j],S.quickLocations[i]];
+      scheduleSave();renderSidebar();render();};
+    list.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>swap(Number(b.dataset.up),Number(b.dataset.up)-1));
+    list.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>swap(Number(b.dataset.down),Number(b.dataset.down)+1));
+    list.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
+      editQuick(S.quickLocations[Number(b.dataset.edit)],quickManager);});
+    list.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{
+      closeModal();navigateFocused(S.quickLocations[Number(b.dataset.open)].path);});
+    list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+      S.quickLocations.splice(Number(b.dataset.del),1);
+      scheduleSave();renderSidebar();render();});
+  };
+  render();
+  box.querySelector("#qAdd").onclick=async()=>{
+    const tab=focusedTab();
+    if(tab&&tab.path!=="::pc")await addQuick(tab.path);
+    quickManager();};
+  box.querySelector("#qExport").onclick=()=>exportKind("quickLocations");
+  box.querySelector("#qImport").onclick=()=>importKind("quickLocations");
+  box.querySelector("#qClose").onclick=closeModal;
+}
+function editQuick(q,after){
+  const box=openModal("<h2>編輯快速位置</h2>"+
+    '<div class="sub">快捷鍵欄位點一下後直接按組合鍵即可錄製（建議 Ctrl+Shift+字母）。</div>'+
+    '<label class="small">名稱</label><input type="text" id="qName" value="'+esc(q.name)+'">'+
+    '<label class="small">路徑</label><input type="text" id="qPath" value="'+esc(q.path)+'">'+
+    '<label class="small">快捷鍵（可留空）</label>'+
+    '<input type="text" id="qHotkey" value="'+esc(q.hotkey||"")+'" placeholder="點這裡，然後按 Ctrl+Shift+字母">'+
+    '<div class="ops"><button id="qClear">清除快捷鍵</button>'+
+    '<button id="qCancel">取消</button>'+
+    '<button class="primary" id="qOk">儲存</button></div>');
+  const hk=box.querySelector("#qHotkey");
+  hk.addEventListener("keydown",e=>{
+    e.preventDefault();e.stopPropagation();
+    if(["Control","Alt","Shift","Meta"].includes(e.key))return;
+    const parts=[];
+    if(e.ctrlKey)parts.push("Ctrl");
+    if(e.altKey)parts.push("Alt");
+    if(e.shiftKey)parts.push("Shift");
+    parts.push(e.key.length===1?e.key.toUpperCase():e.key);
+    hk.value=parts.join("+");
+  });
+  box.querySelector("#qClear").onclick=()=>hk.value="";
+  box.querySelector("#qOk").onclick=()=>{
+    q.name=box.querySelector("#qName").value.trim()||q.name;
+    q.path=box.querySelector("#qPath").value.trim()||q.path;
+    q.hotkey=hk.value.trim();
+    scheduleSave();closeModal();renderSidebar();
+    if(after)after();
+  };
+  box.querySelector("#qCancel").onclick=()=>{closeModal();if(after)after();};
+}
+
+/* ================= COMMAND PALETTE (Quick Location finder) ================= */
+let palItems=[],palSel=0;
+function paletteCandidates(){
+  const items=[];
+  for(const q of S.quickLocations)
+    items.push({icon:"⚡",name:q.name,sub:q.path+(q.hotkey?" · "+q.hotkey:""),
+      kind:"快速位置",action:()=>navigateFocused(q.path)});
+  for(const b of S.bookmarks)
+    items.push({icon:"⭐",name:b.name,sub:b.path,kind:"書籤",
+      action:()=>navigateFocused(b.path)});
+  S.workspaces.forEach((ws,i)=>{
+    items.push({icon:ws.icon||"🗂️",name:ws.name,sub:ws.tabs.length+" 個分頁 · Alt+"+(i+1),
+      kind:"工作區",action:()=>switchWorkspace(ws.id)});
+    for(const t of ws.tabs)
+      items.push({icon:"🗂️",name:pathBase(t.path),sub:ws.name+" · "+t.path,
+        kind:"分頁",action:()=>{switchWorkspace(ws.id);activateTab(t.id);}});
+  });
+  for(const r of S.recents)
+    items.push({icon:"🕘",name:pathBase(r.path),sub:r.path,kind:"最近",
+      action:()=>navigateFocused(r.path)});
+  items.push({icon:"🖥️",name:"本機",sub:"所有磁碟",kind:"位置",
+    action:()=>navigateFocused("::pc")});
+  for(const d of (INFO.drives||[]))
+    items.push({icon:"💾",name:d.name,sub:d.path,kind:"磁碟",
+      action:()=>navigateFocused(d.path)});
+  const cmds=[
+    ["▦","開啟工作板","白板式總覽","指令",openBoard],
+    ["⌨","全部快捷鍵說明","Ctrl+/","指令",openShortcuts],
+    ["⚙","設定與備份","","指令",openSettings],
+    ["⭐","書籤管理","","指令",bookmarkManager],
+    ["⚡","快速位置管理","","指令",quickManager],
+    ["◫","切換雙窗格","Ctrl+\\","指令",toggleSplit],
+    ["🗂️","新增分頁","Ctrl+T","指令",()=>addTab(focusedTab()?focusedTab().path:INFO.home)],
+    ["🏠","新增工作區","","指令",()=>addWorkspace(false)],
+  ];
+  for(const c of cmds)
+    items.push({icon:c[0],name:c[1],sub:c[2],kind:c[3],action:c[4]});
+  return items;
+}
+function openPalette(){
+  $("paletteOverlay").classList.add("show");
+  const input=$("paletteInput");input.value="";
+  renderPalette("");
+  setTimeout(()=>input.focus(),30);
+}
+function closePalette(){$("paletteOverlay").classList.remove("show");}
+function renderPalette(query){
+  const all=paletteCandidates();
+  let scored=all.map(it=>({it:it,score:Math.max(
+      fuzzyScore(query,it.name),fuzzyScore(query,it.sub)-2)}))
+    .filter(x=>x.score>=0)
+    .sort((a,b)=>b.score-a.score).slice(0,40).map(x=>x.it);
+  const looksPath=/[\\/:]/.test(query)||query.startsWith("~")||query.startsWith("%");
+  if(query.trim()&&looksPath)
+    scored.unshift({icon:"➡",name:"前往路徑："+query,sub:"Enter 直接導航",
+      kind:"路徑",action:()=>goToPath(query)});
+  palItems=scored;palSel=0;
+  const list=$("paletteList");
+  if(!scored.length){
+    list.innerHTML='<div class="palEmpty">找不到符合的項目<br>'+
+      '<span class="small">輸入完整路徑（例如 C:\\Users）可直接前往</span></div>';
+    return;
+  }
+  list.innerHTML=scored.map((it,i)=>
+    '<div class="palItem'+(i===palSel?" sel":"")+'" data-pal="'+i+'">'+
+    '<span class="pIcon">'+it.icon+'</span><div class="pMain">'+
+    '<div class="pName">'+esc(it.name)+'</div><div class="pSub">'+esc(it.sub)+"</div></div>"+
+    '<span class="pKind">'+esc(it.kind)+"</span></div>").join("");
+  list.querySelectorAll("[data-pal]").forEach(el=>{
+    el.onclick=()=>{const it=palItems[Number(el.dataset.pal)];
+      closePalette();it.action();};
+    el.onmouseenter=()=>{palSel=Number(el.dataset.pal);highlightPalette();};
+  });
+}
+function highlightPalette(){
+  $("paletteList").querySelectorAll(".palItem").forEach((el,i)=>{
+    el.classList.toggle("sel",i===palSel);
+    if(i===palSel)el.scrollIntoView({block:"nearest"});
+  });
+}
+$("paletteInput").addEventListener("input",e=>renderPalette(e.target.value));
+$("paletteInput").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){e.preventDefault();
+    palSel=Math.min(palSel+1,palItems.length-1);highlightPalette();}
+  else if(e.key==="ArrowUp"){e.preventDefault();
+    palSel=Math.max(palSel-1,0);highlightPalette();}
+  else if(e.key==="Enter"){e.preventDefault();
+    const it=palItems[palSel];if(it){closePalette();it.action();}}
+  else if(e.key==="Escape"){e.stopPropagation();closePalette();}
+  e.stopPropagation();
+});
+$("paletteOverlay").addEventListener("mousedown",e=>{
+  if(e.target===$("paletteOverlay"))closePalette();});
+
+/* ================= BOARD （工作板） ================= */
+function openBoard(){
+  const b=$("board");
+  let h='<div style="display:flex;align-items:center;gap:12px">'+
+    "<h2>▦ 工作板</h2><span class=\"small\">像白板一樣總覽所有工作脈絡，點卡片直接跳轉</span>"+
+    '<span style="flex:1"></span><button id="boardClose">✕ 關閉（Esc）</button></div>';
+  h+='<div class="boardSec"><h3>工作區 Workspaces</h3><div class="boardGrid">';
+  for(const ws of S.workspaces){
+    h+='<div class="boardCard" data-ws="'+ws.id+'" style="border-top-color:'+esc(ws.color)+'">'+
+      '<div class="bTitle"><span>'+esc(ws.icon||"🗂️")+"</span>"+esc(ws.name)+
+      (ws.id===S.activeWorkspaceId?' <span class="miniChip">目前</span>':"")+"</div>"+
+      '<div class="bMeta">'+ws.tabs.length+" 個分頁 · "+ws.groups.length+" 個群組"+
+      (ws.split.on?" · 雙窗格開啟中":"")+"</div>"+
+      '<div class="bTabs">'+ws.tabs.slice(0,8).map(t=>
+        '<span class="miniChip" data-wstab="'+ws.id+":"+t.id+'" title="'+esc(t.path)+'">'+
+        (t.pinned?"📌 ":"")+esc(pathBase(t.path))+"</span>").join("")+"</div></div>";
+  }
+  h+='<div class="boardCard" id="boardAddWs" style="border-top-color:var(--muted)">'+
+     '<div class="bTitle">＋ 新增工作區</div><div class="bMeta">為新專案開一個乾淨脈絡</div></div>';
+  h+="</div></div>";
+  const ws=curWs();
+  if(ws&&ws.groups.length){
+    h+='<div class="boardSec"><h3>目前工作區的分頁群組</h3><div class="boardGrid">';
+    for(const g of ws.groups){
+      const members=ws.tabs.filter(t=>t.groupId===g.id);
+      h+='<div class="boardCard" data-group="'+g.id+'" style="border-top-color:'+esc(g.color)+'">'+
+        '<div class="bTitle">🎨 '+esc(g.name)+"</div>"+
+        '<div class="bMeta">'+members.length+" 個分頁"+(g.collapsed?" · 已收合":"")+"</div>"+
+        '<div class="bTabs">'+members.map(t=>
+          '<span class="miniChip" data-tab="'+t.id+'" title="'+esc(t.path)+'">'+
+          esc(pathBase(t.path))+"</span>").join("")+"</div></div>";
+    }
+    h+="</div></div>";
+  }
+  h+='<div class="boardSec"><h3>⚡ 快速位置</h3><div class="boardGrid">';
+  for(const q of S.quickLocations)
+    h+='<div class="boardCard" data-quick="'+q.id+'" style="border-top-color:var(--warn)">'+
+      '<div class="bTitle">⚡ '+esc(q.name)+"</div>"+
+      '<div class="bMeta">'+esc(q.path)+(q.hotkey?"<br>"+esc(q.hotkey):"")+"</div></div>";
+  h+="</div></div>";
+  h+='<div class="boardSec"><h3>⭐ 書籤</h3><div class="boardGrid">';
+  for(const bm of S.bookmarks)
+    h+='<div class="boardCard" data-bm="'+bm.id+'" style="border-top-color:#e8c33a">'+
+      '<div class="bTitle">📁 '+esc(bm.name)+"</div>"+
+      '<div class="bMeta">'+esc(bm.path)+"</div></div>";
+  h+="</div></div>";
+  b.innerHTML=h;
+  $("boardOverlay").classList.add("show");
+  $("boardClose").onclick=closeBoard;
+  b.querySelectorAll("[data-ws]").forEach(el=>el.onclick=e=>{
+    if(e.target.dataset.wstab)return;
+    closeBoard();switchWorkspace(el.dataset.ws);});
+  b.querySelectorAll("[data-wstab]").forEach(el=>el.onclick=e=>{
+    e.stopPropagation();
+    const [wid,tid]=el.dataset.wstab.split(":");
+    closeBoard();switchWorkspace(wid);activateTab(tid);});
+  b.querySelectorAll("[data-tab]").forEach(el=>el.onclick=e=>{
+    e.stopPropagation();closeBoard();activateTab(el.dataset.tab);});
+  b.querySelectorAll("[data-group]").forEach(el=>el.onclick=()=>{
+    const g=ws.groups.find(x=>x.id===el.dataset.group);
+    if(g)g.collapsed=false;
+    const first=ws.tabs.find(t=>t.groupId===el.dataset.group);
+    closeBoard();scheduleSave();
+    if(first)activateTab(first.id);else renderTabs();});
+  b.querySelectorAll("[data-quick]").forEach(el=>el.onclick=()=>{
+    const q=S.quickLocations.find(x=>x.id===el.dataset.quick);
+    closeBoard();navigateFocused(q.path);});
+  b.querySelectorAll("[data-bm]").forEach(el=>el.onclick=()=>{
+    const bm=S.bookmarks.find(x=>x.id===el.dataset.bm);
+    closeBoard();navigateFocused(bm.path);});
+  const add=$("boardAddWs");
+  if(add)add.onclick=()=>{closeBoard();addWorkspace(false);};
+}
+function closeBoard(){$("boardOverlay").classList.remove("show");}
+$("boardOverlay").addEventListener("mousedown",e=>{
+  if(e.target===$("boardOverlay"))closeBoard();});
+
+/* ================= PREVIEW ================= */
+function schedulePreview(){
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(updatePreview,140);
+}
+async function updatePreview(){
+  if(!S.settings.preview)return;
+  const tab=focusedTab();
+  const title=$("previewTitle"),body=$("previewBody");
+  if(!tab){title.textContent="預覽";body.innerHTML="";previewPath=null;return;}
+  const sel=selectedEntries(focusedPane,tab);
+  if(sel.length!==1){
+    previewPath=null;
+    title.textContent="預覽";
+    body.innerHTML='<div class="emptyState" style="padding:36px 10px">'+
+      '<div class="big">👁</div><div>'+(sel.length?
+        "已選取 "+sel.length+" 個項目":"點選一個檔案即可預覽")+
+      "<br>Markdown 會自動渲染，圖片與文字檔也可預覽</div></div>";
+    return;
+  }
+  const e=sel[0];
+  if(previewPath===e.path)return;
+  previewPath=e.path;
+  title.textContent=e.name;
+  $("previewOpen").onclick=async()=>{
+    if(e.isDir){navigateTab(tab,e.path);return;}
+    const r=JSON.parse(await fsOpen(e.path));if(!r.ok)toast(r.error,true);};
+  const info='<table class="infoTable">'+
+    "<tr><td>類型</td><td>"+(e.isDir?"資料夾":(e.ext?e.ext.toUpperCase()+" 檔案":"檔案"))+"</td></tr>"+
+    (e.isDir?"":"<tr><td>大小</td><td>"+fmtSize(e.size)+"</td></tr>")+
+    "<tr><td>修改</td><td>"+fmtDate(e.mtime)+"</td></tr>"+
+    "<tr><td>路徑</td><td>"+esc(e.path)+"</td></tr></table>";
+  if(e.isDir){
+    body.innerHTML='<div style="font-size:54px;text-align:center;padding:14px">'+iconFor(e)+"</div>"+info+
+      '<div class="ops" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
+      '<button class="primary" id="pvOpen">開啟資料夾</button>'+
+      '<button id="pvTab">新分頁開啟</button></div>';
+    body.querySelector("#pvOpen").onclick=()=>navigateTab(tab,e.path);
+    body.querySelector("#pvTab").onclick=()=>addTab(e.path);
+    return;
+  }
+  body.innerHTML='<div class="small">載入預覽中…</div>';
+  try{
+    if(IMG_EXTS.includes(e.ext)){
+      const r=JSON.parse(await fsReadImage(e.path));
+      if(previewPath!==e.path)return;
+      if(!r.ok){body.innerHTML=info+'<div class="small">'+esc(r.error)+"</div>";return;}
+      if(r.tooBig){
+        body.innerHTML=info+'<div class="truncNote">圖片 '+fmtSize(r.size)+
+          "，超過 8 MB 預覽上限，請用預設程式開啟。</div>";return;
+      }
+      body.innerHTML='<img src="data:'+r.mime+";base64,"+r.base64+'" alt="'+esc(e.name)+'">'+
+        '<hr class="sep">'+info;
+      return;
+    }
+    if(MD_EXTS.includes(e.ext)||TEXT_EXTS.includes(e.ext)||!e.ext){
+      const r=JSON.parse(await fsReadText(e.path));
+      if(previewPath!==e.path)return;
+      if(!r.ok){body.innerHTML=info+'<div class="small">'+esc(r.error)+"</div>";return;}
+      if(r.binary){
+        body.innerHTML='<div style="font-size:54px;text-align:center;padding:14px">'+iconFor(e)+"</div>"+info+
+          '<div class="small">二進位檔案，無法文字預覽。</div>';return;
+      }
+      const trunc=r.truncated?'<div class="truncNote">檔案較大，只預覽前 512 KB（共 '+
+        fmtSize(r.size)+"）。</div>":"";
+      if(MD_EXTS.includes(e.ext))
+        body.innerHTML=trunc+'<div class="md">'+mdToHtml(r.content)+"</div>"+
+          '<hr class="sep">'+info;
+      else
+        body.innerHTML=trunc+'<pre class="code">'+esc(r.content)+"</pre>"+
+          '<hr class="sep">'+info;
+      body.querySelectorAll("[data-extlink]").forEach(a=>a.onclick=ev=>{
+        ev.preventDefault();copyPathText([a.getAttribute("href")]);
+        toast("連結已複製（檔棧不連網，不會直接開啟）");});
+      return;
+    }
+    body.innerHTML='<div style="font-size:54px;text-align:center;padding:14px">'+iconFor(e)+"</div>"+info+
+      '<div class="small">此類型沒有內建預覽，Enter 用預設程式開啟。</div>';
+  }catch(err){
+    body.innerHTML=info+'<div class="small">預覽失敗：'+esc(String(err))+"</div>";
+  }
+}
+
+/* ================= SPLIT PANE ================= */
+function toggleSplit(){
+  const ws=curWs();
+  if(ws.split.on){ws.split.on=false;focusedPane="a";}
+  else{
+    let other=ws.tabs.find(t=>t.id!==ws.activeTabId);
+    if(!other){
+      other=newTab(focusedTab()?focusedTab().path:INFO.home);
+      ws.tabs.push(other);
+    }
+    ws.split={on:true,tabId:other.id};
+    loadTab(other,false);
+  }
+  scheduleSave();renderAll();
+  toast(ws.split.on?"◫ 雙窗格已開啟（F6 切換焦點，Ctrl+Shift+C 複製到另一側）":"已關閉雙窗格");
+}
+
+/* ================= EXPORT / IMPORT ================= */
+const KIND_LABEL={
+  tabGroups:"分頁群組",workspace:"工作區",workspaces:"全部工作區",
+  bookmarks:"書籤",quickLocations:"快速位置",backup:"完整備份"};
+function exportData(kind,argId){
+  const ws=curWs();
+  switch(kind){
+    case "tabGroups":{
+      const groups=argId?ws.groups.filter(g=>g.id===argId):ws.groups;
+      const gids=new Set(groups.map(g=>g.id));
+      return {workspaceName:ws.name,groups:clone(groups),
+        tabs:clone(ws.tabs.filter(t=>gids.has(t.groupId)))};
+    }
+    case "workspace":{
+      const w=S.workspaces.find(x=>x.id===argId)||ws;
+      return clone(w);
+    }
+    case "workspaces":return {workspaces:clone(S.workspaces)};
+    case "bookmarks":return {groups:clone(S.bookmarkGroups),bookmarks:clone(S.bookmarks)};
+    case "quickLocations":return {quickLocations:clone(S.quickLocations)};
+    case "backup":return clone(S);
+  }
+}
+async function exportKind(kind,argId){
+  const envelope={app:"FileStack",kind:kind,version:1,
+    exportedAt:new Date().toISOString(),data:exportData(kind,argId)};
+  const content=JSON.stringify(envelope,null,2);
+  const suggested="檔棧-"+KIND_LABEL[kind];
+  const res=JSON.parse(await fsExport(kind,content,suggested));
+  if(!res.ok){toast(res.error,true);return;}
+  const box=openModal("<h2>⬆ 已匯出"+esc(KIND_LABEL[kind])+"</h2>"+
+    '<div class="sub">檔案已存到 exports 資料夾，也可以直接複製 JSON 到別台電腦匯入。</div>'+
+    '<input type="text" readonly value="'+esc(res.path)+'">'+
+    '<textarea readonly style="margin-top:10px">'+esc(content)+"</textarea>"+
+    '<div class="ops"><button id="exCopy">📋 複製 JSON</button>'+
+    '<button id="exReveal">🔎 在檔案總管中顯示</button>'+
+    '<button class="primary" id="exClose">完成</button></div>');
+  box.querySelector("#exCopy").onclick=()=>copyPathText([content]);
+  box.querySelector("#exReveal").onclick=async()=>{
+    const r=JSON.parse(await fsReveal(res.path));if(!r.ok)toast(r.error,true);};
+  box.querySelector("#exClose").onclick=closeModal;
+}
+function reIdWorkspace(w){
+  const gmap={};
+  (w.groups||[]).forEach(g=>{const n=uid();gmap[g.id]=n;g.id=n;});
+  (w.tabs||[]).forEach(t=>{t.id=uid();
+    if(t.groupId)t.groupId=gmap[t.groupId]||null;});
+  w.id=uid();w.split={on:false,tabId:null};
+  w.activeTabId=w.tabs&&w.tabs.length?w.tabs[0].id:null;
+  return w;
+}
+function applyImport(kind,data,mode){
+  const ws=curWs();
+  switch(kind){
+    case "tabGroups":{
+      const groups=data.groups||[],tabs=data.tabs||[];
+      if(mode==="replace"){
+        ws.groups=clone(groups);
+        ws.tabs=clone(tabs);
+        if(!ws.tabs.length)ws.tabs=[newTab(INFO.home)];
+        ws.activeTabId=ws.tabs[0].id;ws.split={on:false,tabId:null};
+      }else{
+        const gmap={};
+        for(const g of groups){const ng=clone(g);ng.id=uid();gmap[g.id]=ng.id;
+          ws.groups.push(ng);}
+        for(const t of tabs){const nt=clone(t);nt.id=uid();
+          nt.groupId=gmap[t.groupId]||null;ws.tabs.push(nt);}
+      }
+      entryCache.clear();break;
+    }
+    case "workspace":{
+      const w=reIdWorkspace(clone(data));
+      if(mode==="replace"){
+        const i=S.workspaces.findIndex(x=>x.id===S.activeWorkspaceId);
+        w.id=S.activeWorkspaceId;S.workspaces[i]=w;
+      }else S.workspaces.push(w);
+      entryCache.clear();break;
+    }
+    case "workspaces":{
+      const list=(data.workspaces||[]).map(w=>reIdWorkspace(clone(w)));
+      if(!list.length)throw new Error("檔案裡沒有工作區");
+      if(mode==="replace"){S.workspaces=list;S.activeWorkspaceId=list[0].id;}
+      else S.workspaces=S.workspaces.concat(list);
+      entryCache.clear();break;
+    }
+    case "bookmarks":{
+      if(mode==="replace"){
+        S.bookmarkGroups=clone(data.groups||[]);
+        S.bookmarks=clone(data.bookmarks||[]);
+      }else{
+        const gmap={};
+        for(const g of (data.groups||[])){
+          const exist=S.bookmarkGroups.find(x=>x.name===g.name);
+          if(exist)gmap[g.id]=exist.id;
+          else{const ng=clone(g);ng.id=uid();gmap[g.id]=ng.id;
+            S.bookmarkGroups.push(ng);}
+        }
+        for(const b of (data.bookmarks||[])){
+          if(S.bookmarks.find(x=>x.path===b.path))continue;
+          const nb=clone(b);nb.id=uid();nb.groupId=gmap[b.groupId]||null;
+          S.bookmarks.push(nb);
+        }
+      }
+      break;
+    }
+    case "quickLocations":{
+      const list=data.quickLocations||[];
+      if(mode==="replace")S.quickLocations=clone(list);
+      else for(const q of list){
+        if(S.quickLocations.find(x=>x.path===q.path&&x.name===q.name))continue;
+        const nq=clone(q);nq.id=uid();S.quickLocations.push(nq);
+      }
+      break;
+    }
+    case "backup":{
+      S=migrate(clone(data));entryCache.clear();focusedPane="a";
+      applySettingsToBackend();
+      break;
+    }
+    default:throw new Error("不支援的匯入類型："+kind);
+  }
+  S=migrate(S);scheduleSave();renderAll();refreshPanes();
+}
+async function importKind(kind){
+  const allowMode=kind!=="backup";
+  const box=openModal("<h2>⬇ 匯入"+esc(KIND_LABEL[kind])+"</h2>"+
+    '<div class="sub">三種方式任選：貼上 JSON、從 exports 資料夾挑檔案、或輸入檔案路徑。</div>'+
+    '<label class="small">① 貼上 JSON</label>'+
+    '<textarea id="imText" placeholder=\'{"app":"FileStack","kind":"'+kind+'",...}\'></textarea>'+
+    '<label class="small">② 從 exports 資料夾選擇</label>'+
+    '<select id="imExports" style="width:100%"><option value="">（載入中…）</option></select>'+
+    '<label class="small">③ 或輸入檔案完整路徑</label>'+
+    '<input type="text" id="imPath" placeholder="C:\\Users\\...\\檔棧-書籤-....json">'+
+    (allowMode?
+      '<div style="margin-top:12px"><label class="row"><input type="radio" name="imMode" value="merge" checked> 合併（保留現有，加入匯入的）</label>'+
+      '<label class="row"><input type="radio" name="imMode" value="replace"> 取代（清掉現有同類資料）</label></div>'
+      :'<div class="truncNote" style="margin-top:12px">完整備份會取代目前全部設定（工作區、書籤、快速位置、偏好）。</div>')+
+    '<div class="ops"><button id="imCancel">取消</button>'+
+    '<button class="primary" id="imOk">匯入</button></div>',true);
+  try{
+    const res=JSON.parse(await fsListExports());
+    const sel=box.querySelector("#imExports");
+    sel.innerHTML='<option value="">（不使用）</option>'+
+      (res.exports||[]).map(f=>'<option value="'+esc(f.path)+'">'+
+        esc(f.name)+"（"+fmtSize(f.size)+"）</option>").join("");
+  }catch(e){/* exports list optional */}
+  box.querySelector("#imCancel").onclick=closeModal;
+  box.querySelector("#imOk").onclick=async()=>{
+    let text=box.querySelector("#imText").value.trim();
+    const expPath=box.querySelector("#imExports").value;
+    const filePath=box.querySelector("#imPath").value.trim();
+    try{
+      if(!text&&(expPath||filePath)){
+        const r=JSON.parse(await fsReadFile(filePath||expPath));
+        if(!r.ok)throw new Error(r.error);
+        text=r.content;
+      }
+      if(!text)throw new Error("請貼上 JSON，或選擇／輸入檔案");
+      const parsed=JSON.parse(text);
+      let data=parsed,kindFound=kind;
+      if(parsed&&parsed.app==="FileStack"&&parsed.data){
+        data=parsed.data;kindFound=parsed.kind;
+        const compatible=kindFound===kind||
+          (kind==="workspace"&&kindFound==="workspaces")||
+          (kind==="workspaces"&&kindFound==="workspace");
+        if(!compatible)
+          throw new Error("這份檔案是「"+(KIND_LABEL[kindFound]||kindFound)+
+            "」，不是「"+KIND_LABEL[kind]+"」");
+      }
+      const modeEl=box.querySelector('input[name="imMode"]:checked');
+      const mode=modeEl?modeEl.value:"replace";
+      applyImport(kindFound,data,mode);
+      closeModal();
+      toast("✅ 已匯入"+KIND_LABEL[kindFound]+(mode==="merge"?"（合併）":"（取代）"));
+    }catch(err){
+      toast("匯入失敗："+err.message,true);
+    }
+  };
+}
+
+/* ================= SETTINGS & SHORTCUTS ================= */
+function applySettingsToBackend(){
+  fsSetAutostart(!!S.settings.autostart).catch(()=>{});
+  fsSetCloseToTray(!!S.settings.closeToTray).catch(()=>{});
+}
+function openSettings(){
+  const st=S.settings;
+  const box=openModal("<h2>⚙ 設定</h2>"+
+    '<div class="sub">所有進階功能都已開放，沒有付費牆。設定即時保存，重開機也會回復。</div>'+
+    '<label class="row"><input type="checkbox" id="setLight" '+(st.theme==="light"?"checked":"")+'> 淺色主題（預設深色護眼）</label>'+
+    '<label class="row"><input type="checkbox" id="setPreview" '+(st.preview?"checked":"")+'> 預覽窗格（Markdown 預設渲染）</label>'+
+    '<label class="row"><input type="checkbox" id="setHidden" '+(st.showHidden?"checked":"")+'> 顯示隱藏檔案</label>'+
+    '<label class="row"><input type="checkbox" id="setConfirm" '+(st.confirmDelete?"checked":"")+'> 刪除前確認（移到資源回收筒）</label>'+
+    '<label class="row"><input type="checkbox" id="setAutostart" '+(st.autostart?"checked":"")+'> 開機自動啟動並縮到系統匣</label>'+
+    '<label class="row"><input type="checkbox" id="setTray" '+(st.closeToTray?"checked":"")+'> 關閉視窗時縮到系統匣（Ctrl+Alt+E 隨時喚回；不勾選則關閉即結束，狀態仍會保存）</label>'+
+    '<label class="row">新分頁預設檢視 <select id="setView">'+
+      '<option value="list"'+(st.defaultView==="list"?" selected":"")+'>清單</option>'+
+      '<option value="grid"'+(st.defaultView==="grid"?" selected":"")+'>格狀</option></select>'+
+      ' 預設排序 <select id="setSort">'+
+      ["name","size","date","type"].map(k=>'<option value="'+k+'"'+
+        (st.defaultSort===k?" selected":"")+">"+
+        {name:"名稱",size:"大小",date:"修改日期",type:"類型"}[k]+"</option>").join("")+
+      "</select></label>"+
+    '<hr class="sep"><h3 style="margin:4px 0">匯出 / 匯入</h3>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
+    '<button data-exp="tabGroups">⬆ 分頁群組</button>'+
+    '<button data-exp="workspace">⬆ 目前工作區</button>'+
+    '<button data-exp="workspaces">⬆ 全部工作區</button>'+
+    '<button data-exp="bookmarks">⬆ 書籤</button>'+
+    '<button data-exp="quickLocations">⬆ 快速位置</button>'+
+    '<button data-exp="backup">⬆ 完整備份</button></div>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">'+
+    '<button data-imp="tabGroups">⬇ 分頁群組</button>'+
+    '<button data-imp="workspace">⬇ 工作區</button>'+
+    '<button data-imp="bookmarks">⬇ 書籤</button>'+
+    '<button data-imp="quickLocations">⬇ 快速位置</button>'+
+    '<button data-imp="backup">⬇ 完整備份</button></div>'+
+    '<hr class="sep"><div class="small">資料位置：'+esc(INFO.dataDir)+
+    "<br>程式位置："+esc(INFO.exePath)+
+    "<br>版本：v"+esc(INFO.version)+" · 全域熱鍵 Ctrl+Alt+E "+
+    (INFO.hotkeyOK?"（已註冊）":"（註冊失敗，可能被其他程式占用）")+
+    "<br>隱私：完全不連網、無遙測，資料只存在這台電腦。</div>"+
+    '<div class="ops"><button class="primary" id="setClose">完成</button></div>',true);
+  const bind=(id,fn)=>{box.querySelector(id).onchange=e=>{fn(e.target);scheduleSave();renderAll();};};
+  bind("#setLight",el=>st.theme=el.checked?"light":"dark");
+  bind("#setPreview",el=>st.preview=el.checked);
+  bind("#setHidden",el=>{st.showHidden=el.checked;entryCache.clear();refreshPanes();});
+  bind("#setConfirm",el=>st.confirmDelete=el.checked);
+  bind("#setAutostart",el=>{st.autostart=el.checked;applySettingsToBackend();});
+  bind("#setTray",el=>{st.closeToTray=el.checked;applySettingsToBackend();});
+  bind("#setView",el=>st.defaultView=el.value);
+  bind("#setSort",el=>st.defaultSort=el.value);
+  box.querySelectorAll("[data-exp]").forEach(b=>b.onclick=()=>exportKind(b.dataset.exp));
+  box.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>importKind(b.dataset.imp));
+  box.querySelector("#setClose").onclick=closeModal;
+}
+const SHORTCUTS=[
+  ["全域 / 視窗",[
+    ["Ctrl+Alt+E","全域熱鍵：顯示／隱藏檔棧（程式執行中）"],
+    ["Ctrl+P 或 Ctrl+K","快速跳轉（書籤／快速位置／分頁／工作區／路徑）"],
+    ["Ctrl+Shift+B","工作板（白板式總覽）"],
+    ["Ctrl+/ 或 ?","全部快捷鍵說明（本頁）"],
+    ["Ctrl+B","顯示／隱藏側邊欄"],
+    ["Ctrl+Shift+P","顯示／隱藏預覽窗格"],
+    ["Ctrl+H","顯示／隱藏隱藏檔案"],
+    ["Esc","關閉對話框／選單／工作板"]]],
+  ["工作區與分頁",[
+    ["Alt+1 … Alt+9","切換到第 1–9 個工作區"],
+    ["Ctrl+T","新增分頁"],
+    ["Ctrl+W","關閉目前分頁"],
+    ["Ctrl+Shift+T","復原剛關閉的分頁"],
+    ["Ctrl+Tab / Ctrl+Shift+Tab","下一個／上一個分頁"],
+    ["Ctrl+1 … Ctrl+9","切換到第 1–9 個分頁"]]],
+  ["導航",[
+    ["Alt+← / Alt+→","上一頁／下一頁"],
+    ["Backspace 或 Alt+↑","上一層資料夾"],
+    ["Ctrl+L","編輯路徑（位址列）"],
+    ["F5 或 Ctrl+R","重新整理"],
+    ["Ctrl+F","篩選目前資料夾"],
+    ["Enter","開啟選取的資料夾／檔案"]]],
+  ["檔案操作",[
+    ["方向鍵","移動選取（Shift+方向鍵延伸選取）"],
+    ["Home / End","跳到第一個／最後一個項目"],
+    ["Ctrl+A","全選"],
+    ["Ctrl+C / Ctrl+X / Ctrl+V","複製／剪下／貼上檔案"],
+    ["Ctrl+Shift+D","建立副本"],
+    ["F2","重新命名"],
+    ["Delete","移到資源回收筒（不是永久刪除）"],
+    ["Ctrl+Shift+N","新增資料夾"],
+    ["Ctrl+Shift+K","複製選取項目路徑到剪貼簿"]]],
+  ["雙窗格",[
+    ["Ctrl+\\","開啟／關閉雙窗格"],
+    ["F6","切換左右窗格焦點"],
+    ["Ctrl+Shift+C","複製選取項目到另一窗格"],
+    ["Ctrl+Shift+M","移動選取項目到另一窗格"]]],
+  ["書籤與快速位置",[
+    ["Ctrl+D","把目前資料夾加入書籤"],
+    ["自訂（預設 Ctrl+Shift+H/O/L）","快速位置專屬快捷鍵，可在快速位置管理中錄製"]]],
+];
+function openShortcuts(){
+  const box=openModal("<h2>⌨ 全部快捷鍵</h2>"+
+    '<div class="sub">輸入關鍵字篩選；所有功能都免費開放，沒有付費牆。</div>'+
+    '<input type="text" id="scFilter" placeholder="🔍 篩選快捷鍵…">'+
+    '<div id="scBody"></div>'+
+    '<div class="ops"><button class="primary" id="scClose">完成</button></div>',true);
+  const render=q=>{
+    q=(q||"").toLowerCase();
+    let h="";
+    for(const [cat,rows] of SHORTCUTS){
+      const hit=rows.filter(r=>!q||r[0].toLowerCase().includes(q)||r[1].includes(q));
+      if(!hit.length)continue;
+      h+='<div class="scCat">'+esc(cat)+'</div><table class="scTable">'+
+        hit.map(r=>"<tr><td>"+r[0].split(" / ").map(k=>'<span class="kbd">'+esc(k)+"</span>").join(" / ")+
+          "</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table>";
+    }
+    box.querySelector("#scBody").innerHTML=h||'<div class="small">沒有符合的快捷鍵</div>';
+  };
+  render("");
+  box.querySelector("#scFilter").oninput=e=>render(e.target.value);
+  box.querySelector("#scClose").onclick=closeModal;
+}
+
+/* ================= KEYBOARD ================= */
+function isTyping(e){
+  const t=e.target;
+  return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable);
+}
+document.addEventListener("keydown",e=>{
+  const modalOpen=$("modalOverlay").classList.contains("show");
+  const palOpen=$("paletteOverlay").classList.contains("show");
+  const boardOpen=$("boardOverlay").classList.contains("show");
+  if(e.key==="Escape"){
+    if(ctxOpen){hideCtx();return;}
+    if(palOpen){closePalette();return;}
+    if(boardOpen){closeBoard();return;}
+    if(modalOpen){closeModal();return;}
+    return;
+  }
+  if(palOpen||isTyping(e))return;
+  const ws=curWs(),tab=focusedTab();
+  const ctrl=e.ctrlKey||e.metaKey;
+  const key=e.key;
+  const lower=key.toLowerCase();
+  // Quick-location custom hotkeys first (user-defined wins).
+  for(const q of S.quickLocations){
+    if(q.hotkey&&hotkeyMatches(parseHotkey(q.hotkey),e)){
+      e.preventDefault();navigateFocused(q.path);return;
+    }
+  }
+  if(ctrl&&!e.altKey&&(lower==="p"&&!e.shiftKey||lower==="k")){
+    e.preventDefault();openPalette();return;
+  }
+  if(ctrl&&e.shiftKey&&lower==="b"){e.preventDefault();openBoard();return;}
+  if((ctrl&&key==="/")||key==="?"){e.preventDefault();openShortcuts();return;}
+  if(modalOpen||boardOpen)return;
+  if(e.altKey&&/^[1-9]$/.test(key)){
+    e.preventDefault();
+    const target=S.workspaces[Number(key)-1];
+    if(target)switchWorkspace(target.id);
+    return;
+  }
+  if(e.altKey&&key==="ArrowLeft"){e.preventDefault();if(tab)goHistory(tab,-1);return;}
+  if(e.altKey&&key==="ArrowRight"){e.preventDefault();if(tab)goHistory(tab,1);return;}
+  if(e.altKey&&key==="ArrowUp"){e.preventDefault();
+    if(tab&&parentOf(tab.path))navigateTab(tab,parentOf(tab.path));return;}
+  if(ctrl&&/^[1-9]$/.test(key)&&!e.shiftKey){
+    e.preventDefault();
+    const tabs=orderedTabs(ws).filter(t=>{
+      const g=groupOf(ws,t);return !(g&&g.collapsed);});
+    const target=tabs[Number(key)-1];
+    if(target)activateTab(target.id);
+    return;
+  }
+  if(ctrl&&key==="Tab"){
+    e.preventDefault();
+    const tabs=orderedTabs(ws);
+    const i=tabs.findIndex(t=>t.id===ws.activeTabId);
+    const next=tabs[(i+(e.shiftKey?-1:1)+tabs.length)%tabs.length];
+    if(next)activateTab(next.id);
+    return;
+  }
+  if(ctrl&&e.shiftKey&&lower==="t"){e.preventDefault();reopenClosedTab();return;}
+  if(ctrl&&!e.shiftKey&&lower==="t"){
+    e.preventDefault();addTab(tab?tab.path:INFO.home);return;}
+  if(ctrl&&!e.shiftKey&&lower==="w"){
+    e.preventDefault();if(tab)closeTab(tab.id);return;}
+  if(ctrl&&!e.shiftKey&&lower==="l"){
+    e.preventDefault();if(tab)editAddress(focusedPane,tab);return;}
+  if(ctrl&&!e.shiftKey&&lower==="d"){
+    e.preventDefault();if(tab)addBookmark(tab.path);return;}
+  if(ctrl&&!e.shiftKey&&lower==="b"){
+    e.preventDefault();S.settings.sidebar=!S.settings.sidebar;
+    scheduleSave();renderAll();return;}
+  if(ctrl&&e.shiftKey&&lower==="p"){
+    e.preventDefault();S.settings.preview=!S.settings.preview;
+    scheduleSave();renderAll();return;}
+  if(ctrl&&!e.shiftKey&&lower==="h"){
+    e.preventDefault();S.settings.showHidden=!S.settings.showHidden;
+    entryCache.clear();scheduleSave();refreshPanes();syncToolbar();
+    toast(S.settings.showHidden?"👻 顯示隱藏檔案":"已隱藏隱藏檔案");return;}
+  if(ctrl&&key==="\\"){e.preventDefault();toggleSplit();return;}
+  if(key==="F6"){e.preventDefault();
+    if(ws.split.on){setFocusPane(focusedPane==="a"?"b":"a");
+      focusPaneBody(focusedPane);}return;}
+  if(ctrl&&e.shiftKey&&lower==="c"){e.preventDefault();copyToOtherPane("copy");return;}
+  if(ctrl&&e.shiftKey&&lower==="m"){e.preventDefault();copyToOtherPane("move");return;}
+  if(ctrl&&e.shiftKey&&lower==="n"){e.preventDefault();newFolder();return;}
+  if(ctrl&&e.shiftKey&&lower==="k"){
+    e.preventDefault();
+    if(tab){const sel=selectedEntries(focusedPane,tab);
+      copyPathText(sel.length?sel.map(x=>x.path):[tab.path]);}return;}
+  if(ctrl&&e.shiftKey&&lower==="d"){e.preventDefault();duplicateSelected();return;}
+  if(ctrl&&!e.shiftKey&&lower==="f"){
+    e.preventDefault();
+    const el=(focusedPane==="a"?$("paneA"):$("paneB")).querySelector("[data-filter]");
+    if(el){el.focus();el.select();}return;}
+  if(ctrl&&!e.shiftKey&&lower==="r"){e.preventDefault();refreshPanes();return;}
+  if(ctrl&&!e.shiftKey&&lower==="a"){
+    e.preventDefault();
+    if(tab){const list=visibleEntries(focusedPane,tab)||[];
+      tab.selection=list.map(x=>x.path);scheduleSave();
+      renderPane(focusedPane);updateStatus();schedulePreview();}return;}
+  if(ctrl&&!e.shiftKey&&lower==="c"){e.preventDefault();copyCut("copy");return;}
+  if(ctrl&&!e.shiftKey&&lower==="x"){e.preventDefault();copyCut("cut");return;}
+  if(ctrl&&!e.shiftKey&&lower==="v"){e.preventDefault();pasteClipboard();return;}
+  if(key==="F5"){e.preventDefault();refreshPanes();return;}
+  if(key==="F2"){e.preventDefault();renameSelected();return;}
+  if(key==="Delete"){e.preventDefault();deleteSelected();return;}
+  if(key==="Backspace"){
+    e.preventDefault();
+    if(tab&&parentOf(tab.path))navigateTab(tab,parentOf(tab.path));return;}
+  if(!tab)return;
+  const list=visibleEntries(focusedPane,tab)||[];
+  if(key==="Enter"){
+    e.preventDefault();
+    const sel=selectedEntries(focusedPane,tab);
+    if(sel.length===1)openEntry(focusedPane,tab,sel[0]);
+    else if(list.length&&paneFocusIdx[focusedPane]>=0)
+      openEntry(focusedPane,tab,list[paneFocusIdx[focusedPane]]);
+    return;
+  }
+  if(["ArrowDown","ArrowUp","ArrowRight","ArrowLeft","Home","End"].includes(key)){
+    e.preventDefault();
+    if(!list.length)return;
+    let idx=paneFocusIdx[focusedPane];
+    const cur=list.findIndex(x=>tab.selection.includes(x.path));
+    if(idx<0||idx>=list.length)idx=cur>=0?cur:0;
+    else{
+      const cols=tab.view==="grid"?gridCols(focusedPane):1;
+      if(key==="ArrowDown")idx=Math.min(idx+cols,list.length-1);
+      if(key==="ArrowUp")idx=Math.max(idx-cols,0);
+      if(key==="ArrowRight")idx=Math.min(idx+1,list.length-1);
+      if(key==="ArrowLeft")idx=Math.max(idx-1,0);
+      if(key==="Home")idx=0;
+      if(key==="End")idx=list.length-1;
+    }
+    selectEntry(focusedPane,tab,idx,{shiftKey:e.shiftKey});
+    const node=(focusedPane==="a"?$("paneA"):$("paneB"))
+      .querySelector('[data-entry="'+idx+'"]');
+    if(node)node.scrollIntoView({block:"nearest"});
+  }
+});
+function gridCols(pane){
+  const wrap=(pane==="a"?$("paneA"):$("paneB")).querySelector(".gridWrap");
+  if(!wrap||!wrap.children.length)return 1;
+  const top=wrap.children[0].offsetTop;let cols=0;
+  for(const c of wrap.children){if(c.offsetTop===top)cols++;else break;}
+  return Math.max(cols,1);
+}
+
+/* ================= TOOLBAR WIRING ================= */
+$("btnAddWs").onclick=()=>addWorkspace(false);
+$("btnBoard").onclick=openBoard;
+$("btnPalette").onclick=openPalette;
+$("btnShortcuts").onclick=openShortcuts;
+$("btnSettings").onclick=openSettings;
+$("tbNewFolder").onclick=newFolder;
+$("tbNewFile").onclick=newFile;
+$("tbRename").onclick=renameSelected;
+$("tbCopy").onclick=()=>copyCut("copy");
+$("tbCut").onclick=()=>copyCut("cut");
+$("tbPaste").onclick=pasteClipboard;
+$("tbDelete").onclick=deleteSelected;
+$("tbBookmark").onclick=()=>{const t=focusedTab();if(t)addBookmark(t.path);};
+$("tbQuick").onclick=()=>{const t=focusedTab();if(t)addQuick(t.path);};
+$("tbView").onclick=()=>{
+  const t=focusedTab();if(!t)return;
+  t.view=t.view==="grid"?"list":"grid";
+  scheduleSave();renderPane(focusedPane);syncToolbar();};
+$("tbSort").onchange=e=>{
+  const t=focusedTab();if(!t)return;
+  t.sortKey=e.target.value;scheduleSave();renderPane(focusedPane);};
+$("tbSortDir").onclick=()=>{
+  const t=focusedTab();if(!t)return;
+  t.sortDir*=-1;scheduleSave();renderPane(focusedPane);syncToolbar();};
+$("tbSplit").onclick=toggleSplit;
+$("tbCopyOther").onclick=()=>copyToOtherPane("copy");
+$("tbMoveOther").onclick=()=>copyToOtherPane("move");
+$("tbPreview").onclick=()=>{
+  S.settings.preview=!S.settings.preview;scheduleSave();renderAll();};
+$("tbHidden").onclick=()=>{
+  S.settings.showHidden=!S.settings.showHidden;
+  entryCache.clear();scheduleSave();refreshPanes();syncToolbar();};
+$("tbSidebar").onclick=()=>{
+  S.settings.sidebar=!S.settings.sidebar;scheduleSave();renderAll();};
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden")saveNow();});
+window.addEventListener("beforeunload",()=>{saveNow();});
+
+/* ================= INIT ================= */
+(async function init(){
+  try{INFO=JSON.parse(await fsInfo());}
+  catch(e){INFO={home:"C:\\",documents:"C:\\",downloads:"C:\\",desktop:"C:\\",
+    dataDir:"",exePath:"",version:"0.1.0",drives:[],hotkeyOK:false};}
+  let restored=false;
+  try{
+    const raw=await fsLoad();
+    if(raw){S=migrate(JSON.parse(raw));restored=true;}
+  }catch(e){/* corrupted state: fall through to seed, .bak already tried */}
+  if(!S||!S.workspaces.length)S=seedState();
+  S=migrate(S);
+  $("statusVer").textContent="檔棧 FileStack v"+INFO.version;
+  applySettingsToBackend();
+  renderAll();
+  refreshPanes();
+  scheduleSave();
+  if(!restored)
+    toast("👋 歡迎使用檔棧 FileStack — 所有進階功能都已開放，按 Ctrl+P 快速跳轉、? 看快捷鍵");
+  else
+    toast("✓ 已回復上次的工作狀態");
+})();
+</script>
+</body>
+</html>
