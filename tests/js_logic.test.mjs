@@ -12,9 +12,9 @@ const m = html.match(/\/\/ ==PURE-BEGIN==([\s\S]*?)\/\/ ==PURE-END==/);
 assert(m, "PURE section markers not found");
 const pure = new Function(
   m[1] +
-    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText};"
+    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText,defaultOnboarding,normalizeOnboarding,onboardingDecision,TOUR_STEPS,CHECKLIST_ITEMS,checklistStatus,defaultContextState,normalizeContextState,sanitizeFolderTitle,interruptFolderName,elapsedLabel,dateKey,shouldShowMorning,noteVisible,noteTriggerLabel,pruneOpenEvents,companionScores,logLevelOf,logTimestampOf,normalizeLogMessage,isLogLike,parseLogText,compareLogCategories,redactText,parseVersionName,formatDateToken,bumpVersionToken,weeklyRelayDate,nextVersionName,groupVersionChains,versionBadgeMap,learnVersionRule};"
 )();
-const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath } = pure;
+const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath, defaultOnboarding, normalizeOnboarding, onboardingDecision, TOUR_STEPS, CHECKLIST_ITEMS, checklistStatus, defaultContextState, normalizeContextState, sanitizeFolderTitle, interruptFolderName, elapsedLabel, dateKey, shouldShowMorning, noteVisible, noteTriggerLabel, pruneOpenEvents, companionScores, logLevelOf, logTimestampOf, normalizeLogMessage, isLogLike, parseLogText, compareLogCategories, redactText, parseVersionName, formatDateToken, bumpVersionToken, weeklyRelayDate, nextVersionName, groupVersionChains, versionBadgeMap, learnVersionRule } = pure;
 
 // fmtSize
 assert.equal(fmtSize(0), "0 B");
@@ -193,5 +193,264 @@ assert(passwordStrength("Correct-Horse-Battery-9!").score >= 4);
 const gen = generatePassword({ length: 24, symbols: true });
 assert.equal(gen.length, 24);
 assert(/^[A-Za-z0-9!@#$%^&*()\-_=+\[\]{}]+$/.test(gen));
+
+// ---- v0.2.1 onboarding: defaults, decision, checklist, tour steps ----
+const ob = defaultOnboarding();
+assert.equal(ob.welcomeSeen, false);
+assert.equal(ob.tourDone, false);
+assert.equal(ob.checklistDismissed, false);
+assert.deepEqual(ob.flags,
+  { healthViewed: false, paletteUsed: false, credentialsImported: false });
+// normalize fills missing fields, keeps set ones, never invents secrets
+const ob2 = normalizeOnboarding({ welcomeSeen: true, flags: { paletteUsed: true } });
+assert.equal(ob2.welcomeSeen, true);
+assert.equal(ob2.flags.paletteUsed, true);
+assert.equal(ob2.flags.healthViewed, false);
+assert.equal(ob2.manual.credentialsImported, false);
+assert.equal(normalizeOnboarding(null).tourStep, 0);
+assert.equal(normalizeOnboarding({ tourStep: -3 }).tourStep, 0);
+
+// Fresh install -> welcome; pre-v0.2.1 upgrade -> whatsnew (never forced
+// tour); answered welcome / seen whatsnew -> none
+assert.equal(onboardingDecision({}), "welcome");
+assert.equal(onboardingDecision(
+  { existingWithoutOnboarding: true, welcomeSeen: false }), "whatsnew");
+assert.equal(onboardingDecision(
+  { existingWithoutOnboarding: true, whatsNewSeen: true, welcomeSeen: true }),
+  "none");
+assert.equal(onboardingDecision({ welcomeSeen: true }), "none");
+
+// Tour steps sanity: 8-11 steps, unique ids, non-empty targets/copy
+assert(TOUR_STEPS.length >= 8 && TOUR_STEPS.length <= 11);
+assert.equal(new Set(TOUR_STEPS.map((s) => s.id)).size, TOUR_STEPS.length);
+for (const s of TOUR_STEPS) {
+  assert(s.target && s.target.length > 1, "tour target: " + s.id);
+  assert(s.title && s.body, "tour copy: " + s.id);
+}
+assert(TOUR_STEPS.some((s) => (s.title + s.body).includes("Ctrl+Shift+J")));
+assert(TOUR_STEPS.some((s) => (s.title + s.body).includes("Ctrl+Shift+V")));
+assert(TOUR_STEPS.some((s) => (s.title + s.body).includes("Ctrl+Shift+I")));
+assert(TOUR_STEPS.some((s) => (s.title + s.body).includes("Ctrl+P")));
+
+// Checklist: 6 items, progress + next + completion detection
+assert.equal(CHECKLIST_ITEMS.length, 6);
+assert.equal(new Set(CHECKLIST_ITEMS.map((i) => i.id)).size, 6);
+let cs = checklistStatus({});
+assert.equal(cs.doneCount, 0);
+assert.equal(cs.percent, 0);
+assert.equal(cs.complete, false);
+assert.equal(cs.next.id, "warehouse");
+cs = checklistStatus({ warehouseReady: true, warehouseExists: true,
+  vaultExists: true, healthViewed: true });
+assert.equal(cs.doneCount, 3);
+assert.equal(cs.percent, 50);
+assert.equal(cs.next.id, "credentials");
+// warehouse configured but folder missing -> not done
+assert.equal(checklistStatus(
+  { warehouseReady: true, warehouseExists: false }).items[0].done, false);
+// credentials via manual check counts; journal batch counts as triage done
+cs = checklistStatus({ warehouseReady: true, warehouseExists: true,
+  vaultExists: true, credentialsManual: true, healthViewed: true,
+  journalBatches: 1, paletteUsed: true });
+assert.equal(cs.doneCount, 6);
+assert.equal(cs.complete, true);
+assert.equal(cs.next, null);
+assert.equal(checklistStatus({ journalBatches: 0 }).items
+  .find((i) => i.id === "triage").done, false);
+
+// ---- v0.3 工作脈絡版 pure logic ----
+const dc = defaultContextState();
+assert.deepEqual(dc.interruptStack, []);
+assert.equal(dc.companionEnabled, true);
+const nc = normalizeContextState({ notes: [{ id: "n1" }], interruptStack: "x" });
+assert.equal(nc.notes.length, 1);
+assert.deepEqual(nc.interruptStack, []);
+assert.equal(normalizeContextState(null).morningEnabled, true);
+assert.equal(sanitizeFolderTitle('客戶/A:急件?'), "客戶-A-急件-");
+assert.equal(sanitizeFolderTitle("   "), "未命名插單");
+const folder = interruptFolderName("老闆急件", new Date(2026, 11, 13, 14, 5).getTime());
+assert.equal(folder, "插單_20261213-1405_老闆急件");
+assert.equal(elapsedLabel(0, 30 * 60000), "已進行 30 分鐘");
+assert.equal(elapsedLabel(0, 125 * 60000), "已進行 2 小時 5 分鐘");
+assert.equal(dateKey(new Date(2026, 0, 2).getTime()), "2026-01-02");
+assert.equal(shouldShowMorning({ shutdown: { date: "2026-12-12" },
+  today: "2026-12-13", shownDate: "", enabled: true }), true);
+assert.equal(shouldShowMorning({ shutdown: { date: "2026-12-13" },
+  today: "2026-12-13", enabled: true }), false);
+assert.equal(shouldShowMorning({ shutdown: { date: "2026-12-12" },
+  today: "2026-12-13", shownDate: "2026-12-13", enabled: true }), false);
+assert.equal(shouldShowMorning({ shutdown: { date: "2026-12-12" },
+  today: "2026-12-13", enabled: false }), false);
+assert.equal(shouldShowMorning({ today: "2026-12-13" }), false);
+
+// notes triggers
+const now0 = 1000000000000;
+assert.equal(noteVisible({ trigger: "nextOpen", read: false }, { now: now0 }), true);
+assert.equal(noteVisible({ trigger: "nextOpen", read: true }, { now: now0 }), false);
+assert.equal(noteVisible({ trigger: "always", read: true }, { now: now0 }), true);
+assert.equal(noteVisible({ trigger: "days", dueAt: now0 + 1000, read: false },
+  { now: now0 }), false);
+assert.equal(noteVisible({ trigger: "days", dueAt: now0 - 1000, read: false },
+  { now: now0 }), true);
+assert.equal(noteVisible({ trigger: "modified", baseMtime: 1000, read: false },
+  { now: now0, mtime: 5000 }), true);
+assert.equal(noteVisible({ trigger: "modified", baseMtime: 1000, read: false },
+  { now: now0, mtime: 1500 }), false);
+assert(noteTriggerLabel({ trigger: "days", days: 3 }).includes("3 天"));
+
+// companion co-occurrence + pruning
+const ev = [
+  { path: "C:\\a.txt", name: "a.txt", ts: now0, workspaceId: "w1" },
+  { path: "C:\\b.txt", name: "b.txt", ts: now0 + 10 * 60000, workspaceId: "w1" },
+  { path: "C:\\c.txt", name: "c.txt", ts: now0 + 20 * 60000, workspaceId: "w2" },
+  { path: "C:\\d.txt", name: "d.txt", ts: now0 + 90 * 60000, workspaceId: "w1" },
+  { path: "C:\\a.txt", name: "a.txt", ts: now0 + 86400000, workspaceId: "w1" },
+  { path: "C:\\b.txt", name: "b.txt", ts: now0 + 86400000 + 5 * 60000, workspaceId: "w1" },
+];
+const comp = companionScores(ev, "C:\\a.txt", now0 + 86400000);
+assert.equal(comp.length, 1); // c is other workspace, d outside 30-min window
+assert.equal(comp[0].name, "b.txt");
+assert.equal(comp[0].count, 2);
+assert(comp[0].score > 1 && comp[0].score <= 2);
+assert.equal(pruneOpenEvents(
+  [{ path: "x", ts: now0 - 91 * 86400000 }, { path: "y", ts: now0 }], now0).length, 1);
+assert.equal(pruneOpenEvents(
+  Array.from({ length: 3000 }, (_, i) => ({ path: "p" + i, ts: now0 })), now0).length, 2000);
+
+// log lens parsing / categories / compare
+const logA = [
+  "2026-12-13 10:00:00 INFO server started on port 8080",
+  "2026-12-13 10:01:00 ERROR connection to 10.0.0.5:5432 failed after 3000 ms",
+  "2026-12-13 10:02:00 ERROR connection to 10.0.0.9:5432 failed after 5000 ms",
+  "2026-12-13 10:03:00 WARN disk usage at 91 percent",
+  "2026-12-13 10:04:00 FATAL out of memory",
+  "plain line without level",
+].join("\n");
+const parsed = parseLogText(logA);
+assert.equal(parsed.totalLines, 6);
+assert.equal(parsed.stats.error, 2);
+assert.equal(parsed.stats.warn, 1);
+assert.equal(parsed.stats.fatal, 1);
+assert.equal(parsed.categories[0].count, 2); // repeated errors grouped
+assert(parsed.categories[0].message.includes("<IP>"));
+assert.equal(parsed.errors[0].lineNo, 2);
+assert(parsed.stats.timeStart < parsed.stats.timeEnd);
+assert.equal(logLevelOf("something ERROR happened"), "ERROR");
+assert.equal(logLevelOf("all good here"), "");
+assert(logTimestampOf("2026-12-13 10:00:00 INFO x") != null);
+assert(normalizeLogMessage(
+  "2026-12-13 10:00:00 ERROR user 12345 failed").includes("<N>"));
+assert.equal(isLogLike("app.log", ""), true);
+assert.equal(isLogLike("notes.txt", "hello\nworld"), false);
+assert.equal(isLogLike("trace.txt", logA), true);
+const logB = [
+  "2026-12-14 09:00:00 ERROR connection to 10.0.0.5:5432 failed after 1000 ms",
+  "2026-12-14 09:01:00 ERROR new failure mode xyz",
+].join("\n");
+const diff = compareLogCategories(parsed.categories, parseLogText(logB).categories);
+assert.equal(diff.added.length, 1);
+assert(diff.gone.length >= 2); // WARN + FATAL gone
+assert(diff.changed.some((c) => c.before === 2 && c.after === 1));
+
+// redaction: fake secrets masked, normal text preserved
+const dirty = [
+  "2026-12-13 10:00:00 INFO login password=FakePass123 user=alice",
+  "Authorization: Bearer abcdef1234567890XYZtoken",
+  "connect postgres://dbuser:dbpass99@10.1.2.3:5432/app",
+  "api_key: sk-live-1234567890abcdef",
+  "contact alice@example.com from 192.168.1.50",
+  "id A123456789 card 4111-1111-1111-1111",
+  "hash deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+  "normal message about quarterly report version 3",
+].join("\n");
+const red = redactText(dirty);
+for (const secret of ["FakePass123", "abcdef1234567890XYZtoken", "dbpass99",
+  "sk-live-1234567890abcdef", "alice@example.com", "192.168.1.50",
+  "A123456789", "4111-1111-1111-1111",
+  "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"])
+  assert(!red.text.includes(secret), "secret leaked: " + secret);
+assert(red.text.includes("quarterly report version 3"));
+assert(red.text.includes("login"));
+assert(red.total >= 8);
+assert(red.counts.password >= 2);
+assert(red.counts.ip >= 1);
+assert(red.counts.email === 1);
+assert(red.counts.idCard === 1);
+assert(red.counts.creditCard === 1);
+assert(red.counts.urlCred === 1);
+const cleanRed = redactText("2026-12-13 INFO all systems normal, 42 users online");
+assert.equal(cleanRed.total, 0);
+assert(cleanRed.text.includes("42 users"));
+
+// ---- 版本接力 Version Relay ----
+let pv = parseVersionName("老闆簡報_20261210_v2.pptx");
+assert.equal(pv.date.y, 2026); assert.equal(pv.date.m, 12); assert.equal(pv.date.d, 10);
+assert.equal(pv.date.format, "YYYYMMDD");
+assert.equal(pv.version.num, 2); assert.equal(pv.topic, "老闆簡報");
+assert.equal(pv.versionLabel, "v2");
+pv = parseVersionName("Weekly會議-2026-12-07-V1.1.pptx");
+assert.equal(pv.date.format, "YYYY-MM-DD");
+assert.equal(pv.version.num, 1); assert.equal(pv.version.minor, 1);
+assert.equal(pv.topic, "Weekly會議");
+pv = parseVersionName("報告_2026_12_01_rev2.docx");
+assert.equal(pv.date.format, "YYYY_MM_DD");
+assert.equal(pv.version.kind, "rev"); assert.equal(pv.version.num, 2);
+pv = parseVersionName("提案_1210_final.pptx");
+assert.equal(pv.date.format, "MMDD"); assert.equal(pv.date.m, 12);
+assert.equal(pv.version.kind, "final"); assert.equal(pv.versionLabel, "final");
+pv = parseVersionName("提案_final2.pptx");
+assert.equal(pv.version.num, 2);
+pv = parseVersionName("計畫書_第3版_20261201.docx");
+assert.equal(pv.version.kind, "zh"); assert.equal(pv.version.num, 3);
+pv = parseVersionName("普通檔案.txt");
+assert.equal(pv.date, null); assert.equal(pv.version, null);
+
+const today = new Date(2026, 11, 13); // 2026-12-13 Sunday
+assert.equal(nextVersionName("老闆簡報_20261210_v2.pptx", { today }),
+  "老闆簡報_20261213_v3.pptx");
+assert.equal(nextVersionName("Weekly會議-2026-12-07-V1.1.pptx", { today }),
+  "Weekly會議-2026-12-13-V1.2.pptx");
+assert.equal(nextVersionName("報告_2026_12_01_rev2.docx", { today }),
+  "報告_2026_12_13_rev3.docx");
+assert.equal(nextVersionName("提案_1210_final.pptx", { today }),
+  "提案_1213_final2.pptx");
+assert.equal(nextVersionName("簡報_20261210.pptx", { today }),
+  "簡報_20261213_v2.pptx");
+assert.equal(nextVersionName("簡報.pptx", { today }), "簡報_v2.pptx");
+assert.equal(bumpVersionToken(parseVersionName("x_v9.pptx").version), "v10");
+
+// weekly: 2026-12-07 Monday, today 2026-12-14 Monday -> +7 = 12-14
+const monday = new Date(2026, 11, 14);
+assert.equal(weeklyRelayDate(parseVersionName("Weekly_20261207.pptx"), monday)
+  .getDate(), 14);
+assert.equal(nextVersionName("Weekly會議_20261207_v2.pptx",
+  { mode: "weekly", today: monday }), "Weekly會議_20261214_v3.pptx");
+assert.equal(nextVersionName("Weekly會議_20261207_v2.pptx",
+  { mode: "weekly", today: monday, resetVersion: true }),
+  "Weekly會議_20261214.pptx");
+// not same weekday -> today
+assert.equal(nextVersionName("Weekly會議_20261207.pptx",
+  { mode: "weekly", today }), "Weekly會議_20261213.pptx");
+
+// chains + badges + latest
+const chainEntries = [
+  { name: "老闆簡報_20261201_v1.pptx", path: "D:\\a_v1", size: 100, mtime: 1 },
+  { name: "老闆簡報_20261208_v2.pptx", path: "D:\\a_v2", size: 120, mtime: 2 },
+  { name: "老闆簡報_20261213_v3.pptx", path: "D:\\a_v3", size: 130, mtime: 3 },
+  { name: "其他_20261213_v1.pptx", path: "D:\\b_v1", size: 50, mtime: 3 },
+  { name: "普通.txt", path: "D:\\c", size: 10, mtime: 3 },
+];
+const chains = groupVersionChains(chainEntries);
+assert.equal(chains.length, 1);
+assert.equal(chains[0].items.length, 3);
+assert.equal(chains[0].latest.name, "老闆簡報_20261213_v3.pptx");
+assert.equal(chains[0].extraCount, 2);
+const badges = versionBadgeMap(chainEntries);
+assert.equal(badges["D:\\a_v3"].label, "v3 · 共3版");
+assert.equal(badges["D:\\a_v3"].isLatest, true);
+assert.equal(badges["D:\\a_v1"].isLatest, false);
+const rule = learnVersionRule("簡報_20261210_v2.pptx", "簡報-2026-12-13-v3.pptx");
+assert.equal(rule.dateFormat, "YYYY-MM-DD");
+assert.equal(rule.separator, "-");
 
 console.log("js_logic.test.mjs: all assertions passed");

@@ -307,6 +307,107 @@ body.light .conf.lo{background:#ffe0e0;color:#9c2b2b}
 input[type=password]{width:100%;background:var(--input);color:var(--text);
   border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-family:inherit}
 .dialog label.flabel{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+
+/* ---------- 新手引導（v0.3） ---------- */
+#whatsNewBanner{display:none;align-items:center;gap:10px;padding:7px 14px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent2) 22%,var(--panel)),
+  var(--panel));border-bottom:1px solid var(--accent2);font-size:13px}
+#whatsNewBanner.show{display:flex}
+#whatsNewBanner .grow{flex:1}
+.zoneGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:11px;margin:14px 0}
+.zoneCard{background:var(--panel2);border:1px solid var(--border);
+  border-top:4px solid var(--accent);border-radius:13px;padding:13px 15px;
+  line-height:1.65}
+.zoneCard .zTitle{font-weight:800;font-size:15px}
+.zoneCard .zRole{color:var(--accent2);font-weight:700;font-size:12.5px}
+.zoneCard .zBody{color:var(--muted);font-size:12.5px;margin-top:4px}
+.welcomeHero{text-align:center;padding:6px 0 2px}
+.welcomeHero .big{font-size:52px;line-height:1.15}
+.welcomeHero h2{font-size:23px;margin:6px 0 4px}
+.checkCard{background:var(--panel2);border:1px solid var(--border);
+  border-radius:12px;padding:11px 12px;margin:2px 0 8px}
+.checkHead{display:flex;align-items:center;gap:8px;font-weight:800}
+.checkHead .grow{flex:1}
+.checkBar{height:7px;background:var(--panel3);border-radius:4px;
+  overflow:hidden;margin:8px 0 10px}
+.checkBar i{display:block;height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width .35s}
+.checkItem{display:flex;gap:9px;align-items:flex-start;padding:7px 0;
+  border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)}
+.checkItem:first-of-type{border-top:none}
+.checkMark{flex:none;width:22px;height:22px;border-radius:50%;text-align:center;
+  line-height:21px;font-size:12px;font-weight:800;border:1px solid var(--border);
+  color:var(--muted);background:var(--panel)}
+.checkItem.done .checkMark{background:var(--accent2);border-color:var(--accent2);
+  color:#10201a}
+.checkItem .cMain{flex:1;min-width:0;line-height:1.5}
+.checkItem .cTitle{font-weight:700;font-size:13px}
+.checkItem.done .cTitle{color:var(--muted);text-decoration:line-through}
+.checkItem .cDesc{color:var(--muted);font-size:12px}
+.checkItem button{flex:none;padding:3px 10px;font-size:12px}
+.checkManual{font-size:12px;color:var(--muted);display:flex;gap:6px;
+  align-items:center;margin-top:3px;cursor:pointer}
+#tourOverlay{position:fixed;inset:0;z-index:400;display:none;pointer-events:none}
+#tourOverlay.show{display:block}
+#tourSpot{position:fixed;border:2px solid var(--accent2);border-radius:12px;
+  box-shadow:0 0 0 9999px rgba(5,7,11,.66),0 0 22px rgba(56,198,165,.55);
+  pointer-events:none;transition:all .28s ease}
+#tourCard{position:fixed;width:360px;max-width:92vw;background:var(--panel);
+  border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);
+  padding:17px 19px;pointer-events:auto;animation:pop .16s ease;line-height:1.65}
+#tourCard h3{margin:0 0 5px;font-size:16.5px}
+#tourCard .tBody{color:var(--muted);font-size:13.5px}
+#tourCard .tOps{display:flex;gap:8px;align-items:center;margin-top:15px}
+#tourCard .tOps .grow{flex:1}
+.tourDots{display:flex;gap:5px;align-items:center}
+.tourDots i{width:7px;height:7px;border-radius:50%;background:var(--panel3);
+  border:1px solid var(--border)}
+.tourDots i.on{background:var(--accent2);border-color:var(--accent2)}
+.tourCount{color:var(--muted);font-size:12px;white-space:nowrap}
+/* ---------- v0.3 工作脈絡 ---------- */
+#interruptBanner{display:none;align-items:center;gap:10px;padding:8px 14px;
+  background:linear-gradient(90deg,#4a2b12,#3a2a18);color:#ffd9a8;
+  border-bottom:1px solid #7a4d1f;font-size:13.5px;flex-wrap:wrap}
+body.light #interruptBanner{background:#fff1de;color:#7a4d00}
+#interruptBanner.show{display:flex}
+#interruptBanner .grow{flex:1}
+#interruptBanner .depth{background:#7a4d1f;color:#fff;border-radius:20px;
+  padding:1px 10px;font-size:12px;font-weight:700}
+.noteBadge{color:var(--accent2);font-size:12px;margin-left:5px;flex:none}
+.noteCard{background:var(--panel2);border:1px solid var(--accent2);
+  border-radius:10px;padding:10px 12px;margin:10px 0}
+.noteCard .nHead{font-weight:700;margin-bottom:4px}
+.noteCard .nBody{white-space:pre-wrap;word-break:break-word}
+.noteCard .nOps{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ctxSection{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+.ctxSection h4{margin:0 0 7px;font-size:13px;color:var(--muted)}
+.companionItem{display:flex;gap:8px;align-items:center;padding:6px 8px;
+  border:1px solid var(--border);border-radius:8px;margin-bottom:6px;
+  background:var(--panel2);cursor:pointer}
+.companionItem:hover{border-color:var(--accent)}
+.companionItem .cName{font-weight:600;word-break:break-all}
+.companionItem .cMeta{color:var(--muted);font-size:12px;word-break:break-all}
+.logStatGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:8px;margin:10px 0}
+.logStat{background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:9px 11px}
+.logStat .v{font-size:19px;font-weight:800}
+.logStat .k{color:var(--muted);font-size:12px}
+.logLine{font-family:Consolas,monospace;font-size:12px;padding:4px 8px;
+  border-radius:6px;cursor:pointer;word-break:break-all}
+.logLine:hover{background:var(--panel2)}
+.logLine .ln{color:var(--muted);margin-right:7px}
+.lvFATAL{color:#ff7b72;font-weight:800}.lvERROR{color:#ff9d94;font-weight:700}
+.lvWARN{color:#e8c15a;font-weight:700}
+.logRaw{font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;
+  word-break:break-all;background:var(--panel2);border:1px solid var(--border);
+  border-radius:8px;padding:10px;max-height:260px;overflow:auto}
+.logRaw .hl{background:rgba(255,123,114,.25);display:block}
+.stepDots{display:flex;gap:6px;margin:4px 0 12px}
+.stepDots i{flex:1;height:5px;border-radius:3px;background:var(--panel3)}
+.stepDots i.on{background:var(--accent2)}
 </style>
 </head>
 <body>
@@ -317,6 +418,9 @@ input[type=password]{width:100%;background:var(--input);color:var(--text);
   <button id="btnClassify" title="桌面健檢／分類收件匣／D槽倉庫（Ctrl+Shift+J 健檢、Ctrl+Shift+I 收件匣）">🧹 分類</button>
   <button id="btnBoard" title="工作板：白板式總覽（Ctrl+Shift+B）">▦ 工作板</button>
   <button id="btnPalette" title="快速跳轉（Ctrl+P / Ctrl+K）">⌘ 跳轉</button>
+  <button id="btnInterrupt" title="插單模式：封存目前工作、開插單資料夾（Ctrl+Shift+X）">🚨 插單</button>
+  <button id="btnShutdown" title="下班儀式：快照工作檯、鎖保險箱、備份（Ctrl+Shift+Q）">🌙 下班</button>
+  <button id="btnHelp" title="新手引導：重看導覽、開始使用清單、三區系統說明">🌱 引導</button>
   <button id="btnShortcuts" class="iconBtn" title="全部快捷鍵（Ctrl+/ 或 ?）">⌨</button>
   <button id="btnSettings" class="iconBtn" title="設定、匯出匯入、備份">⚙</button>
 </header>
@@ -349,6 +453,8 @@ input[type=password]{width:100%;background:var(--input);color:var(--text);
   <button id="tbHidden" title="顯示／隱藏隱藏檔案（Ctrl+H）">👻 隱藏檔</button>
   <button id="tbSidebar" title="側邊欄（Ctrl+B）">☰</button>
 </div>
+<div id="whatsNewBanner"></div>
+<div id="interruptBanner"></div>
 <div id="guardBanner"></div>
 <div id="main">
   <aside id="sidebar"></aside>
@@ -374,6 +480,7 @@ input[type=password]{width:100%;background:var(--input);color:var(--text);
 </div></div>
 <div class="overlay" id="boardOverlay"><div id="board"></div></div>
 <div class="overlay" id="classOverlay"><div id="classView"></div></div>
+<div id="tourOverlay"><div id="tourSpot"></div><div id="tourCard"></div></div>
 
 <script>
 "use strict";
@@ -772,6 +879,7 @@ function healthScore(stats){
   score-=Math.min(12,(stats.old90||0)*2);
   score-=Math.min(8,(stats.old30||0)*1);
   score-=Math.min(10,(stats.duplicates||0)*3);
+  score-=Math.min(10,(stats.versionPile||0)*1);
   score=Math.max(0,Math.round(score));
   const grade=score>=85?"健康":score>=65?"尚可":score>=40?"雜亂":"警戒";
   return {score:score,grade:grade};
@@ -859,6 +967,523 @@ function defaultClassify(){
       ttlDefaultDays:14,autoRecycleExpired:false,namingAssistant:true,
       vaultAutoLockMin:5}};
 }
+/* ---- 新手引導（v0.3）：歡迎 / 聚光燈導覽 / 開始使用清單 ----
+   Onboarding state is flags only — never secrets. Checklist completion is
+   detected from real state (warehouse/vault existence, journal, flags). */
+function defaultOnboarding(){
+  return {welcomeSeen:false,tourDone:false,tourStep:0,
+    checklistDismissed:false,whatsNewSeen:false,checklistCelebrated:false,
+    flags:{healthViewed:false,paletteUsed:false,credentialsImported:false},
+    manual:{credentialsImported:false}};
+}
+function normalizeOnboarding(raw){
+  const d=defaultOnboarding();
+  const o=Object.assign({},d,raw||{});
+  o.flags=Object.assign({},d.flags,(raw&&raw.flags)||{});
+  o.manual=Object.assign({},d.manual,(raw&&raw.manual)||{});
+  o.tourStep=Math.max(0,Number(o.tourStep)||0);
+  return o;
+}
+/* Decide the first-run experience. Existing pre-v0.3 users (restored
+   state without an onboarding field) get a gentle whats-new banner, never
+   a forced tour. Fresh installs (or a welcome never answered) get welcome. */
+function onboardingDecision(ctx){
+  ctx=ctx||{};
+  if(ctx.existingWithoutOnboarding&&!ctx.whatsNewSeen)return "whatsnew";
+  if(!ctx.welcomeSeen)return "welcome";
+  return "none";
+}
+const TOUR_STEPS=[
+  {id:"workspaces",target:"#wsChips",title:"🗂️ 工作區：切換工作脈絡",
+   body:"每個工作區保存自己的分頁、群組與版面。按 Alt+1～Alt+9 瞬間切換，回到上次離開的 exact 狀態——被插單打斷也不怕。"},
+  {id:"tabGroups",target:"#tabbar",title:"🎨 分頁群組",
+   body:"像 Chrome 一樣把分頁分組、上色、收合。拖曳分頁可排序或拖進群組，右鍵有完整操作。"},
+  {id:"health",target:'[data-cls="health"]',title:"🩺 分類管理與桌面健檢（Ctrl+Shift+J）",
+   body:"三區系統從這裡開始：桌面=收件匣、Documents=已分類知識庫、D槽=倉庫。健檢會給桌面健康分數，明文憑證扣最重。"},
+  {id:"triage",target:'[data-cls="triage"]',title:"📥 分類收件匣（Ctrl+Shift+I）",
+   body:"桌面每一項都有建議分類、目的地與理由。Enter 接受、1–9 選分類、S 略過；預覽確認前不會移動任何檔案，每批可 undo。"},
+  {id:"warehouse",target:'[data-cls="warehouse"]',title:"🏭 D 槽倉庫",
+   body:"會議記錄、暫存、Logs、封存、大檔的歸宿。第一次使用先在這裡一鍵建立標準結構（建立前會先列清單確認）。"},
+  {id:"vault",target:'[data-cls="vault"]',title:"🔐 憑證保險箱（Ctrl+Shift+V）",
+   body:"帳號密碼的家：主密碼＋AES-256 加密。桌面上的明文 credentials 檔，之後用收件匣匯入這裡，不再明文放桌面。"},
+  {id:"palette",target:"#btnPalette",title:"⌘ Quick Location（Ctrl+P）",
+   body:"模糊搜尋書籤、快速位置、分頁、工作區與最近位置，輸入路徑也能直接前往。找位置不用一層層點。"},
+  {id:"preview",target:"#preview",fallback:"#tbPreview",title:"👁 Markdown 預覽",
+   body:"點選檔案就即時預覽，Markdown 自動渲染，圖片與文字檔也可以。憑證類檔案預設遮罩，不會直接顯示內容。"},
+  {id:"split",target:"#tbSplit",title:"◫ 雙窗格（Ctrl+\\)",
+   body:"左右兩個資料夾並排，各自獨立導航。Ctrl+Shift+C／M 把選取檔案複製或移動到另一側，整理檔案快很多。"},
+  {id:"context",target:"#btnInterrupt",title:"🚨 插單與下班（Ctrl+Shift+X／Q）",
+   body:"被打斷時按 Ctrl+Shift+X 封存目前工作、開插單資料夾，結案自動歸檔並原樣回來；下班按 🌙 做儀式，隔天開工簡報接住你。"},
+  {id:"shortcuts",target:"#btnShortcuts",title:"⌨ 快捷鍵與引導（?）",
+   body:"按 ? 看全部快捷鍵。頂部的「🌱 引導」隨時可以重看這個導覽、打開開始使用清單，或複習三區系統。"},
+];
+const CHECKLIST_ITEMS=[
+  {id:"warehouse",icon:"🏭",title:"建立 D 槽倉庫",
+   desc:"分類的歸宿先建好，桌面檔案才有地方去。",go:"前往建立"},
+  {id:"vaultSetup",icon:"🔐",title:"設定保險箱主密碼",
+   desc:"給帳號密碼一個加密的家，主密碼不要與任何帳號共用。",go:"前往設定"},
+  {id:"credentials",icon:"📥",title:"把桌面 credentials 匯入保險箱",
+   desc:"用分類收件匣匯入明文憑證檔，驗證可解密後再處理原檔。",go:"前往匯入"},
+  {id:"health",icon:"🩺",title:"看一次桌面健檢",
+   desc:"知道桌面現在幾分、哪一類最多。",go:"看健檢"},
+  {id:"triage",icon:"🧹",title:"完成第一次分類收件匣",
+   desc:"清第一輪桌面，預覽確認後才執行，可 undo。",go:"開始分類"},
+  {id:"palette",icon:"⌘",title:"試一次 Ctrl+P 快速跳轉",
+   desc:"搜尋或輸入路徑，瞬間到達常用位置。",go:"試試看"},
+];
+/* ctx: {warehouseReady,warehouseExists,vaultExists,credentialsImported,
+   credentialsManual,healthViewed,journalBatches,paletteUsed} */
+function checklistStatus(ctx){
+  ctx=ctx||{};
+  const doneById={
+    warehouse:!!ctx.warehouseReady&&ctx.warehouseExists!==false,
+    vaultSetup:!!ctx.vaultExists,
+    credentials:!!ctx.credentialsImported||!!ctx.credentialsManual,
+    health:!!ctx.healthViewed,
+    triage:(ctx.journalBatches||0)>=1,
+    palette:!!ctx.paletteUsed,
+  };
+  const items=CHECKLIST_ITEMS.map(it=>Object.assign({},it,
+    {done:!!doneById[it.id]}));
+  const doneCount=items.filter(i=>i.done).length;
+  return {items:items,doneCount:doneCount,total:items.length,
+    percent:Math.round(doneCount/items.length*100),
+    complete:doneCount===items.length,
+    next:items.find(i=>!i.done)||null};
+}
+/* ---- v0.3 工作脈絡版：插單棧 / 下班快照 / 未來留言 / 檔案同伴 /
+   Log 透鏡＋脫敏。純邏輯在此，UI 在下方 v0.3 區段。 ---- */
+function defaultContextState(){
+  return {interruptStack:[],notes:[],openEvents:[],
+    companionEnabled:true,morningEnabled:true,
+    shutdown:null,morningShownDate:"",
+    versionStatus:{},versionRules:{}};
+}
+function normalizeContextState(raw){
+  const d=defaultContextState();
+  const o=Object.assign({},d,raw||{});
+  o.interruptStack=Array.isArray(o.interruptStack)?o.interruptStack:[];
+  o.notes=Array.isArray(o.notes)?o.notes:[];
+  o.openEvents=Array.isArray(o.openEvents)?o.openEvents:[];
+  o.versionStatus=o.versionStatus&&typeof o.versionStatus==="object"?
+    o.versionStatus:{};
+  o.versionRules=o.versionRules&&typeof o.versionRules==="object"?
+    o.versionRules:{};
+  return o;
+}
+function sanitizeFolderTitle(title){
+  const s=String(title||"").trim()
+    .replace(/[<>:\"\/\\|?*\x00-\x1f]/g,"-")
+    .replace(/[. ]+$/,"").slice(0,60).trim();
+  return s||"未命名插單";
+}
+function interruptFolderName(title,ts){
+  const d=new Date(ts||Date.now()),p=x=>String(x).padStart(2,"0");
+  return "插單_"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+
+    "-"+p(d.getHours())+p(d.getMinutes())+"_"+sanitizeFolderTitle(title);
+}
+function elapsedLabel(startedAt,now){
+  const mins=Math.max(0,Math.floor(((now||Date.now())-startedAt)/60000));
+  if(mins<1)return "剛開始";
+  if(mins<60)return "已進行 "+mins+" 分鐘";
+  const h=Math.floor(mins/60);
+  return "已進行 "+h+" 小時 "+(mins%60)+" 分鐘";
+}
+function dateKey(ts){
+  const d=new Date(ts||Date.now()),p=x=>String(x).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+/* Morning brief: only when a shutdown snapshot exists from another day,
+   not yet shown today, and the feature is enabled. */
+function shouldShowMorning(ctx){
+  ctx=ctx||{};
+  if(ctx.enabled===false)return false;
+  if(!ctx.shutdown||!ctx.shutdown.date)return false;
+  if(ctx.shutdown.date===ctx.today)return false;
+  if(ctx.shownDate===ctx.today)return false;
+  return true;
+}
+/* Future-self notes. trigger: nextOpen | days | modified | always.
+   ctx: {now,mtime} — mtime is the file's current modified time if known. */
+function noteVisible(note,ctx){
+  if(!note)return false;
+  ctx=ctx||{};
+  const now=ctx.now||Date.now();
+  switch(note.trigger){
+    case "always":return true;
+    case "days":return !note.read&&now>=(note.dueAt||0);
+    case "modified":
+      return !note.read&&ctx.mtime!=null&&
+        ctx.mtime>(note.baseMtime||0)+1000;
+    case "nextOpen":default:return !note.read;
+  }
+}
+function noteTriggerLabel(note){
+  switch(note&&note.trigger){
+    case "always":return "每次都顯示";
+    case "days":return (note.days||0)+" 天後顯示";
+    case "modified":return "檔案被修改時顯示";
+    default:return "下次打開時顯示";
+  }
+}
+/* Companion: prune open events to the last 90 days / 2000 entries. */
+function pruneOpenEvents(events,now){
+  const cutoff=(now||Date.now())-90*86400000;
+  return (events||[]).filter(e=>e&&e.path&&e.ts>=cutoff).slice(-2000);
+}
+/* Co-occurrence: files opened within ±30 min in the same workspace as the
+   target. Score decays with a 30-day half-life; count is raw co-opens. */
+function companionScores(events,targetPath,now){
+  now=now||Date.now();
+  const WIN=30*60000,HALF=30*86400000;
+  const targets=(events||[]).filter(e=>e.path===targetPath);
+  const byPath=new Map();
+  for(const t of targets){
+    const seen=new Set();
+    for(const e of events||[]){
+      if(e.path===targetPath||seen.has(e.path))continue;
+      if(e.workspaceId!==t.workspaceId)continue;
+      if(Math.abs(e.ts-t.ts)>WIN)continue;
+      seen.add(e.path);
+      const decay=Math.pow(0.5,Math.max(0,now-e.ts)/HALF);
+      const cur=byPath.get(e.path)||{path:e.path,name:e.name||pathBase(e.path),
+        count:0,score:0,lastTs:0};
+      cur.count++;cur.score+=decay;
+      cur.lastTs=Math.max(cur.lastTs,e.ts);
+      byPath.set(e.path,cur);
+    }
+  }
+  return Array.from(byPath.values())
+    .sort((a,b)=>b.score-a.score||b.count-a.count||b.lastTs-a.lastTs)
+    .slice(0,5);
+}
+/* ---- Log 透鏡 ---- */
+const LOG_LEVEL_RE=/\b(FATAL|ERROR|ERR|WARN|WARNING|INFO|DEBUG|TRACE)\b|例外|異常|錯誤|警告/i;
+function logLevelOf(line){
+  const m=String(line).match(LOG_LEVEL_RE);
+  if(!m)return "";
+  const raw=m[0].toUpperCase();
+  if(raw==="FATAL"||raw==="例外")return "FATAL";
+  if(raw==="ERROR"||raw==="ERR"||raw==="錯誤"||raw==="異常")return "ERROR";
+  if(raw==="WARN"||raw==="WARNING"||raw==="警告")return "WARN";
+  if(raw==="INFO")return "INFO";
+  return "DEBUG";
+}
+function logTimestampOf(line){
+  const s=String(line);
+  let m=s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(m){
+    const t=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)).getTime();
+    if(!isNaN(t))return t;
+  }
+  m=s.match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
+  if(m){
+    const d=new Date();d.setHours(+m[1],+m[2],+m[3],0);
+    return d.getTime();
+  }
+  return null;
+}
+/* Normalize a log line into a category key: strip timestamps, then mask
+   IPs, UUIDs, long hex, numbers and quoted strings. */
+function normalizeLogMessage(line){
+  let s=String(line||"");
+  s=s.replace(/^\s*\[?\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?\]?\s*/,"");
+  s=s.replace(/^\s*\[?\d{1,2}:\d{2}:\d{2}(\.\d+)?\]?\s*/,"");
+  s=s.replace(/^\s*\[?(FATAL|ERROR|ERR|WARN|WARNING|INFO|DEBUG|TRACE)\]?\s*[:\-]?\s*/i,"");
+  s=s.replace(/\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b/g,"<IP>");
+  s=s.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,"<UUID>");
+  s=s.replace(/\b[0-9a-f]{16,}\b/gi,"<HEX>");
+  s=s.replace(/'[^']*'|"[^"]*"/g,"<STR>");
+  s=s.replace(/\b\d+(\.\d+)?\s*(ms|s|sec|秒|毫秒)\b/gi,"<DUR>");
+  s=s.replace(/\b\d[\d,]*(\.\d+)?\b/g,"<N>");
+  s=s.replace(/\s+/g," ").trim();
+  return s.slice(0,160)||"(空訊息)";
+}
+function isLogLike(name,contentSample){
+  const n=String(name||"").toLowerCase();
+  if(n.endsWith(".log"))return true;
+  if(!/\.(txt|text)$/.test(n))return false;
+  const lines=String(contentSample||"").split("\n").slice(0,60);
+  let hits=0;
+  for(const l of lines)
+    if(logLevelOf(l)||logTimestampOf(l)!=null)hits++;
+  return hits>=5;
+}
+/* Parse log text (analysis cap 200k lines, stated in UI). */
+function parseLogText(text,opts){
+  opts=opts||{};
+  const cap=opts.maxLines||200000;
+  const all=String(text||"").split(/\r?\n/);
+  const lines=all.slice(0,cap);
+  const errors=[],catMap=new Map();
+  let fatal=0,error=0,warn=0,timeStart=null,timeEnd=null;
+  lines.forEach((line,i)=>{
+    const level=logLevelOf(line);
+    const ts=logTimestampOf(line);
+    if(ts!=null){
+      if(timeStart==null||ts<timeStart)timeStart=ts;
+      if(timeEnd==null||ts>timeEnd)timeEnd=ts;
+    }
+    if(level==="FATAL"||level==="ERROR"||level==="WARN"){
+      if(level==="FATAL")fatal++;else if(level==="ERROR")error++;else warn++;
+      const key=level+"|"+normalizeLogMessage(line);
+      const cat=catMap.get(key)||{key:key,level:level,count:0,
+        example:line.trim().slice(0,200),firstLine:i+1,
+        message:normalizeLogMessage(line)};
+      cat.count++;catMap.set(key,cat);
+      if(errors.length<5000)
+        errors.push({lineNo:i+1,level:level,ts:ts,
+          text:line.trim().slice(0,240),category:key});
+    }
+  });
+  const categories=Array.from(catMap.values())
+    .sort((a,b)=>b.count-a.count);
+  return {totalLines:all.length,analyzedLines:lines.length,
+    truncatedLines:all.length>cap,errors:errors,categories:categories,
+    stats:{fatal:fatal,error:error,warn:warn,
+      problemLines:fatal+error+warn,timeStart:timeStart,timeEnd:timeEnd}};
+}
+function compareLogCategories(a,b){
+  const mapA=new Map((a||[]).map(c=>[c.key,c]));
+  const mapB=new Map((b||[]).map(c=>[c.key,c]));
+  const added=[],gone=[],changed=[];
+  for(const [k,c] of mapB)if(!mapA.has(k))added.push(c);
+  for(const [k,c] of mapA){
+    if(!mapB.has(k))gone.push(c);
+    else if(mapB.get(k).count!==c.count)
+      changed.push({key:k,level:c.level,message:c.message,
+        before:c.count,after:mapB.get(k).count,
+        delta:mapB.get(k).count-c.count});
+  }
+  const byCount=(x,y)=>y.count-x.count;
+  return {added:added.sort(byCount),gone:gone.sort(byCount),
+    changed:changed.sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta))};
+}
+/* ---- 一鍵脫敏：mask secrets, keep the log readable. Original untouched. */
+function redactText(text){
+  const counts={password:0,token:0,ip:0,email:0,idCard:0,
+    creditCard:0,urlCred:0,secret:0};
+  let s=String(text||"");
+  const sub=(re,repl,key)=>{
+    s=s.replace(re,(...args)=>{counts[key]++;
+      return typeof repl==="function"?repl(...args):repl;});
+  };
+  // URL embedded credentials: scheme://user:pass@host
+  sub(/([a-z][a-z0-9+.-]*:\/\/)[^\/\s:@]+:[^\/\s@]+@/gi,
+    (m,p1)=>p1+"***:***@","urlCred");
+  // Bearer / Basic tokens
+  sub(/\b(Bearer|Basic)\s+[A-Za-z0-9._\-+/=]{8,}/g,
+    (m,p1)=>p1+" ***","token");
+  // key=value / key: value assignments for secret-like keys
+  sub(/\b(password|passwd|pwd|pass|token|access[_-]?token|refresh[_-]?token|secret|client[_-]?secret|api[_-]?key|apikey|auth|credential|密碼|帳密)(\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;}\]]+)/gi,
+    (m,k,sep)=>k+sep+"***","password");
+  // Authorization header values not caught above
+  sub(/(Authorization\s*:\s*)[^\s]+/gi,(m,p1)=>p1+"***","token");
+  // Email
+  sub(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+    "***@***","email");
+  // Taiwan national ID: letter + 1/2 + 8 digits
+  sub(/\b[A-Z][12]\d{8}\b/g,"***身分證***","idCard");
+  // Credit-card-like grouped digits (13-19 digits with space/dash groups)
+  s=s.replace(/\b(?:\d[ -]?){12,18}\d\b/g,m=>{
+    const digits=m.replace(/\D/g,"");
+    if(digits.length>=13&&digits.length<=19){
+      counts.creditCard++;return "***卡號***";}
+    return m;
+  });
+  // IPv4 (keep loopback readable)
+  sub(/\b(?!127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}\b/g,"***IP***","ip");
+  // Long hex / base64 secret-looking blobs (mixed case+digits for base64)
+  sub(/\b[0-9a-fA-F]{32,}\b/g,"***密鑰***","secret");
+  sub(/\b(?=[A-Za-z0-9+/=_-]{40,}\b)(?=[A-Za-z0-9+/=_-]*[a-z])(?=[A-Za-z0-9+/=_-]*[A-Z])(?=[A-Za-z0-9+/=_-]*\d)[A-Za-z0-9+/=_-]{40,}\b/g,
+    "***密鑰***","secret");
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  return {text:s,counts:counts,total:total};
+}
+/* ---- 版本接力 Version Relay：簡報 review 迭代與 weekly 會議接力 ---- */
+function parseVersionName(name){
+  const full=String(name||"");
+  const dot=full.lastIndexOf(".");
+  const ext=dot>0?full.slice(dot+1).toLowerCase():"";
+  let stem=dot>0?full.slice(0,dot):full;
+  let date=null,version=null;
+  // Dates: YYYYMMDD / YYYY-MM-DD / YYYY_MM_DD / YYYY.MM.DD / MMDD
+  let m=stem.match(/(20\d{2})([-_.])(\d{1,2})\2(\d{1,2})/);
+  if(m&&+m[3]>=1&&+m[3]<=12&&+m[4]>=1&&+m[4]<=31)
+    date={y:+m[1],m:+m[3],d:+m[4],raw:m[0],
+      format:"YYYY"+m[2]+"MM"+m[2]+"DD",index:m.index};
+  if(!date){
+    m=stem.match(/(20\d{2})(\d{2})(\d{2})/);
+    if(m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31)
+      date={y:+m[1],m:+m[2],d:+m[3],raw:m[0],format:"YYYYMMDD",
+        index:m.index};
+  }
+  if(!date){
+    m=stem.match(/(?:^|[-_ ])(\d{2})(\d{2})(?=$|[-_ ])/);
+    if(m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31)
+      date={y:null,m:+m[1],d:+m[2],raw:m[1]+m[2],format:"MMDD",
+        index:stem.indexOf(m[1]+m[2],m.index)};
+  }
+  // Versions: v3 / V1.1 / rev2 / final2 / final / 修訂版 / 定版 / 第2版
+  m=stem.match(/(?:^|[-_ ])([vV])(\d+)(?:\.(\d+))?(?=$|[-_ ])/);
+  if(m)version={kind:"v",prefix:m[1],num:+m[2],
+    minor:m[3]!=null?+m[3]:null,raw:m[1]+m[2]+(m[3]!=null?"."+m[3]:""),
+    index:stem.indexOf(m[1]+m[2],m.index)};
+  if(!version){
+    m=stem.match(/(?:^|[-_ ])(rev|Rev|REV)(\d+)(?=$|[-_ ])/);
+    if(m)version={kind:"rev",prefix:m[1],num:+m[2],minor:null,
+      raw:m[1]+m[2],index:stem.indexOf(m[1]+m[2],m.index)};
+  }
+  if(!version){
+    m=stem.match(/(final|Final|FINAL|定版|修訂版)(\d*)/);
+    if(m)version={kind:"final",prefix:m[1],
+      num:m[2]?+m[2]:1,minor:null,raw:m[0],index:m.index,
+      explicitNum:!!m[2]};
+  }
+  if(!version){
+    m=stem.match(/第(\d+)版/);
+    if(m)version={kind:"zh",prefix:"第",num:+m[1],minor:null,
+      raw:m[0],index:m.index};
+  }
+  let topic=stem;
+  const cuts=[date,version].filter(Boolean)
+    .sort((a,b)=>b.index-a.index);
+  for(const c of cuts)
+    topic=topic.slice(0,c.index)+" "+topic.slice(c.index+c.raw.length);
+  topic=topic.replace(/[-_ ]+/g," ").trim();
+  const topicKey=(topic.toLowerCase()||stem.toLowerCase())+"|"+ext;
+  return {name:full,stem:stem,ext:ext,date:date,version:version,
+    topic:topic||stem,topicKey:topicKey,
+    versionLabel:version?(version.kind==="final"&&!version.explicitNum?
+      "final":version.kind==="zh"?"第"+version.num+"版":
+      version.kind==="rev"?"rev"+version.num:
+      "v"+version.num+(version.minor!=null?"."+version.minor:"")):""};
+}
+function formatDateToken(dateObj,format){
+  const p=x=>String(x).padStart(2,"0");
+  const y=dateObj.getFullYear(),mo=p(dateObj.getMonth()+1),
+    d=p(dateObj.getDate());
+  switch(format){
+    case "YYYY-MM-DD":return y+"-"+mo+"-"+d;
+    case "YYYY_MM_DD":return y+"_"+mo+"_"+d;
+    case "YYYY.MM.DD":return y+"."+mo+"."+d;
+    case "MMDD":return mo+d;
+    default:return y+mo+d;
+  }
+}
+function bumpVersionToken(version,reset){
+  if(reset)return "";
+  if(!version)return "v2";
+  if(version.kind==="v")
+    return version.minor!=null?
+      version.prefix+version.num+"."+(version.minor+1):
+      version.prefix+(version.num+1);
+  if(version.kind==="rev")return version.prefix+(version.num+1);
+  if(version.kind==="zh")return "第"+(version.num+1)+"版";
+  return version.prefix+(version.num+1); // final -> final2
+}
+/* Weekly relay date: last week's same weekday -> +7 days; otherwise today. */
+function weeklyRelayDate(parsed,today){
+  today=today||new Date();
+  const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  if(parsed&&parsed.date&&parsed.date.y){
+    const orig=new Date(parsed.date.y,parsed.date.m-1,parsed.date.d);
+    const diff=Math.round((t0-orig)/86400000);
+    if(diff>=1&&diff<=13&&orig.getDay()===t0.getDay())
+      return new Date(orig.getTime()+7*86400000);
+  }
+  return t0;
+}
+/* Build the next filename following the original naming convention.
+   opts: {mode:'version'|'weekly', today:Date, dateOverride:Date,
+          resetVersion:bool, rule:{dateFormat,separator}} */
+function nextVersionName(name,opts){
+  opts=opts||{};
+  const today=opts.today||new Date();
+  const parsed=parseVersionName(name);
+  const targetDate=opts.dateOverride||
+    (opts.mode==="weekly"?weeklyRelayDate(parsed,today):
+      new Date(today.getFullYear(),today.getMonth(),today.getDate()));
+  const sep=(opts.rule&&opts.rule.separator)||
+    (parsed.stem.includes("_")?"_":parsed.stem.includes("-")?"-":"_");
+  let stem=parsed.stem;
+  // Replace date first (rightmost token handling via index rebuild).
+  const edits=[];
+  if(parsed.date)edits.push({index:parsed.date.index,
+    len:parsed.date.raw.length,
+    text:formatDateToken(targetDate,
+      (opts.rule&&opts.rule.dateFormat)||parsed.date.format)});
+  const reset=opts.mode==="weekly"&&opts.resetVersion;
+  if(parsed.version)edits.push({index:parsed.version.index,
+    len:parsed.version.raw.length,
+    text:reset?"":bumpVersionToken(parsed.version,false)});
+  edits.sort((a,b)=>b.index-a.index);
+  for(const e of edits)
+    stem=stem.slice(0,e.index)+e.text+stem.slice(e.index+e.len);
+  stem=stem.replace(/[-_ ]{2,}/g,sep).replace(/[-_ ]+$/,"");
+  if(!parsed.date&&opts.mode==="weekly")
+    stem=stem+sep+formatDateToken(targetDate,
+      (opts.rule&&opts.rule.dateFormat)||"YYYYMMDD");
+  if(!parsed.version&&opts.mode!=="weekly")
+    stem=stem+sep+"v2";
+  if(!parsed.date&&opts.mode!=="weekly"&&opts.addDate)
+    stem=stem+sep+formatDateToken(targetDate,"YYYYMMDD");
+  return stem+(parsed.ext?"."+parsed.ext:"");
+}
+function versionSortKey(entry){
+  const p=entry.parsed||parseVersionName(entry.name);
+  const dateVal=p.date?(p.date.y||2000)*10000+p.date.m*100+p.date.d:0;
+  const verVal=p.version?p.version.num*100+(p.version.minor||0):0;
+  return [verVal,dateVal,entry.mtime||0];
+}
+/* Group same-topic files into version chains (>=2), latest identified. */
+function groupVersionChains(entries){
+  const byKey=new Map();
+  for(const e of entries||[]){
+    if(e.isDir)continue;
+    const parsed=parseVersionName(e.name);
+    if(!parsed.date&&!parsed.version)continue;
+    const item=Object.assign({},e,{parsed:parsed});
+    if(!byKey.has(parsed.topicKey))byKey.set(parsed.topicKey,[]);
+    byKey.get(parsed.topicKey).push(item);
+  }
+  const chains=[];
+  for(const [key,items] of byKey){
+    if(items.length<2)continue;
+    items.sort((a,b)=>{
+      const ka=versionSortKey(a),kb=versionSortKey(b);
+      return ka[0]-kb[0]||ka[1]-kb[1]||ka[2]-kb[2];
+    });
+    chains.push({topicKey:key,topic:items[0].parsed.topic,
+      ext:items[0].parsed.ext,items:items,
+      latest:items[items.length-1],
+      extraCount:items.length-1});
+  }
+  return chains.sort((a,b)=>b.items.length-a.items.length);
+}
+function versionBadgeMap(entries){
+  const map={};
+  for(const chain of groupVersionChains(entries)){
+    for(const item of chain.items){
+      map[item.path]={chainSize:chain.items.length,
+        isLatest:item.path===chain.latest.path,
+        versionLabel:item.parsed.versionLabel,
+        topic:chain.topic,
+        label:(item.parsed.versionLabel||"舊版")+" · 共"+
+          chain.items.length+"版"};
+    }
+  }
+  return map;
+}
+/* Learn the naming convention from a confirmed new-version name. */
+function learnVersionRule(originalName,confirmedName){
+  const o=parseVersionName(originalName),c=parseVersionName(confirmedName);
+  return {dateFormat:(c.date&&c.date.format)||(o.date&&o.date.format)||
+      "YYYYMMDD",
+    separator:confirmedName.includes("_")?"_":
+      confirmedName.includes("-")?"-":"_",
+    learnedAt:Date.now()};
+}
 function warehouseReadmeText(root){
   return [
     "檔棧 FileStack 倉庫（"+root+"）",
@@ -892,6 +1517,7 @@ const paneAnchor={a:-1,b:-1};
 const paneFocusIdx={a:-1,b:-1};
 let clipboard={mode:null,paths:[]}; // internal file clipboard
 let saveTimer=null, previewTimer=null, previewPath=null;
+let currentVersionBadges={};
 let vaultRevealPath=null; // credential preview reveal (one path only)
 let guardState=null;      // desktop guard: {count,oldestDays,over}
 const $=id=>document.getElementById(id);
@@ -934,7 +1560,8 @@ function seedState(){
       {id:uid(),name:"文件",path:INFO.documents,hotkey:"Ctrl+Shift+O"},
       {id:uid(),name:"下載",path:INFO.downloads,hotkey:"Ctrl+Shift+L"}],
     recents:[{path:INFO.home,ts:Date.now()}],
-    closedTabs:[],classify:defaultClassify()
+    closedTabs:[],classify:defaultClassify(),
+    onboarding:defaultOnboarding(),context:defaultContextState()
   };
   function newTabSeed(path,opts){
     return {id:uid(),path:path,groupId:opts.groupId||null,pinned:!!opts.pinned,
@@ -958,6 +1585,13 @@ function migrate(st){
   st.classify.journal=st.classify.journal||[];
   st.classify.ttl=st.classify.ttl||[];
   st.classify.smartCache=st.classify.smartCache||{ts:0,items:[]};
+  // onboarding: flags only, defaulted so v0.2.0 state upgrades
+  // seamlessly (init decides welcome vs whats-new from the raw state).
+  st.onboarding=normalizeOnboarding(st.onboarding);
+  // v0.3 工作脈絡：interrupt stack / notes / companion events / shutdown
+  // snapshot. Notes and events are local-only; no vault plaintext ever.
+  st.context=normalizeContextState(st.context);
+  st.context.openEvents=pruneOpenEvents(st.context.openEvents,Date.now());
   st.version=2;
   for(const ws of st.workspaces){
     ws.groups=ws.groups||[];ws.tabs=ws.tabs||[];
@@ -1018,7 +1652,10 @@ function openModal(html,wide){
   if(f)setTimeout(()=>f.focus(),30);
   return box;
 }
-function closeModal(){$("modalOverlay").classList.remove("show");$("modalBox").innerHTML="";}
+function closeModal(){
+  $("modalOverlay").classList.remove("show");$("modalBox").innerHTML="";
+  if(modalCloseHook){const h=modalCloseHook;modalCloseHook=null;h();}
+}
 $("modalOverlay").addEventListener("mousedown",e=>{if(e.target===$("modalOverlay"))closeModal();});
 
 function promptModal(title,label,initial,placeholder){
@@ -1179,6 +1816,8 @@ function renderSidebar(){
   let h="";
   const cs=S.classify.settings;
   const expiredN=S.classify.ttl.filter(r=>ttlStatus(r).expired).length;
+  if(!S.onboarding.checklistDismissed)
+    h+='<div class="secTitle">🌱 開始使用</div>'+checklistHtml(true);
   h+='<div class="secTitle">🧹 分類管理</div>';
   h+='<div class="sideItem" data-cls="health"><span>🩺</span><span class="nm">桌面健檢</span>'+
      (guardState&&guardState.over?'<span class="badge warn">'+guardState.count+'</span>':"")+
@@ -1231,9 +1870,41 @@ function renderSidebar(){
     '<div class="sideItem" data-nav="'+esc(r.path)+'" title="'+esc(r.path)+'"><span>📂</span>'+
     '<span class="nm">'+esc(pathBase(r.path))+"</span></div>").join("")||
     '<div class="small" style="padding:0 9px">尚無紀錄</div>';
+  h+='<div class="secTitle">🧵 工作脈絡</div>';
+  const stackN=S.context.interruptStack.length;
+  h+='<div class="sideItem" data-ctx="interrupt"><span>🚨</span><span class="nm">插單模式</span>'+
+     (stackN?'<span class="badge warn">'+stackN+' 進行中</span>':"")+
+     '<span class="hk">Ctrl+Shift+X</span></div>';
+  h+='<div class="sideItem" data-ctx="shutdown"><span>🌙</span><span class="nm">下班儀式</span>'+
+     '<span class="hk">Ctrl+Shift+Q</span></div>';
+  h+='<div class="sideItem" data-ctx="morning"><span>☀️</span><span class="nm">開工簡報</span></div>';
+  const noteN=S.context.notes.length;
+  h+='<div class="sideItem" data-ctx="notes"><span>💬</span><span class="nm">給未來的留言</span>'+
+     (noteN?'<span class="hk">'+noteN+' 則</span>':"")+'</div>';
+  h+='<div class="secTitle">🌱 新手引導</div>';
+  h+='<div class="sideItem" data-help="tour"><span>🧭</span><span class="nm">重看新手導覽</span></div>';
+  h+='<div class="sideItem" data-help="checklist"><span>✅</span><span class="nm">開始使用清單</span>'+
+     '<span class="hk">'+currentChecklist().doneCount+"/"+currentChecklist().total+"</span></div>";
+  h+='<div class="sideItem" data-help="zones"><span>🏠</span><span class="nm">三區系統說明</span></div>';
   sb.innerHTML=h;
+  wireChecklist(sb);
+  sb.querySelectorAll("[data-help]").forEach(el=>{
+    el.onclick=()=>{
+      if(el.dataset.help==="tour")startTour(0);
+      else if(el.dataset.help==="checklist")openChecklist();
+      else openWelcome(true);
+    };
+  });
   sb.querySelectorAll("[data-cls]").forEach(el=>{
     el.onclick=()=>openClassify(el.dataset.cls);
+  });
+  sb.querySelectorAll("[data-ctx]").forEach(el=>{
+    el.onclick=()=>{
+      if(el.dataset.ctx==="interrupt")startInterrupt();
+      else if(el.dataset.ctx==="shutdown")openShutdown();
+      else if(el.dataset.ctx==="morning")openMorning(true);
+      else openNotesOverview();
+    };
   });
   sb.querySelectorAll("[data-nav]").forEach(el=>{
     el.onclick=e=>navigateFocused(el.dataset.nav,e.ctrlKey);
@@ -1326,13 +1997,15 @@ function renderPane(pane){
         '<div class="ops"><button data-act="newFolder">📁 新增資料夾</button>'+
         '<button data-act="newFile">📄 新增檔案</button></div></div>';
     }else if(tab.view==="grid"){
-      h+='<div class="gridWrap">'+list.map((e,i)=>entryCard(pane,tab,e,i)).join("")+"</div>";
+      h+='<div class="gridWrap">'+(currentVersionBadges=versionBadgeMap(cache?cache.entries:[]),
+       list.map((e,i)=>entryCard(pane,tab,e,i)).join(""))+"</div>";
     }else{
       const arrow=k=>tab.sortKey===k?(tab.sortDir>0?" ▲":" ▼"):"";
       h+='<div class="listHead"><div data-sort="name">名稱'+arrow("name")+"</div>"+
         '<div data-sort="size">大小'+arrow("size")+"</div>"+
         '<div data-sort="date">修改日期'+arrow("date")+"</div>"+
         '<div data-sort="type">類型'+arrow("type")+"</div></div>";
+      currentVersionBadges=versionBadgeMap(cache?cache.entries:[]);
       h+=list.map((e,i)=>entryRow(pane,tab,e,i)).join("");
     }
   }
@@ -1406,7 +2079,11 @@ function entryRow(pane,tab,e,i){
   const type=e.isDir?(e.total!=null?"磁碟":"資料夾"):(e.ext?e.ext.toUpperCase()+" 檔案":"檔案");
   const size=e.isDir?(e.total!=null?fmtSize(e.free)+" 可用":"—"):fmtSize(e.size);
   return '<div class="row'+(sel?" selected":"")+(e.hidden?" hiddenFile":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'">'+
-    '<div class="nameCell"><span class="fIcon">'+iconFor(e)+'</span><span class="fName">'+esc(e.name)+"</span></div>"+
+    '<div class="nameCell"><span class="fIcon">'+iconFor(e)+'</span><span class="fName">'+esc(e.name)+"</span>"+
+    (notesForPath(e.path).length?'<span class="noteBadge" title="有給未來的留言">💬</span>':"")+
+    (currentVersionBadges[e.path]?'<span class="badge" title="版本鏈：'+
+      esc(currentVersionBadges[e.path].topic)+'">'+
+      esc(currentVersionBadges[e.path].label)+"</span>":"")+"</div>"+
     '<div class="cell">'+size+"</div>"+
     '<div class="cell">'+fmtDate(e.mtime)+"</div>"+
     '<div class="cell">'+esc(type)+"</div></div>";
@@ -1415,7 +2092,10 @@ function entryCard(pane,tab,e,i){
   const sel=tab.selection.includes(e.path);
   const meta=e.isDir?(e.total!=null?fmtSize(e.free)+" 可用":"資料夾"):fmtSize(e.size);
   return '<div class="card'+(sel?" selected":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'">'+
-    '<div class="gIcon">'+iconFor(e)+'</div><div class="gName">'+esc(e.name)+"</div>"+
+    '<div class="gIcon">'+iconFor(e)+'</div><div class="gName">'+esc(e.name)+
+    (notesForPath(e.path).length?' <span class="noteBadge">💬</span>':"")+
+    (currentVersionBadges[e.path]?' <span class="badge">'+
+      esc(currentVersionBadges[e.path].label)+"</span>":"")+"</div>"+
     '<div class="gMeta">'+meta+"</div></div>";
 }
 function renderAll(){
@@ -1638,6 +2318,7 @@ async function openEntry(pane,tab,entry){
   if(entry.isDir){navigateTab(tab,entry.path);return;}
   const res=JSON.parse(await fsOpen(entry.path));
   if(!res.ok)toast(res.error,true);
+  else recordOpen(entry);
 }
 function refreshPanes(){
   const ws=curWs();
@@ -1672,6 +2353,7 @@ async function renameSelected(){
   const res=JSON.parse(await fsRename(entry.path,name));
   if(!res.ok){toast(res.error,true);return;}
   tab.selection=[res.path];scheduleSave();
+  followNotesAfterMove([{src:entry.path,dst:res.path}]);
   toast("已改名為「"+name+"」");refreshPanes();
 }
 function copyCut(mode){
@@ -1788,6 +2470,19 @@ function entryCtx(e,pane,tab){
     if(one)items.push({icon:"✏️",label:"重新命名",hk:"F2",onClick:renameSelected});
     if(one)items.push({icon:"⏳",label:"標記為暫存（TTL 到期提醒）",
       onClick:()=>tagTemp(one)});
+    if(one)items.push({icon:"💬",label:"留言給未來的我",
+      onClick:()=>noteEditor(one)});
+    if(one&&!one.isDir){
+      items.push({icon:"🔁",label:"複製為新版本",
+        onClick:()=>openVersionCopy(one,"version")});
+      items.push({icon:"📅",label:"複製為本週會議",
+        onClick:()=>openVersionCopy(one,"weekly")});
+      items.push({icon:"📤",label:"標記已送老闆 review",
+        onClick:()=>markVersionReview(one)});
+    }
+    if(one&&!one.isDir&&isLogLike(one.name,""))
+      items.push({icon:"🔍",label:"Log 透鏡／脫敏",
+        onClick:()=>openLogLens(one)});
     if(one&&isCredentialLike(one))
       items.push({icon:"🔐",label:"匯入加密保險箱（經分類收件匣）",
         onClick:()=>{triageFilterCat="credential";openClassify("triage");}});
@@ -2186,6 +2881,22 @@ function paletteCandidates(){
     ["🔐","憑證保險箱","Ctrl+Shift+V","分類",()=>openClassify("vault")],
     ["🧠","智慧分類","","分類",()=>openClassify("smart")],
     ["📏","分類規則","","分類",rulesManager],
+    ["🧭","新手導覽","重看聚光燈引導","引導",()=>startTour(0)],
+    ["✅","開始使用清單","倉庫/保險箱/桌面分類進度","引導",openChecklist],
+    ["🏠","三區系統說明","桌面=收件匣 · Documents=知識庫 · D槽=倉庫","引導",
+      ()=>openWelcome(true)],
+    ["🚨","插單模式","封存目前工作、開插單資料夾 · Ctrl+Shift+X","脈絡",startInterrupt],
+    ["🌙","下班儀式","快照工作檯、鎖保險箱、備份 · Ctrl+Shift+Q","脈絡",openShutdown],
+    ["☀️","開工簡報","昨天停在哪、明天第一件事、桌面狀態","脈絡",()=>openMorning(true)],
+    ["💬","給未來的留言","全部留言總覽","脈絡",openNotesOverview],
+    ["🔁","複製為新版本","選取檔案後複製並自動加日期/版本號","脈絡",()=>{
+      const t=focusedTab(),sel=t?selectedEntries(focusedPane,t):[];
+      if(sel.length===1&&!sel[0].isDir)openVersionCopy(sel[0],"version");
+      else toast("請先選取一個檔案",true);}],
+    ["📅","複製為本週會議","weekly 接力：改日期複製上次簡報","脈絡",()=>{
+      const t=focusedTab(),sel=t?selectedEntries(focusedPane,t):[];
+      if(sel.length===1&&!sel[0].isDir)openVersionCopy(sel[0],"weekly");
+      else toast("請先選取一個檔案",true);}],
   ];
   for(const c of cmds)
     items.push({icon:c[0],name:c[1],sub:c[2],kind:c[3],action:c[4]});
@@ -2222,7 +2933,7 @@ function renderPalette(query){
     '<span class="pKind">'+esc(it.kind)+"</span></div>").join("");
   list.querySelectorAll("[data-pal]").forEach(el=>{
     el.onclick=()=>{const it=palItems[Number(el.dataset.pal)];
-      closePalette();it.action();};
+      closePalette();markOnboardingFlag("paletteUsed");it.action();};
     el.onmouseenter=()=>{palSel=Number(el.dataset.pal);highlightPalette();};
   });
 }
@@ -2239,7 +2950,8 @@ $("paletteInput").addEventListener("keydown",e=>{
   else if(e.key==="ArrowUp"){e.preventDefault();
     palSel=Math.max(palSel-1,0);highlightPalette();}
   else if(e.key==="Enter"){e.preventDefault();
-    const it=palItems[palSel];if(it){closePalette();it.action();}}
+    const it=palItems[palSel];
+    if(it){closePalette();markOnboardingFlag("paletteUsed");it.action();}}
   else if(e.key==="Escape"){e.stopPropagation();closePalette();}
   e.stopPropagation();
 });
@@ -2328,7 +3040,7 @@ function schedulePreview(){
   clearTimeout(previewTimer);
   previewTimer=setTimeout(updatePreview,140);
 }
-async function updatePreview(){
+async function updatePreviewMain(){
   if(!S.settings.preview)return;
   const tab=focusedTab();
   const title=$("previewTitle"),body=$("previewBody");
@@ -2405,12 +3117,17 @@ async function updatePreview(){
       }
       const trunc=r.truncated?'<div class="truncNote">檔案較大，只預覽前 512 KB（共 '+
         fmtSize(r.size)+"）。</div>":"";
+      const logBtns=logButtonsHtml(e,r.content);
       if(MD_EXTS.includes(e.ext))
-        body.innerHTML=trunc+'<div class="md">'+mdToHtml(r.content)+"</div>"+
+        body.innerHTML=trunc+logBtns+'<div class="md">'+mdToHtml(r.content)+"</div>"+
           '<hr class="sep">'+info;
       else
-        body.innerHTML=trunc+'<pre class="code">'+esc(r.content)+"</pre>"+
+        body.innerHTML=trunc+logBtns+'<pre class="code">'+esc(r.content)+"</pre>"+
           '<hr class="sep">'+info;
+      const ll=body.querySelector("#pvLogLens");
+      if(ll)ll.onclick=()=>openLogLens(e);
+      const rd=body.querySelector("#pvRedact");
+      if(rd)rd.onclick=()=>openRedact(e,null);
       body.querySelectorAll("[data-extlink]").forEach(a=>a.onclick=ev=>{
         ev.preventDefault();copyPathText([a.getAttribute("href")]);
         toast("連結已複製（檔棧不連網，不會直接開啟）");});
@@ -2421,6 +3138,26 @@ async function updatePreview(){
   }catch(err){
     body.innerHTML=info+'<div class="small">預覽失敗：'+esc(String(err))+"</div>";
   }
+}
+
+
+async function updatePreview(){
+  await updatePreviewMain();
+  if(!S.settings.preview)return;
+  const tab=focusedTab();if(!tab)return;
+  const sel=selectedEntries(focusedPane,tab);
+  if(sel.length!==1)return;
+  const e=sel[0],body=$("previewBody");
+  if(previewPath!==e.path||body.querySelector(".ctxPreview"))return;
+  const notes=notesPreviewHtml(e);
+  const comp=isCredentialLike(e)?"":companionPreviewHtml(e);
+  const ver=isCredentialLike(e)?"":versionTimelineHtml(e);
+  if(!notes&&!comp&&!ver)return;
+  const div=document.createElement("div");
+  div.className="ctxPreview";div.innerHTML=notes+ver+comp;
+  body.appendChild(div);
+  wireNotesPreview(div,e);wireCompanionPreview(div,e);
+  wireVersionPreview(div,e);
 }
 
 /* ================= SPLIT PANE ================= */
@@ -2464,8 +3201,10 @@ function exportData(kind,argId){
       settings:clone(S.classify.settings)};
     case "backup":{
       // Full backup includes classification settings/rules/journal/TTL,
-      // but NEVER vault plaintext or the master password. The encrypted
-      // vault file itself is exported separately from the vault screen.
+      // onboarding flags, future-self notes, interrupt stack and
+      // companion history, but NEVER vault plaintext or the
+      // master password. The encrypted vault file itself is exported
+      // separately from the vault screen.
       const copy=clone(S);return copy;
     }
   }
@@ -2573,8 +3312,14 @@ function applyImport(kind,data,mode){
       break;
     }
     case "backup":{
+      const hadOnboarding=!!data.onboarding;
       S=migrate(clone(data));entryCache.clear();focusedPane="a";
-      applySettingsToBackend();
+      if(!hadOnboarding){
+        // Old backup: don't ambush with welcome/whats-new after import.
+        S.onboarding.welcomeSeen=true;S.onboarding.whatsNewSeen=true;
+      }
+      onboardingEnv={warehouseExists:null,vaultExists:null};
+      applySettingsToBackend();refreshOnboardingEnv();
       break;
     }
     default:throw new Error("不支援的匯入類型："+kind);
@@ -2664,6 +3409,7 @@ async function scanRoots(roots,cap){
 }
 function openClassify(mode){
   classMode=mode||"health";
+  if(classMode==="health")markOnboardingFlag("healthViewed");
   $("classOverlay").classList.add("show");
   renderClassifyShell();
   const render={health:renderHealth,triage:renderTriage,
@@ -2726,9 +3472,12 @@ async function renderHealth(){
   const buckets={today:0,week:0,month:0,old30:0,old90:0};
   for(const e of top)buckets[ageBucket(e.mtime)]++;
   const credCount=classified.filter(c=>c.cls.category==="credential").length;
+  const versionChains=groupVersionChains(top);
+  const versionPile=versionChains.reduce((a,c)=>a+c.extraCount,0);
   const hs=healthScore({total:top.length,credentialCount:credCount,
     unclassified:(byCat.unclassified||{}).count||0,
     old30:buckets.old30,old90:buckets.old90,duplicates:0,
+    versionPile:versionPile,
     threshold:S.classify.settings.guardThreshold});
   const largest=top.filter(e=>!e.isDir).sort((a,b)=>b.size-a.size).slice(0,8);
   const scoreColor=hs.score>=85?"var(--accent2)":hs.score>=65?"var(--accent)":
@@ -2739,6 +3488,16 @@ async function renderHealth(){
       '帳號密碼明文放桌面，任何能碰到這台電腦的人（或惡意程式）都讀得到。'+
       '建議現在就用分類收件匣把它們匯入<b>加密保險箱</b>，之後桌面不再放明文。'+
       ' <button class="primary" id="hCredTriage">📥 立刻處理憑證檔</button></div>';
+  if(versionChains.length)
+    h+='<div class="warnBox" style="margin-bottom:12px">🔁 <b>桌面有 '+
+      versionChains.length+' 條版本鏈、多出 '+versionPile+
+      ' 個舊版</b>（健康分數已適度扣分）。保留最新版、收納舊版，桌面立刻清爽：'+
+      versionChains.slice(0,5).map((c,i)=>
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:7px">'+
+        '<span class="grow">「'+esc(c.topic)+'」共 '+c.items.length+
+        ' 版，最新 '+esc(c.latest.name)+'</span>'+
+        '<button data-ver-archive="'+i+'">📦 收納舊版</button></div>').join("")+
+      "</div>";
   h+='<div class="healthHero"><div><div class="healthScore" style="color:'+scoreColor+'">'+
     hs.score+'<small> / 100</small></div><div class="small">桌面健康分數 · '+hs.grade+"</div></div>"+
     '<div class="small" style="flex:1;min-width:260px;line-height:1.9">'+
@@ -2784,6 +3543,9 @@ async function renderHealth(){
   wire("#hRescan",()=>renderHealth());
   body.querySelectorAll("[data-hcat]").forEach(el=>el.onclick=()=>{
     triageFilterCat=el.dataset.hcat;openClassify("triage");});
+  body.querySelectorAll("[data-ver-archive]").forEach(el=>el.onclick=()=>{
+    const chain=versionChains[Number(el.dataset.verArchive)];
+    if(chain)openArchiveOldVersions(chain,top);});
   // Duplicate detection (async, hash-verified).
   const roots=[{path:INFO.documents,depth:2,label:"documents"}];
   if(S.classify.warehouseReady)
@@ -2868,6 +3630,7 @@ async function renderWarehouse(){
         root:root,folders:WAREHOUSE_FOLDERS,readme:warehouseReadmeText(root)})));
       if(!res.ok){toast(res.error,true);return;}
       c.warehouseRoot=res.root;c.warehouseReady=true;
+      onboardingEnv.warehouseExists=true;
       if(!S.bookmarks.find(b=>b.path===res.root))
         S.bookmarks.push({id:uid(),name:"🏭 D槽倉庫",path:res.root,
           groupId:S.bookmarkGroups.length?S.bookmarkGroups[0].id:null});
@@ -2876,6 +3639,7 @@ async function renderWarehouse(){
       scheduleSave();renderSidebar();
       toast("🏭 倉庫已建立："+res.root);
       renderClassifyShell();renderWarehouse();
+      afterOnboardingProgress(true);
     };
     return;
   }
@@ -2988,6 +3752,15 @@ function renderTriageList(){
     '鍵盤：<span class="kbd">Enter</span> 接受建議並下一項 · <span class="kbd">1</span>–<span class="kbd">9</span> 選分類 · '+
     '<span class="kbd">S</span> 略過 · <span class="kbd">Delete</span> 標記回收 · '+
     '<span class="kbd">↑</span><span class="kbd">↓</span> 移動 · <span class="kbd">U</span> 復原上一批</div>';
+  const triChains=groupVersionChains(triageItems.map(i=>i.entry));
+  if(triChains.length)
+    h+='<div class="warnBox" style="margin-top:10px">🔁 偵測到 '+
+      triChains.length+' 條版本鏈堆在桌面（多出 '+
+      triChains.reduce((a,c)=>a+c.extraCount,0)+
+      ' 個舊版）。建議保留最新版、收納舊版：'+
+      triChains.slice(0,3).map((c,i)=>
+        ' <button data-tri-ver-archive="'+i+'">📦 收納「'+esc(c.topic)+
+        '」舊版（共 '+c.items.length+' 版）</button>').join("")+"</div>";
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center">'+
     '<select id="trFilter"><option value="">全部類別</option>'+
     CLASS_CATEGORIES.map(c=>'<option value="'+c.id+'"'+
@@ -2998,7 +3771,11 @@ function renderTriageList(){
     '<button class="primary" id="trPreview">👁 預覽計畫並執行（'+accepted+"）</button>"+
     '<button id="trRescan">↻ 重新掃描桌面</button></div>';
   if(!vis.length)
-    h+='<div class="okBox">🎉 '+(triageFilterCat?"這個類別沒有項目。":"桌面是空的，收件匣清空！")+"</div>";
+    h+='<div class="okBox">🎉 '+(triageFilterCat
+      ?"這個類別沒有項目。切回「全部類別」看其他項目，或到桌面健檢確認整體狀態。"
+      :"桌面是空的，收件匣清空！這就是目標狀態。下一步可看桌面健檢，或回開始使用清單確認進度。")+
+      ' <button id="trEmptyHealth">🩺 桌面健檢</button>'+
+      ' <button id="trEmptyChecklist">🌱 開始使用清單</button></div>';
   h+=vis.map(({it,i})=>{
     const e=it.entry,cat=catById(it.category);
     const confCls=it.cls.confidence==="高"?"hi":it.cls.confidence==="中"?"mid":"lo";
@@ -3058,6 +3835,9 @@ function renderTriageList(){
   if(cur)cur.scrollIntoView({block:"nearest"});
   body.querySelector("#trFilter").onchange=e=>{
     triageFilterCat=e.target.value;renderTriageList();};
+  body.querySelectorAll("[data-tri-ver-archive]").forEach(el=>el.onclick=()=>{
+    const chain=triChains[Number(el.dataset.triVerArchive)];
+    if(chain)openArchiveOldVersions(chain,triageItems.map(i=>i.entry));});
   body.querySelector("#trAcceptAll").onclick=()=>{
     for(const it of triageItems)
       if(it.action==="pending"){
@@ -3069,6 +3849,10 @@ function renderTriageList(){
     renderTriageList();};
   body.querySelector("#trPreview").onclick=previewTriagePlan;
   body.querySelector("#trRescan").onclick=()=>renderTriage(true);
+  const eh=body.querySelector("#trEmptyHealth");
+  if(eh)eh.onclick=()=>{triageFilterCat="";openClassify("health");};
+  const ec=body.querySelector("#trEmptyChecklist");
+  if(ec)ec.onclick=()=>openChecklist();
   body.querySelectorAll("[data-trcheck]").forEach(el=>el.onchange=()=>{
     triageItems[Number(el.dataset.trcheck)].checked=el.checked;});
   body.querySelectorAll("[data-trrename]").forEach(el=>el.onchange=()=>{
@@ -3247,6 +4031,7 @@ async function executeTriagePlan(moves,vaults,recycles,conflict){
         summary.push("保險箱匯入失敗");
       }else{
         summary.push("🔐 "+imported.length+" 個憑證檔已匯入保險箱並驗證可解密");
+        S.onboarding.flags.credentialsImported=true;scheduleSave();
         await askCredentialOriginals(imported.map(x=>x.it));
       }
     }
@@ -3269,6 +4054,7 @@ async function executeTriagePlan(moves,vaults,recycles,conflict){
           days:it.ttlDays});
       }
     }
+    followNotesAfterMove((res.done||[]).map(d=>({src:d.src,dst:d.dst})));
     summary.push("📦 已移動 "+(res.done||[]).length+" 個"+
       ((res.skipped||[]).length?"（略過 "+res.skipped.length+"）":""));
     if(res.errors&&res.errors.length)
@@ -3289,6 +4075,7 @@ async function executeTriagePlan(moves,vaults,recycles,conflict){
   scheduleSave();refreshPanes();checkDesktopGuard(true);
   toast("✅ "+summary.join(" · ")+(journalItems.length?"（按 U 可復原移動）":""));
   renderClassifyShell();renderTriage(true);
+  afterOnboardingProgress(true);
 }
 async function askCredentialOriginals(items){
   const box=openModal("<h2>🔐 已匯入保險箱，桌面原檔怎麼處理？</h2>"+
@@ -3339,6 +4126,7 @@ async function undoLastBatch(){
   const res=JSON.parse(await fsMovePlan(JSON.stringify(req)));
   if((res.done||[]).length){
     batch.undone=true;
+    followNotesAfterMove(res.done.map(d=>({src:d.src,dst:d.dst})));
     const doneDst=new Set(res.done.map(d=>d.src));
     S.classify.ttl=S.classify.ttl.filter(r=>!doneDst.has(r.path));
     scheduleSave();refreshPanes();checkDesktopGuard(true);
@@ -3562,8 +4350,10 @@ function renderVaultSetup(body){
     }
     VAULT.master=p1;VAULT.entries=[];VAULT.unlocked=true;vaultTouch();
     if(await saveVault()){
+      VAULT.exists=true;onboardingEnv.vaultExists=true;
       toast("🔐 保險箱已建立。接著到分類收件匣把桌面憑證檔匯入進來");
       renderClassifyShell();renderVault();
+      afterOnboardingProgress(true);
     }else{VAULT.unlocked=false;VAULT.master="";}
   };
   body.querySelector("#vImportBtn").onclick=()=>vaultImportUI(body);
@@ -3591,8 +4381,11 @@ function renderVaultUnlock(body,st){
       VAULT.entries=Array.isArray(data.entries)?data.entries:[];
     }catch(e){VAULT.entries=[];}
     VAULT.master=pw.value;VAULT.unlocked=true;vaultTouch();
+    VAULT.exists=true;onboardingEnv.vaultExists=true;
+    if(VAULT.entries.length)markOnboardingFlag("credentialsImported");
     toast("🔓 保險箱已解鎖（"+VAULT.entries.length+" 個條目）");
     renderClassifyShell();renderVault();
+    afterOnboardingProgress(true);
   };
   body.querySelector("#vUnlock").onclick=doUnlock;
   pw.onkeydown=e=>{if(e.key==="Enter")doUnlock();e.stopPropagation();};
@@ -3618,8 +4411,11 @@ function vaultImportUI(body){
     try{VAULT.entries=JSON.parse(res.content).entries||[];}
     catch(e){VAULT.entries=[];}
     VAULT.master=pw;VAULT.unlocked=true;vaultTouch();
+    VAULT.exists=true;onboardingEnv.vaultExists=true;
+    if(VAULT.entries.length)markOnboardingFlag("credentialsImported");
     toast("🔐 已匯入加密備份（"+VAULT.entries.length+" 個條目）");
     renderClassifyShell();renderVault();
+    afterOnboardingProgress(true);
   };
 }
 function renderVaultList(body){
@@ -3639,7 +4435,9 @@ function renderVaultList(body){
     'value="'+esc(VAULT.search)+'" style="width:100%;margin:12px 0">';
   if(!list.length)
     h+='<div class="okBox">'+(VAULT.entries.length?"沒有符合搜尋的條目。":
-      "保險箱是空的。到分類收件匣把桌面憑證檔匯入，或按「新增帳號」開始。")+"</div>";
+      "保險箱是空的。下一步：到分類收件匣把桌面憑證檔匯入，或按「新增帳號」開始。")+
+      (VAULT.entries.length?"":' <button id="vEmptyTriage">📥 前往分類收件匣</button>')+
+      "</div>";
   h+=list.map(e=>{
     const show=VAULT.showIds.has(e.id);
     if(e.type==="note"){
@@ -3681,6 +4479,8 @@ function renderVaultList(body){
     const pos=search.selectionStart;renderVaultList(body);
     const s2=body.querySelector("#vSearch");s2.focus();
     s2.setSelectionRange(pos,pos);};
+  const vet=body.querySelector("#vEmptyTriage");
+  if(vet)vet.onclick=()=>{triageFilterCat="credential";openClassify("triage");};
   body.querySelector("#vLock").onclick=()=>lockVault("保險箱已鎖定");
   body.querySelector("#vAddLogin").onclick=()=>editVaultEntry(null,"login");
   body.querySelector("#vAddNote").onclick=()=>editVaultEntry(null,"note");
@@ -3941,6 +4741,1289 @@ function renderGuardBanner(){
     guardDismissed=true;renderGuardBanner();};
 }
 
+/* ================= v0.3 工作脈絡版 ================= */
+/* ---- 1. 插單模式（檔案版中斷棧） ---- */
+function renderInterruptBanner(){
+  const el=$("interruptBanner");
+  const stack=S.context.interruptStack;
+  if(!stack.length){el.className="";el.innerHTML="";return;}
+  const top=stack[stack.length-1];
+  el.className="show";
+  el.innerHTML="<span>🚨 <b>插單中：「"+esc(top.title)+"」</b> · "+
+    elapsedLabel(top.startedAt)+
+    (stack.length>1?' <span class="depth">巢狀第 '+stack.length+" 層</span>":"")+
+    "<br><span class=\"small\">被打斷前在："+esc(top.returnLabel||"")+
+    " · 插單資料夾："+esc(top.folderPath)+"</span></span>"+
+    '<span class="grow"></span>'+
+    '<button id="ibOpen">📂 插單資料夾</button>'+
+    '<button id="ibNest">🚨 再插一單</button>'+
+    '<button id="ibCancel">取消插單</button>'+
+    '<button id="ibClose" class="primary">✅ 結案歸檔</button>';
+  el.querySelector("#ibOpen").onclick=()=>goToPath(top.folderPath);
+  el.querySelector("#ibNest").onclick=()=>startInterrupt();
+  el.querySelector("#ibCancel").onclick=()=>cancelInterrupt();
+  el.querySelector("#ibClose").onclick=()=>closeInterrupt();
+}
+function captureContext(){
+  const ws=curWs();
+  return {activeWorkspaceId:S.activeWorkspaceId,
+    workspace:clone(ws),focusedPane:focusedPane,
+    label:"工作區「"+ws.name+"」"+(focusedTab()?
+      " · "+focusedTab().path:"")};
+}
+function restoreContext(snap){
+  if(!snap||!snap.workspace)return;
+  const idx=S.workspaces.findIndex(w=>w.id===snap.workspace.id);
+  if(idx>=0)S.workspaces[idx]=clone(snap.workspace);
+  else S.workspaces.push(clone(snap.workspace));
+  S.activeWorkspaceId=snap.workspace.id;
+  focusedPane=snap.focusedPane||"a";
+  paneFilter.a="";paneFilter.b="";
+}
+async function startInterrupt(){
+  const now=new Date(),p=x=>String(x).padStart(2,"0");
+  const def="插單 "+p(now.getHours())+":"+p(now.getMinutes());
+  const depth=S.context.interruptStack.length;
+  const title=await promptModal(
+    depth?"🚨 巢狀插單（第 "+(depth+1)+" 層）":"🚨 插單模式",
+    "輸入插單標題：目前的工作（工作區、分頁、選取、捲動）會完整封存，"+
+    "桌面會建立插單資料夾並開啟。結案後自動歸檔並原樣回到這裡。",
+    def);
+  if(title===null)return;
+  const folderName=interruptFolderName(title,Date.now());
+  const res=JSON.parse(await fsMkdir(INFO.desktop,folderName));
+  if(!res.ok){toast(res.error,true);return;}
+  const snap=captureContext();
+  const tab=newTab(res.path);
+  const ws={id:uid(),name:"🚨 "+sanitizeFolderTitle(title),
+    color:"#e8a13a",icon:"🚨",groups:[],tabs:[tab],
+    activeTabId:tab.id,split:{on:false,tabId:null}};
+  S.workspaces.push(ws);
+  S.context.interruptStack.push({id:uid(),
+    title:sanitizeFolderTitle(title),startedAt:Date.now(),
+    folderPath:res.path,workspaceId:ws.id,
+    snapshot:snap,returnLabel:snap.label});
+  S.activeWorkspaceId=ws.id;focusedPane="a";
+  scheduleSave();renderInterruptBanner();renderAll();loadTab(tab,true);
+  toast("🚨 已進入插單「"+sanitizeFolderTitle(title)+
+    "」，原工作已封存，結案就原樣回來");
+}
+function popInterrupt(restore){
+  const stack=S.context.interruptStack;
+  const top=stack.pop();
+  if(!top)return null;
+  S.workspaces=S.workspaces.filter(w=>w.id!==top.workspaceId);
+  if(restore)restoreContext(top.snapshot);
+  if(!S.workspaces.find(w=>w.id===S.activeWorkspaceId)&&S.workspaces.length)
+    S.activeWorkspaceId=S.workspaces[0].id;
+  scheduleSave();renderInterruptBanner();renderAll();
+  const ws=curWs(),tab=ws&&tabById(ws,ws.activeTabId);
+  if(tab)loadTab(tab,false);
+  if(ws&&ws.split.on){const b=tabById(ws,ws.split.tabId);if(b)loadTab(b,false);}
+  return top;
+}
+async function cancelInterrupt(){
+  const stack=S.context.interruptStack;
+  if(!stack.length)return;
+  const top=stack[stack.length-1];
+  const ok=await confirmModal("取消插單？",
+    "「"+esc(top.title)+"」不歸檔，資料夾留在桌面：<br>"+esc(top.folderPath)+
+    "<br>並原樣回到被打斷前的工作。","取消插單並回去");
+  if(!ok)return;
+  popInterrupt(true);
+  toast("已取消插單，回到被打斷前的工作（資料夾留在桌面）");
+}
+async function closeInterrupt(){
+  const stack=S.context.interruptStack;
+  if(!stack.length)return;
+  const top=stack[stack.length-1];
+  const c=S.classify;
+  const defaultDest=c.warehouseReady?
+    joinPath(c.warehouseRoot,"01_專案"):"";
+  const st=JSON.parse(await fsStat(top.folderPath));
+  const box=openModal("<h2>✅ 插單結案</h2>"+
+    '<div class="sub">「'+esc(top.title)+"」· "+elapsedLabel(top.startedAt)+
+    "<br>資料夾："+esc(top.folderPath)+
+    "<br>結案後原樣回到："+esc(top.returnLabel||"")+"</div>"+
+    (st.exists?
+      '<div class="field"><label>歸檔目的地（資料夾會搬到這裡面）</label>'+
+      '<input id="icDest" value="'+esc(defaultDest)+
+      '" placeholder="例如 D:\\FileStack倉庫\\01_專案"></div>'+
+      (c.warehouseReady?"":
+        '<div class="warnBox">倉庫尚未設定：可以輸入目的地，或留空把資料夾留在桌面。</div>')
+      :'<div class="warnBox">插單資料夾已不存在（可能已被移動），結案只會還原工作現場。</div>')+
+    '<div class="ops"><button id="icCancel">先不要</button>'+
+    '<button id="icKeep">不歸檔，直接回去</button>'+
+    '<button class="primary" id="icGo">歸檔並回去</button></div>',true);
+  box.querySelector("#icCancel").onclick=closeModal;
+  box.querySelector("#icKeep").onclick=()=>{
+    closeModal();popInterrupt(true);
+    toast("✅ 插單結案，資料夾留在桌面，已回到原工作");};
+  box.querySelector("#icGo").onclick=async()=>{
+    const dest=box.querySelector("#icDest")?
+      box.querySelector("#icDest").value.trim():"";
+    if(!st.exists||!dest){
+      closeModal();popInterrupt(true);
+      toast(dest?"✅ 插單結案，已回到原工作":
+        "✅ 插單結案，資料夾留在桌面，已回到原工作");
+      return;
+    }
+    const dst=JSON.parse(await fsStat(dest));
+    if(!dst.exists||!dst.isDir){
+      toast("目的地資料夾不存在："+dest,true);return;}
+    const req={conflict:"rename",items:[{src:top.folderPath,
+      destDir:dest,finalName:pathBase(top.folderPath)}]};
+    const res=JSON.parse(await fsMovePlan(JSON.stringify(req)));
+    if(!(res.done&&res.done.length)){
+      toast("歸檔失敗："+((res.errors||[]).join("；")||"未知錯誤"),true);
+      return;
+    }
+    const moved=res.done[0];
+    S.classify.journal.unshift({id:uid(),ts:Date.now(),
+      label:"插單結案歸檔「"+top.title+"」",
+      items:[{src:moved.src,dst:moved.dst,category:"interrupt"}]});
+    S.classify.journal=S.classify.journal.slice(0,50);
+    followNotesAfterMove([{src:moved.src,dst:moved.dst}]);
+    closeModal();popInterrupt(true);
+    toast("✅ 插單已歸檔到 "+moved.dst+"，回到原工作");
+  };
+}
+
+/* ---- 2. 下班儀式 / 開工簡報 ---- */
+async function desktopSnapshot(){
+  try{
+    const res=JSON.parse(await fsList(INFO.desktop,false));
+    const entries=(res.entries||[]).filter(e=>
+      !/^(desktop\.ini|thumbs\.db)$/i.test(e.name));
+    const creds=entries.filter(e=>!e.isDir&&isCredentialLike(e));
+    const now=Date.now();
+    const health=healthScore({total:entries.length,
+      credentialCount:creds.length,
+      old90:entries.filter(e=>now-e.mtime>90*86400000).length,
+      old30:entries.filter(e=>now-e.mtime>30*86400000&&
+        now-e.mtime<=90*86400000).length,
+      threshold:S.classify.settings.guardThreshold});
+    return {count:entries.length,credCount:creds.length,
+      names:entries.slice(0,30).map(e=>e.name),
+      healthScore:health.score};
+  }catch(e){return {count:0,credCount:0,names:[],healthScore:null};}
+}
+async function openShutdown(){
+  const snap=await desktopSnapshot();
+  const c=S.classify;
+  const box=openModal("<h2>🌙 下班儀式</h2>"+
+    '<div class="stepDots"><i class="on"></i><i class="on"></i><i></i></div>'+
+    "<h3>1. 桌面收件匣狀態</h3>"+
+    "<p>桌面目前 <b>"+snap.count+"</b> 個項目"+
+    (snap.healthScore!=null?"，健康分數 <b>"+snap.healthScore+"</b> 分":"")+"。"+
+    (snap.credCount?
+      '<span class="lvERROR">⚠ 有 '+snap.credCount+
+      " 個明文憑證檔，建議先匯入保險箱。</span>":"沒有明文憑證，安心。")+"</p>"+
+    '<div class="ops" style="justify-content:flex-start">'+
+    '<button id="sdTriage">📥 花兩分鐘清收件匣</button></div>'+
+    "<h3>2. 明天第一件事</h3>"+
+    '<div class="field"><input id="sdTomorrow" '+
+    'placeholder="例如：先回老闆的信、把報表寄出（可留空）"></div>'+
+    "<h3>3. 快照與備份</h3>"+
+    '<div class="small">按下「完成下班」會：快照目前工作檯、鎖定保險箱'+
+    (c.warehouseReady?"、把狀態備份到倉庫 06_封存（不含保險箱明文，"+
+      "保險箱只備加密檔）":"（倉庫未設定，略過備份到倉庫）")+"。</div>"+
+    '<div class="ops"><button id="sdCancel">先不要</button>'+
+    '<button class="primary" id="sdGo">🌙 完成下班</button></div>',true);
+  box.querySelector("#sdCancel").onclick=closeModal;
+  box.querySelector("#sdTriage").onclick=()=>{
+    closeModal();openClassify("triage");};
+  box.querySelector("#sdGo").onclick=async()=>{
+    const tomorrow=box.querySelector("#sdTomorrow").value.trim();
+    const ws=curWs(),tab=focusedTab();
+    S.context.shutdown={date:dateKey(),ts:Date.now(),
+      tomorrow:tomorrow,workspaceName:ws.name,
+      activeTabPath:tab?tab.path:"",tabCount:ws.tabs.length,
+      desktopCount:snap.count,healthScore:snap.healthScore,
+      desktopNames:snap.names,
+      interruptCount:S.context.interruptStack.length};
+    lockVault();
+    await saveNow();
+    const notes=[];
+    if(c.warehouseReady){
+      const stamp=new Date(),p=x=>String(x).padStart(2,"0");
+      const name="檔棧備份-"+stamp.getFullYear()+p(stamp.getMonth()+1)+
+        p(stamp.getDate())+"-"+p(stamp.getHours())+p(stamp.getMinutes())+".json";
+      const envelope=JSON.stringify({app:"FileStack",kind:"backup",
+        version:1,exportedAt:new Date().toISOString(),
+        data:exportData("backup")},null,2);
+      const dest=joinPath(joinPath(c.warehouseRoot,"06_封存"),name);
+      const r=JSON.parse(await fsWriteTextFile(dest,envelope));
+      notes.push(r.ok?"狀態已備份到 "+dest:"備份失敗："+r.error);
+      const vs=JSON.parse(await fsVaultStatus());
+      if(vs.exists){
+        const vr=JSON.parse(await fsVaultExport(
+          joinPath(c.warehouseRoot,"05_憑證保險箱")));
+        notes.push(vr.ok?"保險箱加密檔已備份":"保險箱備份失敗："+vr.error);
+      }
+    }
+    scheduleSave();
+    const done=openModal(
+      '<div class="welcomeHero"><div class="big">🌙</div>'+
+      "<h2>明天見</h2>"+
+      '<div class="sub">工作檯已快照，保險箱已鎖定。'+
+      (tomorrow?"明天第一件事：「"+esc(tomorrow)+"」":"")+"</div></div>"+
+      (notes.length?'<div class="okBox">'+notes.map(esc).join("<br>")+"</div>":"")+
+      '<div class="ops"><button id="sdStay">留在這裡</button>'+
+      '<button id="sdTray">縮到系統匣</button>'+
+      '<button class="primary" id="sdQuit">關閉檔棧</button></div>',true);
+    done.querySelector("#sdStay").onclick=closeModal;
+    done.querySelector("#sdTray").onclick=async()=>{
+      closeModal();await fsHideWindow();};
+    done.querySelector("#sdQuit").onclick=async()=>{
+      await saveNow();await fsQuit();};
+  };
+}
+async function openMorning(manual){
+  const sd=S.context.shutdown;
+  const snap=await desktopSnapshot();
+  const expired=S.classify.ttl.filter(r=>ttlStatus(r).expired);
+  const vs=JSON.parse(await fsVaultStatus());
+  const stack=S.context.interruptStack;
+  const healthDelta=(sd&&sd.healthScore!=null&&snap.healthScore!=null)?
+    snap.healthScore-sd.healthScore:null;
+  const box=openModal("<h2>☀️ 開工簡報</h2>"+
+    '<div class="sub">'+(sd?"下班快照："+esc(sd.date):"尚無下班快照")+
+    "，今天從這裡接著走。</div>"+
+    (sd&&sd.tomorrow?'<div class="okBox">📌 明天第一件事（你昨晚寫的）：<b>'+
+      esc(sd.tomorrow)+"</b></div>":"")+
+    "<table class=\"infoTable\">"+
+    (sd?"<tr><td>昨天停在</td><td>工作區「"+esc(sd.workspaceName)+"」· "+
+      esc(sd.activeTabPath||"")+"（"+sd.tabCount+" 個分頁）</td></tr>":"")+
+    "<tr><td>桌面收件匣</td><td>"+snap.count+" 個項目"+
+    (snap.healthScore!=null?"，健康 "+snap.healthScore+" 分":"")+
+    (healthDelta!=null?"（較下班時 "+(healthDelta>=0?"+":"")+
+      healthDelta+"）":"")+
+    (snap.credCount?' <span class="lvERROR">⚠ '+snap.credCount+
+      " 個明文憑證</span>":"")+"</td></tr>"+
+    "<tr><td>暫存到期</td><td>"+(expired.length?
+      expired.length+" 個已到期："+expired.slice(0,5)
+        .map(r=>esc(r.name)).join("、"):"沒有到期暫存")+"</td></tr>"+
+    "<tr><td>插單</td><td>"+(stack.length?
+      stack.length+" 單未結案：「"+esc(stack[stack.length-1].title)+"」":
+      "沒有未結案插單")+"</td></tr>"+
+    "<tr><td>保險箱</td><td>"+(vs.exists?"已設定（已鎖定）":"尚未設定")+
+    "</td></tr></table>"+
+    '<div class="ops"><button id="mgTriage">📥 清收件匣</button>'+
+    (stack.length?'<button id="mgInterrupt">🚨 回到插單</button>':"")+
+    '<button class="primary" id="mgGo">☀️ 開始工作</button></div>',true);
+  S.context.morningShownDate=dateKey();scheduleSave();
+  box.querySelector("#mgGo").onclick=closeModal;
+  box.querySelector("#mgTriage").onclick=()=>{
+    closeModal();openClassify("triage");};
+  const ib=box.querySelector("#mgInterrupt");
+  if(ib)ib.onclick=()=>{closeModal();
+    goToPath(stack[stack.length-1].folderPath);};
+}
+function maybeMorningBrief(){
+  if(shouldShowMorning({shutdown:S.context.shutdown,today:dateKey(),
+    shownDate:S.context.morningShownDate,
+    enabled:S.context.morningEnabled}))
+    setTimeout(()=>openMorning(false),600);
+}
+
+/* ---- 3. 給未來自己的留言 ---- */
+function notesForPath(path){
+  return S.context.notes.filter(n=>n.path===path);
+}
+function followNotesAfterMove(moves){
+  let changed=false;
+  for(const m of moves||[]){
+    for(const n of S.context.notes){
+      if(n.path===m.src){n.path=m.dst;n.name=pathBase(m.dst);changed=true;}
+      else if(n.path.startsWith(m.src+"\\")){
+        n.path=m.dst+n.path.slice(m.src.length);changed=true;}
+    }
+    for(const e of S.context.openEvents){
+      if(e.path===m.src){e.path=m.dst;e.name=pathBase(m.dst);changed=true;}
+    }
+    if(S.context.versionStatus[m.src]){
+      S.context.versionStatus[m.dst]=S.context.versionStatus[m.src];
+      delete S.context.versionStatus[m.src];changed=true;
+    }
+  }
+  if(changed)scheduleSave();
+}
+function noteEditor(entry,existing){
+  const n=existing||{content:"",trigger:"nextOpen",days:3};
+  const box=openModal("<h2>💬 留言給未來的我</h2>"+
+    '<div class="sub">'+esc(entry.name)+"<br>"+esc(entry.path)+"</div>"+
+    '<div class="field"><label>留言內容</label>'+
+    '<textarea id="ntContent" rows="4" placeholder="例如：這份是給老闆的最終版，改之前先問我；或：下次打開先看第 3 頁的數字。">'+
+    esc(n.content)+"</textarea></div>"+
+    '<div class="field"><label>什麼時候浮現？</label>'+
+    '<select id="ntTrigger">'+
+    '<option value="nextOpen">下次打開／選取時</option>'+
+    '<option value="days">指定天數後</option>'+
+    '<option value="modified">檔案被修改時</option>'+
+    '<option value="always">每次都顯示，直到刪除</option></select></div>'+
+    '<div class="field" id="ntDaysWrap" style="display:none">'+
+    '<label>幾天後？</label><input id="ntDays" type="number" min="1" max="365" value="'+
+    (n.days||3)+'"></div>'+
+    '<div class="ops">'+(existing?'<button id="ntDelete">刪除留言</button>':"")+
+    '<button id="ntCancel">取消</button>'+
+    '<button class="primary" id="ntSave">儲存留言</button></div>',true);
+  const sel=box.querySelector("#ntTrigger");
+  sel.value=n.trigger||"nextOpen";
+  const syncDays=()=>{box.querySelector("#ntDaysWrap").style.display=
+    sel.value==="days"?"":"none";};
+  sel.onchange=syncDays;syncDays();
+  box.querySelector("#ntCancel").onclick=closeModal;
+  const del=box.querySelector("#ntDelete");
+  if(del)del.onclick=()=>{
+    S.context.notes=S.context.notes.filter(x=>x.id!==existing.id);
+    scheduleSave();closeModal();renderAll();
+    toast("留言已刪除");};
+  box.querySelector("#ntSave").onclick=()=>{
+    const content=box.querySelector("#ntContent").value.trim();
+    if(!content){toast("留言內容不能是空的",true);return;}
+    const days=Math.max(1,Number(box.querySelector("#ntDays").value)||3);
+    const rec=existing||{id:uid(),path:entry.path,name:entry.name,
+      createdAt:Date.now()};
+    rec.content=content;rec.trigger=sel.value;rec.days=days;
+    rec.dueAt=Date.now()+days*86400000;
+    rec.baseMtime=entry.mtime||Date.now();rec.read=false;
+    rec.updatedAt=Date.now();
+    if(!existing)S.context.notes.unshift(rec);
+    scheduleSave();closeModal();renderAll();previewPath=null;schedulePreview();
+    toast("💬 留言已儲存（"+noteTriggerLabel(rec)+"）");
+  };
+  setTimeout(()=>box.querySelector("#ntContent").focus(),50);
+}
+async function openNotesOverview(){
+  const notes=S.context.notes;
+  const checks=await Promise.all(notes.map(async n=>{
+    try{const st=JSON.parse(await fsStat(n.path));
+      return {note:n,exists:st.exists,mtime:st.mtime};}
+    catch(e){return {note:n,exists:false};}
+  }));
+  const box=openModal("<h2>💬 給未來的留言</h2>"+
+    '<div class="sub">全部 '+notes.length+" 則。右鍵任何檔案／資料夾選"+
+    "「💬 留言給未來的我」新增；檔案經檔棧搬移時留言會跟著走。</div>"+
+    (notes.length?checks.map(({note:n,exists,mtime})=>
+      '<div class="noteCard"><div class="nHead">💬 '+esc(n.name)+
+      ' <span class="small">· '+noteTriggerLabel(n)+
+      (n.read&&n.trigger!=="always"?" · 已讀":"")+
+      (exists?"":' · <span class="lvERROR">檔案遺失（可能被外部搬移）</span>')+
+      '</span></div><div class="nBody">'+esc(n.content)+"</div>"+
+      '<div class="small">'+esc(n.path)+" · 建立於 "+fmtDate(n.createdAt)+
+      (noteVisible(n,{mtime:mtime})?" · 現在會浮現":"")+"</div>"+
+      '<div class="nOps">'+
+      (exists?'<button data-nt-locate="'+n.id+'">📂 定位</button>':"")+
+      '<button data-nt-edit="'+n.id+'">✏️ 編輯</button>'+
+      '<button data-nt-del="'+n.id+'">刪除</button></div></div>').join("")
+      :'<div class="emptyState"><div class="big">💬</div>'+
+       "<div>還沒有留言。右鍵檔案選「留言給未來的我」，"+
+       "下次打開它時就會浮現提醒。</div></div>")+
+    '<div class="ops"><button class="primary" id="ntClose">完成</button></div>',
+    true);
+  box.querySelector("#ntClose").onclick=closeModal;
+  box.querySelectorAll("[data-nt-locate]").forEach(b=>b.onclick=()=>{
+    const n=S.context.notes.find(x=>x.id===b.dataset.ntLocate);
+    closeModal();if(n)goToPath(n.path);});
+  box.querySelectorAll("[data-nt-edit]").forEach(b=>b.onclick=()=>{
+    const n=S.context.notes.find(x=>x.id===b.dataset.ntEdit);
+    if(n)noteEditor({name:n.name,path:n.path,mtime:Date.now()},n);});
+  box.querySelectorAll("[data-nt-del]").forEach(b=>b.onclick=()=>{
+    S.context.notes=S.context.notes.filter(x=>x.id!==b.dataset.ntDel);
+    scheduleSave();openNotesOverview();renderAll();});
+}
+function notesPreviewHtml(entry){
+  const visible=notesForPath(entry.path)
+    .filter(n=>noteVisible(n,{mtime:entry.mtime}));
+  if(!visible.length)return "";
+  return visible.map(n=>
+    '<div class="noteCard"><div class="nHead">💬 未來的你留言'+
+    ' <span class="small">· '+noteTriggerLabel(n)+" · "+
+    fmtDate(n.createdAt)+'</span></div>'+
+    '<div class="nBody">'+esc(n.content)+"</div>"+
+    '<div class="nOps">'+
+    (n.trigger!=="always"?
+      '<button data-note-read="'+n.id+'">知道了（標記已讀）</button>':"")+
+    '<button data-note-edit="'+n.id+'">✏️ 編輯</button>'+
+    '<button data-note-del="'+n.id+'">刪除</button></div></div>').join("");
+}
+function wireNotesPreview(root,entry){
+  root.querySelectorAll("[data-note-read]").forEach(b=>b.onclick=()=>{
+    const n=S.context.notes.find(x=>x.id===b.dataset.noteRead);
+    if(n){n.read=true;scheduleSave();}
+    previewPath=null;schedulePreview();renderAll();});
+  root.querySelectorAll("[data-note-edit]").forEach(b=>b.onclick=()=>{
+    const n=S.context.notes.find(x=>x.id===b.dataset.noteEdit);
+    if(n)noteEditor(entry,n);});
+  root.querySelectorAll("[data-note-del]").forEach(b=>b.onclick=()=>{
+    S.context.notes=S.context.notes.filter(x=>x.id!==b.dataset.noteDel);
+    scheduleSave();previewPath=null;schedulePreview();renderAll();});
+}
+
+/* ---- 4. 檔案同伴 ---- */
+function recordOpen(entry){
+  if(!S.context.companionEnabled||!entry||entry.isDir)return;
+  if(isCredentialLike(entry)||entry.path.includes("05_憑證保險箱"))return;
+  S.context.openEvents.push({path:entry.path,name:entry.name,
+    ts:Date.now(),workspaceId:S.activeWorkspaceId});
+  S.context.openEvents=pruneOpenEvents(S.context.openEvents,Date.now());
+  scheduleSave();
+}
+function companionPreviewHtml(entry){
+  if(entry.isDir)return "";
+  if(!S.context.companionEnabled)
+    return '<div class="ctxSection"><h4>👥 檔案同伴</h4>'+
+      '<div class="small">記錄已在設定中關閉。</div></div>';
+  const comps=companionScores(S.context.openEvents,entry.path,Date.now());
+  if(!comps.length)
+    return '<div class="ctxSection"><h4>👥 檔案同伴</h4>'+
+      '<div class="small">還沒有同伴資料：檔棧會在本機記錄你開啟檔案的'+
+      "時間（不連網、憑證檔不記錄），常一起開的檔案會出現在這裡。</div></div>";
+  return '<div class="ctxSection"><h4>👥 檔案同伴（常一起開）</h4>'+
+    comps.map((c,i)=>
+      '<div class="companionItem" data-comp="'+i+'" title="'+esc(c.path)+'">'+
+      '<div class="grow"><div class="cName">'+esc(c.name)+"</div>"+
+      '<div class="cMeta">'+esc(c.path)+"</div></div>"+
+      '<span class="small">一起開過 '+c.count+' 次</span>'+
+      '<button data-comp-locate="'+i+'" title="定位">📂</button></div>')
+      .join("")+"</div>";
+}
+function wireCompanionPreview(root,entry){
+  const comps=companionScores(S.context.openEvents,entry.path,Date.now());
+  root.querySelectorAll("[data-comp]").forEach(el=>el.onclick=async ev=>{
+    if(ev.target.closest("[data-comp-locate]"))return;
+    const c=comps[Number(el.dataset.comp)];if(!c)return;
+    const st=JSON.parse(await fsStat(c.path));
+    if(!st.exists){toast("同伴檔案已不存在："+c.path,true);return;}
+    if(st.isDir){navigateFocused(st.path);return;}
+    recordOpen({path:st.path,name:pathBase(st.path),isDir:false});
+    const r=JSON.parse(await fsOpen(st.path));
+    if(!r.ok)toast(r.error,true);
+  });
+  root.querySelectorAll("[data-comp-locate]").forEach(b=>b.onclick=()=>{
+    const c=comps[Number(b.dataset.compLocate)];
+    if(c)goToPath(c.path);});
+}
+
+/* ---- 5. Log 透鏡＋一鍵脫敏 ---- */
+let logLensState=null;
+function logButtonsHtml(entry,contentSample){
+  if(entry.isDir||!isLogLike(entry.name,contentSample||""))return "";
+  return '<div class="ops" style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">'+
+    '<button class="primary" id="pvLogLens">🔍 Log 透鏡</button>'+
+    '<button id="pvRedact">🛡 脫敏副本</button></div>';
+}
+async function loadLogParsed(path){
+  const r=JSON.parse(await fsReadLog(path));
+  if(!r.ok)throw new Error(r.error||"讀取失敗");
+  if(r.binary)throw new Error("這是二進位檔案，不是 log");
+  return {raw:r,parsed:parseLogText(r.content),content:r.content};
+}
+function logStatsHtml(parsed,raw){
+  const s=parsed.stats;
+  const range=(s.timeStart&&s.timeEnd)?
+    fmtDate(s.timeStart)+" ～ "+fmtDate(s.timeEnd):"無時間戳";
+  return '<div class="logStatGrid">'+
+    '<div class="logStat"><div class="v">'+parsed.totalLines+
+    '</div><div class="k">總行數（分析 '+parsed.analyzedLines+' 行）</div></div>'+
+    '<div class="logStat"><div class="v lvFATAL">'+s.fatal+
+    '</div><div class="k">FATAL</div></div>'+
+    '<div class="logStat"><div class="v lvERROR">'+s.error+
+    '</div><div class="k">ERROR</div></div>'+
+    '<div class="logStat"><div class="v lvWARN">'+s.warn+
+    '</div><div class="k">WARN</div></div>'+
+    '<div class="logStat"><div class="v" style="font-size:13px">'+
+    esc(range)+'</div><div class="k">時間範圍</div></div></div>'+
+    (raw.truncated?'<div class="truncNote">檔案 '+fmtSize(raw.size)+
+      "，透鏡只分析前 5 MB。</div>":"")+
+    (parsed.truncatedLines?'<div class="truncNote">行數超過 200,000，'+
+      "只分析前 200,000 行。</div>":"");
+}
+async function openLogLens(entry){
+  let data;
+  try{data=await loadLogParsed(entry.path);}
+  catch(e){toast(String(e.message||e),true);return;}
+  logLensState={entry:entry,data:data,compare:null};
+  renderLogLens();
+}
+function renderLogLens(){
+  const {entry,data,compare}=logLensState;
+  const parsed=data.parsed;
+  const cats=parsed.categories.slice(0,15);
+  const errs=parsed.errors.slice(0,300);
+  let cmpHtml="";
+  if(compare){
+    const d=compareLogCategories(parsed.categories,
+      compare.data.parsed.categories);
+    const row=(label,items,fmt)=>items.length?
+      "<h4>"+label+"（"+items.length+"）</h4>"+
+      items.slice(0,15).map(fmt).join(""):"";
+    cmpHtml='<div class="ctxSection"><h4>⇄ 與「'+
+      esc(compare.entry.name)+"」比較</h4>"+
+      row("🆕 新增錯誤類別",d.added,c=>
+        '<div class="logLine"><span class="lv'+c.level+'">'+c.level+
+        "</span> ×"+c.count+" "+esc(c.message)+"</div>")+
+      row("✅ 消失的錯誤類別",d.gone,c=>
+        '<div class="logLine"><span class="lv'+c.level+'">'+c.level+
+        "</span> ×"+c.count+" "+esc(c.message)+"</div>")+
+      row("📈 數量變化",d.changed,c=>
+        '<div class="logLine"><span class="lv'+c.level+'">'+c.level+
+        "</span> "+c.before+" → "+c.after+"（"+
+        (c.delta>0?"+":"")+c.delta+"） "+esc(c.message)+"</div>")+
+      (!d.added.length&&!d.gone.length&&!d.changed.length?
+        '<div class="small">兩個 log 的錯誤類別完全相同。</div>':"")+
+      "</div>";
+  }
+  const box=openModal("<h2>🔍 Log 透鏡</h2>"+
+    '<div class="sub">'+esc(entry.path)+
+    " · 分析上限前 5 MB／200,000 行，原文不更動。</div>"+
+    logStatsHtml(parsed,data.raw)+
+    "<h3>錯誤類別（重複訊息歸納，數字/IP/時間已正規化）</h3>"+
+    (cats.length?cats.map(c=>
+      '<div class="logLine" data-log-jump="'+c.firstLine+'">'+
+      '<span class="lv'+c.level+'">'+c.level+"</span> ×"+c.count+" "+
+      esc(c.message)+'</div>').join("")
+      :'<div class="small">沒有偵測到 ERROR／WARN／FATAL 行。</div>')+
+    "<h3>錯誤時間線（點一行看原文上下文）</h3>"+
+    '<div style="max-height:300px;overflow:auto">'+
+    (errs.length?errs.map(e=>
+      '<div class="logLine" data-log-jump="'+e.lineNo+'">'+
+      '<span class="ln">'+e.lineNo+'</span><span class="lv'+e.level+'">'+
+      e.level+"</span> "+esc(e.text)+"</div>").join("")
+      :'<div class="small">無錯誤行。</div>')+"</div>"+
+    (parsed.errors.length>errs.length?
+      '<div class="small">只顯示前 300 條錯誤行（共 '+
+      parsed.errors.length+" 條已索引）。</div>":"")+
+    '<div id="logRawWrap"></div>'+cmpHtml+
+    '<div class="ctxSection"><h4>⇄ 與另一個 log 比較</h4>'+
+    '<div class="field"><input id="logCmpPath" '+
+    'placeholder="輸入第二個 log 的完整路徑"></div>'+
+    '<div class="ops" style="justify-content:flex-start">'+
+    '<button id="logCmpGo">比較</button></div></div>'+
+    '<div class="ops"><button id="logRedact">🛡 脫敏副本</button>'+
+    '<button class="primary" id="logClose">完成</button></div>',true);
+  box.querySelector("#logClose").onclick=closeModal;
+  box.querySelector("#logRedact").onclick=()=>openRedact(entry,data.content);
+  box.querySelector("#logCmpGo").onclick=async()=>{
+    const p=box.querySelector("#logCmpPath").value.trim();
+    if(!p){toast("請輸入第二個 log 路徑",true);return;}
+    try{
+      const other=await loadLogParsed(p);
+      logLensState.compare={entry:{name:pathBase(p),path:p},data:other};
+      renderLogLens();
+    }catch(e){toast(String(e.message||e),true);}
+  };
+  box.querySelectorAll("[data-log-jump]").forEach(el=>el.onclick=()=>{
+    const lineNo=Number(el.dataset.logJump);
+    const lines=data.content.split(/\r?\n/);
+    const from=Math.max(0,lineNo-4),to=Math.min(lines.length,lineNo+3);
+    const wrap=box.querySelector("#logRawWrap");
+    wrap.innerHTML="<h4>原文第 "+lineNo+" 行上下文</h4>"+
+      '<div class="logRaw">'+lines.slice(from,to).map((l,i)=>
+        (from+i+1===lineNo?'<span class="hl">':"<span>")+
+        (from+i+1)+"  "+esc(l)+"</span>").join("\n")+"</div>";
+    wrap.scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+}
+async function openRedact(entry,content){
+  let text=content;
+  if(text==null){
+    try{text=(await loadLogParsed(entry.path)).content;}
+    catch(e){toast(String(e.message||e),true);return;}
+  }
+  const red=redactText(text);
+  const dir=parentOf(entry.path);
+  const stem=entry.name.replace(/\.[^.]*$/,"");
+  const defDest=joinPath(dir,stem+"_脫敏.log");
+  const labels={password:"密碼/金鑰賦值",token:"Bearer/授權 token",
+    urlCred:"URL 內帳密",email:"Email",ip:"IP 位址",
+    idCard:"身分證字號",creditCard:"信用卡號",secret:"長密鑰樣式"};
+  const box=openModal("<h2>🛡 一鍵脫敏</h2>"+
+    '<div class="sub">'+esc(entry.path)+
+    "<br>原檔不更動，脫敏內容寫到新副本，可安全貼給 AI 或同事。</div>"+
+    '<div class="okBox">共遮罩 <b>'+red.total+"</b> 處："+
+    Object.keys(labels).filter(k=>red.counts[k])
+      .map(k=>labels[k]+" ×"+red.counts[k]).join("、")+
+    (red.total?"":"（未偵測到敏感樣式）")+"</div>"+
+    '<div class="field"><label>脫敏副本目的地</label>'+
+    '<input id="rdDest" value="'+esc(defDest)+'"></div>'+
+    "<h4>脫敏後預覽（前 40 行）</h4>"+
+    '<div class="logRaw">'+esc(red.text.split("\n").slice(0,40).join("\n"))+
+    "</div>"+
+    '<div class="ops"><button id="rdCopy">📋 複製脫敏內容</button>'+
+    '<button id="rdCancel">取消</button>'+
+    '<button class="primary" id="rdGo">產生脫敏副本</button></div>',true);
+  box.querySelector("#rdCancel").onclick=closeModal;
+  box.querySelector("#rdCopy").onclick=async()=>{
+    const r=JSON.parse(await fsClipboard(red.text));
+    toast(r.ok?"📋 脫敏內容已複製，可貼給 AI／同事":r.error,!r.ok);};
+  box.querySelector("#rdGo").onclick=async()=>{
+    const dest=box.querySelector("#rdDest").value.trim();
+    if(!dest){toast("請輸入目的地",true);return;}
+    const st=JSON.parse(await fsStat(dest));
+    if(st.exists){
+      const ok=await confirmModal("覆寫既有檔案？",
+        esc(dest)+" 已存在，確定覆寫？","覆寫",true);
+      if(!ok)return;
+    }
+    const r=JSON.parse(await fsWriteTextFile(dest,red.text));
+    if(!r.ok){toast(r.error,true);return;}
+    closeModal();refreshPanes();
+    toast("🛡 脫敏副本已產生："+dest);
+  };
+}
+
+/* ---- 6. 版本接力 Version Relay ---- */
+function siblingEntries(entry){
+  const tab=focusedTab();
+  const cache=tab&&entryCache.get(tab.id);
+  if(cache&&cache.entries&&cache.entries.some(e=>e.path===entry.path))
+    return cache.entries;
+  return [entry];
+}
+function chainForEntry(entry){
+  const parsed=parseVersionName(entry.name);
+  const chains=groupVersionChains(siblingEntries(entry));
+  return chains.find(c=>c.topicKey===parsed.topicKey)||null;
+}
+function versionStatusOf(path){
+  return S.context.versionStatus[path]||null;
+}
+function versionStatusLabel(path){
+  const st=versionStatusOf(path);
+  if(!st)return "草稿";
+  if(st.status==="review")return "📤 已送審 R"+(st.round||1)+
+    (st.ts?"（"+fmtDate(st.ts).slice(0,10)+"）":"");
+  if(st.status==="final")return "🏁 已結案定版";
+  return "草稿";
+}
+function versionTimelineHtml(entry){
+  if(entry.isDir)return "";
+  const parsed=parseVersionName(entry.name);
+  const chain=chainForEntry(entry);
+  const head='<div class="ctxSection"><h4>🔁 版本接力'+
+    (chain?"（共 "+chain.items.length+" 版）":"")+"</h4>";
+  const ops='<div class="ops" style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0">'+
+    '<button class="primary" data-ver="next">🔁 複製為新版本</button>'+
+    '<button data-ver="weekly">📅 複製為本週會議</button>'+
+    '<button data-ver="review">📤 標記已送老闆 review</button>'+
+    '<button data-ver="final">🏁 標記定版</button></div>';
+  if(!chain)
+    return head+'<div class="small">這還不是版本鏈的一員。'+
+      "複製為新版本後，檔名會自動加日期與版本號，之後每一版都會在這裡排成時間軸。</div>"+
+      ops+"</div>";
+  const rows=chain.items.slice().reverse().map(item=>{
+    const isCur=item.path===entry.path;
+    const isLatest=item.path===chain.latest.path;
+    return '<div class="companionItem" data-ver-open="'+esc(item.path)+'" '+
+      'style="'+(isLatest?"border-color:var(--accent2)":"")+'">'+
+      '<div class="grow"><div class="cName">'+esc(item.name)+
+      (isLatest?' <span class="badge">最新版</span>':"")+
+      (isCur?' <span class="small">（目前選取）</span>':"")+"</div>"+
+      '<div class="cMeta">'+(item.parsed.versionLabel||"無版本號")+
+      " · "+fmtSize(item.size)+" · 修改 "+fmtDate(item.mtime)+
+      " · "+versionStatusLabel(item.path)+"</div></div>"+
+      (!isCur?'<button data-ver-compare="'+esc(item.path)+
+        '" title="與目前選取版比較">⇄ 比對</button>':"")+
+      "</div>";
+  }).join("");
+  return head+rows+ops+
+    '<div class="ops" style="display:flex;gap:7px;flex-wrap:wrap">'+
+    '<button data-ver="archive">📦 收納舊版（保留最新版）</button></div></div>';
+}
+function wireVersionPreview(root,entry){
+  root.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>{
+    const a=b.dataset.ver;
+    if(a==="next")openVersionCopy(entry,"version");
+    else if(a==="weekly")openVersionCopy(entry,"weekly");
+    else if(a==="review")markVersionReview(entry);
+    else if(a==="final")markVersionFinal(entry);
+    else if(a==="archive"){
+      const chain=chainForEntry(entry);
+      if(chain)openArchiveOldVersions(chain,siblingEntries(entry));
+    }
+  });
+  root.querySelectorAll("[data-ver-open]").forEach(el=>el.onclick=async ev=>{
+    if(ev.target.closest("[data-ver-compare]"))return;
+    const path=el.dataset.verOpen;
+    const st=JSON.parse(await fsStat(path));
+    if(!st.exists){toast("檔案已不存在："+path,true);return;}
+    recordOpen({path:path,name:pathBase(path),isDir:false});
+    const r=JSON.parse(await fsOpen(path));
+    if(!r.ok)toast(r.error,true);
+  });
+  root.querySelectorAll("[data-ver-compare]").forEach(b=>b.onclick=()=>{
+    const other=siblingEntries(entry)
+      .find(e=>e.path===b.dataset.verCompare);
+    if(other)openVersionCompare(entry,other);
+  });
+}
+function markVersionReview(entry){
+  const chain=chainForEntry(entry);
+  let maxRound=0;
+  const paths=chain?chain.items.map(i=>i.path):[entry.path];
+  for(const p of paths){
+    const st=versionStatusOf(p);
+    if(st&&st.round)maxRound=Math.max(maxRound,st.round);
+  }
+  S.context.versionStatus[entry.path]={status:"review",
+    round:maxRound+1,ts:Date.now()};
+  scheduleSave();previewPath=null;schedulePreview();renderAll();
+  toast("📤 已標記「"+entry.name+"」送老闆 review（R"+(maxRound+1)+"）");
+}
+async function markVersionFinal(entry){
+  S.context.versionStatus[entry.path]={status:"final",ts:Date.now(),
+    round:(versionStatusOf(entry.path)||{}).round||0};
+  scheduleSave();previewPath=null;schedulePreview();renderAll();
+  const chain=chainForEntry(entry);
+  if(chain&&chain.items.length>1){
+    const ok=await confirmModal("🏁 已定版",
+      "「"+esc(entry.name)+"」已標記定版。版本鏈還有 "+
+      (chain.items.length-1)+" 個舊版，要現在收納舊版嗎？"+
+      "（預覽確認後才搬移，可 undo）","收納舊版");
+    if(ok)openArchiveOldVersions(chain,siblingEntries(entry));
+  }else toast("🏁 已標記定版");
+}
+function meetingNotesTemplate(title,dateObj){
+  const p=x=>String(x).padStart(2,"0");
+  const d=dateObj.getFullYear()+"-"+p(dateObj.getMonth()+1)+"-"+
+    p(dateObj.getDate());
+  return "# "+title+" 會議記錄（"+d+"）\n\n"+
+    "## 議程\n- \n\n## 決議\n- \n\n## 待辦\n- [ ] \n\n## 備註\n- \n";
+}
+function openVersionCopy(entry,mode){
+  const parsed=parseVersionName(entry.name);
+  const rule=S.context.versionRules[parsed.topicKey];
+  const suggested=nextVersionName(entry.name,{mode:mode,rule:rule});
+  const weeklyDate=weeklyRelayDate(parsed,new Date());
+  const box=openModal("<h2>"+(mode==="weekly"?"📅 複製為本週會議":
+      "🔁 複製為新版本")+"</h2>"+
+    '<div class="sub">原檔：'+esc(entry.name)+
+    "<br>舊版不動，複製出新檔再改。命名沿用原檔慣例"+
+    (rule?"（已學習你確認過的格式）":"")+"。</div>"+
+    '<div class="field"><label>新檔名（可改，確認後會記住格式）</label>'+
+    '<input id="vcName" value="'+esc(suggested)+'"></div>'+
+    (mode==="weekly"?
+      '<div class="field"><label>會議日期</label>'+
+      '<input id="vcDate" type="date" value="'+dateKey(weeklyDate.getTime())+
+      '"></div>'+
+      '<label class="row"><input type="checkbox" id="vcReset"> '+
+      "版本號重置／移除（weekly 通常只改日期）</label>"+
+      '<label class="row"><input type="checkbox" id="vcNotes" checked> '+
+      "同時建立同名會議記錄 .md 模板（議程／決議／待辦）</label>":"")+
+    '<label class="row"><input type="checkbox" id="vcOpen" checked> '+
+    "複製後開啟新檔</label>"+
+    '<div class="ops"><button id="vcCancel">取消</button>'+
+    '<button class="primary" id="vcGo">複製</button></div>',true);
+  const nameInput=box.querySelector("#vcName");
+  const recompute=()=>{
+    const dateEl=box.querySelector("#vcDate");
+    const resetEl=box.querySelector("#vcReset");
+    nameInput.value=nextVersionName(entry.name,{mode:mode,rule:rule,
+      resetVersion:resetEl?resetEl.checked:false,
+      dateOverride:dateEl&&dateEl.value?
+        new Date(dateEl.value+"T00:00:00"):null});
+  };
+  const dateEl=box.querySelector("#vcDate");
+  if(dateEl)dateEl.onchange=recompute;
+  const resetEl=box.querySelector("#vcReset");
+  if(resetEl)resetEl.onchange=recompute;
+  box.querySelector("#vcCancel").onclick=closeModal;
+  box.querySelector("#vcGo").onclick=async()=>{
+    let newName=nameInput.value.trim();
+    if(!newName){toast("新檔名不能是空的",true);return;}
+    const dir=parentOf(entry.path);
+    // Conflict auto-avoid: bump a numeric suffix until free.
+    let dest=joinPath(dir,newName),guard=0;
+    while(guard<50){
+      const st=JSON.parse(await fsStat(dest));
+      if(!st.exists)break;
+      guard++;
+      const p2=parseVersionName(newName);
+      newName=p2.stem+"_"+(guard+1)+(p2.ext?"."+p2.ext:"");
+      dest=joinPath(dir,newName);
+    }
+    const res=JSON.parse(await fsCopyMove(JSON.stringify({
+      sources:[entry.path],destDir:dir,mode:"copy",conflict:"rename"})));
+    if(!(res.done&&res.done.length)){
+      toast("複製失敗："+((res.errors||[]).join("；")||"未知錯誤"),true);
+      return;
+    }
+    let finalPath=res.done[0];
+    if(finalPath!==dest){
+      const rn=JSON.parse(await fsRename(finalPath,newName));
+      if(rn.ok)finalPath=rn.path;
+      else toast("已複製但改名失敗："+rn.error,true);
+    }
+    S.context.versionRules[parsed.topicKey]=
+      learnVersionRule(entry.name,newName);
+    S.classify.journal.unshift({id:uid(),ts:Date.now(),
+      label:(mode==="weekly"?"Weekly 接力":"複製為新版本")+
+        "「"+newName+"」",
+      items:[{src:entry.path,dst:finalPath,category:"version"}],
+      undone:true});
+    S.classify.journal=S.classify.journal.slice(0,50);
+    scheduleSave();
+    const notesEl=box.querySelector("#vcNotes");
+    if(mode==="weekly"&&notesEl&&notesEl.checked){
+      const mdName=newName.replace(/\.[^.]*$/,"")+"_會議記錄.md";
+      const mdPath=joinPath(dir,mdName);
+      const st=JSON.parse(await fsStat(mdPath));
+      if(!st.exists){
+        const dateVal=dateEl&&dateEl.value?
+          new Date(dateEl.value+"T00:00:00"):weeklyDate;
+        await fsWriteTextFile(mdPath,
+          meetingNotesTemplate(parsed.topic,dateVal));
+      }
+    }
+    const openAfter=box.querySelector("#vcOpen").checked;
+    closeModal();refreshPanes();
+    toast("🔁 已建立新版本「"+newName+"」");
+    if(openAfter){
+      recordOpen({path:finalPath,name:newName,isDir:false});
+      const r=JSON.parse(await fsOpen(finalPath));
+      if(!r.ok)toast(r.error,true);
+    }
+  };
+  setTimeout(()=>{nameInput.focus();nameInput.select();},50);
+}
+async function openVersionCompare(a,b){
+  const older=(a.mtime||0)<=(b.mtime||0)?a:b;
+  const newer=older===a?b:a;
+  let body="";
+  const sizeLine="<tr><td>檔案大小</td><td>"+fmtSize(older.size)+" → "+
+    fmtSize(newer.size)+"（"+(newer.size>=older.size?"+":"")+
+    fmtSize(Math.abs(newer.size-older.size))+"）</td></tr>"+
+    "<tr><td>修改時間</td><td>"+fmtDate(older.mtime)+" → "+
+    fmtDate(newer.mtime)+"</td></tr>";
+  if(/\.pptx$/i.test(a.name)&&/\.pptx$/i.test(b.name)){
+    const [ra,rb]=await Promise.all([
+      fsPptxInfo(older.path).then(x=>JSON.parse(x)),
+      fsPptxInfo(newer.path).then(x=>JSON.parse(x))]);
+    if(ra.parseable&&rb.parseable){
+      const titlesA=ra.slides.map(s=>s.title);
+      const titlesB=rb.slides.map(s=>s.title);
+      const added=titlesB.filter(t=>t&&!titlesA.includes(t));
+      const gone=titlesA.filter(t=>t&&!titlesB.includes(t));
+      const renamed=[];
+      const n=Math.min(titlesA.length,titlesB.length);
+      for(let i=0;i<n;i++)
+        if(titlesA[i]!==titlesB[i]&&titlesA[i]&&titlesB[i]&&
+           !added.includes(titlesB[i])&&!gone.includes(titlesA[i]))
+          renamed.push({page:i+1,before:titlesA[i],after:titlesB[i]});
+      body="<table class=\"infoTable\">"+
+        "<tr><td>頁數</td><td>"+ra.count+" → "+rb.count+" 頁</td></tr>"+
+        sizeLine+"</table>"+
+        (added.length?"<h4>🆕 新增頁面標題</h4>"+
+          added.map(t=>'<div class="logLine">＋ '+esc(t)+"</div>").join(""):"")+
+        (gone.length?"<h4>🗑 刪除頁面標題</h4>"+
+          gone.map(t=>'<div class="logLine">－ '+esc(t)+"</div>").join(""):"")+
+        (renamed.length?"<h4>✏️ 改名頁面</h4>"+
+          renamed.map(r=>'<div class="logLine">第 '+r.page+" 頁："+
+            esc(r.before)+" → "+esc(r.after)+"</div>").join(""):"")+
+        (!added.length&&!gone.length&&!renamed.length?
+          '<div class="okBox">頁面標題沒有變化（內文修改不會顯示在這裡）。</div>':"");
+    }else{
+      body='<div class="warnBox">pptx 解析失敗，只顯示大小／日期比較。</div>'+
+        '<table class="infoTable">'+sizeLine+"</table>";
+    }
+  }else{
+    body='<div class="small">非 pptx 只做大小／日期比較（不硬解析內容）。</div>'+
+      '<table class="infoTable">'+sizeLine+"</table>";
+  }
+  const box=openModal("<h2>⇄ 版本差異摘要</h2>"+
+    '<div class="sub">'+esc(older.name)+" → "+esc(newer.name)+"</div>"+
+    body+'<div class="ops"><button class="primary" id="vdClose">完成</button></div>',
+    true);
+  box.querySelector("#vdClose").onclick=closeModal;
+}
+function openArchiveOldVersions(chain,allEntries){
+  const c=S.classify;
+  const box=openModal("<h2>📦 收納舊版</h2>"+
+    '<div class="sub">「'+esc(chain.topic)+"」共 "+chain.items.length+
+    " 版。保留最新版，其餘搬到封存（預覽確認後才搬，可 undo）。</div>"+
+    '<div class="field"><label>保留最新幾版？</label>'+
+    '<select id="avKeep"><option value="1">1 版</option>'+
+    '<option value="2" selected>2 版</option></select></div>'+
+    '<div class="field"><label>收納目的地</label><select id="avDest">'+
+    (c.warehouseReady?
+      '<option value="warehouse">倉庫 06_封存/版本紀錄/'+esc(chain.topic)+
+      "</option>":"")+
+    '<option value="local">同資料夾 _舊版本</option></select></div>'+
+    '<div id="avList"></div>'+
+    '<div class="ops"><button id="avCancel">取消</button>'+
+    '<button class="primary" id="avGo">確認收納</button></div>',true);
+  const renderList=()=>{
+    const keep=Number(box.querySelector("#avKeep").value);
+    const olds=chain.items.slice(0,Math.max(0,chain.items.length-keep));
+    box.querySelector("#avList").innerHTML=
+      "<h4>將收納 "+olds.length+" 個舊版</h4>"+
+      (olds.length?olds.map(i=>'<div class="logLine">📦 '+esc(i.name)+
+        " · "+fmtSize(i.size)+"</div>").join(""):
+        '<div class="small">沒有需要收納的舊版。</div>');
+    return olds;
+  };
+  box.querySelector("#avKeep").onchange=renderList;
+  renderList();
+  box.querySelector("#avCancel").onclick=closeModal;
+  box.querySelector("#avGo").onclick=async()=>{
+    const olds=renderList();
+    if(!olds.length){closeModal();return;}
+    const destKind=box.querySelector("#avDest").value;
+    let destDir;
+    if(destKind==="warehouse"){
+      destDir=joinPath(joinPath(joinPath(c.warehouseRoot,"06_封存"),
+        "版本紀錄"),sanitizeFolderTitle(chain.topic));
+      const r=JSON.parse(await fsCreateTree(JSON.stringify({
+        root:joinPath(c.warehouseRoot,"06_封存"),
+        folders:["版本紀錄\\"+sanitizeFolderTitle(chain.topic)],
+        readme:""})));
+      if(!r.ok){toast(r.error,true);return;}
+    }else{
+      destDir=joinPath(parentOf(chain.latest.path),"_舊版本");
+      const st=JSON.parse(await fsStat(destDir));
+      if(!st.exists){
+        const r=JSON.parse(await fsMkdir(parentOf(chain.latest.path),
+          "_舊版本"));
+        if(!r.ok){toast(r.error,true);return;}
+        destDir=r.path;
+      }
+    }
+    const req={conflict:"rename",items:olds.map(i=>({src:i.path,
+      destDir:destDir,finalName:i.name}))};
+    const res=JSON.parse(await fsMovePlan(JSON.stringify(req)));
+    if(res.done&&res.done.length){
+      S.classify.journal.unshift({id:uid(),ts:Date.now(),
+        label:"收納舊版「"+chain.topic+"」",
+        items:res.done.map(d=>({src:d.src,dst:d.dst,
+          category:"version-archive"})),undone:false});
+      S.classify.journal=S.classify.journal.slice(0,50);
+      followNotesAfterMove(res.done.map(d=>({src:d.src,dst:d.dst})));
+      scheduleSave();
+    }
+    closeModal();refreshPanes();previewPath=null;schedulePreview();
+    toast("📦 已收納 "+(res.done||[]).length+" 個舊版到 "+destDir+
+      "（按 U 可復原）");
+    if(res.errors&&res.errors.length)
+      toast("部分失敗："+res.errors.join("；"),true);
+  };
+}
+
+/* ================= 新手引導 =================
+   Welcome -> spotlight tour -> setup checklist. Skip/dismiss is respected
+   permanently; everything is replayable from 🌱 引導. The tour only
+   highlights UI — it never moves or deletes files. */
+let onboardingEnv={warehouseExists:null,vaultExists:null};
+let tourState=null; // {idx} while the spotlight tour is running
+let modalCloseHook=null;
+function currentChecklist(){
+  const o=S.onboarding;
+  return checklistStatus({
+    warehouseReady:S.classify.warehouseReady,
+    warehouseExists:onboardingEnv.warehouseExists,
+    vaultExists:onboardingEnv.vaultExists!=null
+      ?onboardingEnv.vaultExists:VAULT.exists,
+    credentialsImported:o.flags.credentialsImported,
+    credentialsManual:o.manual.credentialsImported,
+    healthViewed:o.flags.healthViewed,
+    journalBatches:S.classify.journal.length,
+    paletteUsed:o.flags.paletteUsed});
+}
+function checklistHtml(compact){
+  const st=currentChecklist();
+  let h='<div class="checkCard"><div class="checkHead"><span>'+
+    (st.complete?"🎉":"🌱")+" 開始使用清單</span>"+
+    '<span class="grow"></span><span class="small">'+st.doneCount+"/"+st.total+
+    "</span>"+
+    (compact?'<button data-check-dismiss title="先收起（可從 🌱 引導 重新開啟）">先收起</button>':"")+
+    "</div>"+
+    '<div class="checkBar"><i style="width:'+st.percent+'%"></i></div>';
+  if(st.complete)
+    h+='<div class="small" style="margin-bottom:6px">全部完成！桌面只當收件匣，'+
+      "守門提醒時花兩分鐘清一輪就好。</div>";
+  for(const it of st.items){
+    h+='<div class="checkItem'+(it.done?" done":"")+'">'+
+      '<span class="checkMark">'+(it.done?"✓":it.icon)+"</span>"+
+      '<div class="cMain"><div class="cTitle">'+esc(it.title)+"</div>"+
+      (compact?"":'<div class="cDesc">'+esc(it.desc)+"</div>")+
+      (it.id==="credentials"&&!S.onboarding.flags.credentialsImported
+        ?'<label class="checkManual"><input type="checkbox" data-check-manual '+
+          (S.onboarding.manual.credentialsImported?"checked":"")+
+          "> 我已處理（桌面已無明文憑證）</label>":"")+
+      "</div>"+
+      (it.done?"":'<button data-check-go="'+it.id+'">'+esc(it.go)+"</button>")+
+      "</div>";
+  }
+  h+="</div>";
+  return h;
+}
+function wireChecklist(root){
+  root.querySelectorAll("[data-check-go]").forEach(b=>
+    b.onclick=()=>checklistGo(b.dataset.checkGo));
+  root.querySelectorAll("[data-check-dismiss]").forEach(b=>
+    b.onclick=()=>{
+      S.onboarding.checklistDismissed=true;scheduleSave();renderSidebar();
+      toast("清單已收起，隨時可從頂部「🌱 引導」重新開啟");});
+  root.querySelectorAll("[data-check-manual]").forEach(el=>
+    el.onchange=()=>{
+      S.onboarding.manual.credentialsImported=el.checked;
+      scheduleSave();
+      if($("modalOverlay").classList.contains("show")&&
+         $("modalBox").querySelector("[data-check-manual]"))openChecklist();
+      afterOnboardingProgress(true);
+    });
+}
+function checklistGo(id){
+  closeModal();
+  switch(id){
+    case "warehouse":openClassify("warehouse");break;
+    case "vaultSetup":openClassify("vault");break;
+    case "credentials":
+      if(!S.classify.warehouseReady){
+        toast("先建立 D 槽倉庫，分類才有歸宿；接著就能匯入憑證檔");
+        openClassify("warehouse");
+      }else{
+        triageFilterCat="credential";openClassify("triage");
+      }
+      break;
+    case "health":openClassify("health");break;
+    case "triage":openClassify("triage");break;
+    case "palette":closeClassify();openPalette();break;
+  }
+}
+async function refreshOnboardingEnv(){
+  try{
+    const st=JSON.parse(await fsVaultStatus());
+    onboardingEnv.vaultExists=!!st.exists;VAULT.exists=!!st.exists;
+  }catch(e){/* keep previous */}
+  if(S.classify.warehouseReady&&S.classify.warehouseRoot){
+    try{
+      const st=JSON.parse(await fsStat(S.classify.warehouseRoot));
+      onboardingEnv.warehouseExists=!!st.exists;
+    }catch(e){/* keep previous */}
+  }else onboardingEnv.warehouseExists=false;
+  renderSidebar();
+}
+function afterOnboardingProgress(celebrate){
+  renderSidebar();
+  const st=currentChecklist();
+  if(st.complete&&!S.onboarding.checklistCelebrated){
+    S.onboarding.checklistCelebrated=true;scheduleSave();
+    if(celebrate&&!tourState){
+      const box=openModal(
+        '<div class="welcomeHero"><div class="big">🎉</div>'+
+        "<h2>開始使用清單全部完成！</h2>"+
+        '<div class="sub">倉庫、保險箱、桌面分類都就定位了。</div></div>'+
+        '<div class="okBox">之後的節奏很簡單：<b>桌面只當收件匣</b>，'+
+        "東西先放桌面沒關係；守門提醒時按 Ctrl+Shift+I 花兩分鐘清一輪，"+
+        "帳號密碼一律進保險箱。被打斷時按 <b>Ctrl+Shift+X</b> 插單模式封存現場，"+
+        "下班按頂部 <b>🌙 下班</b>，隔天開工簡報會接住你。</div>"+
+        '<div class="ops"><button class="primary" id="obCelebrateOk">太好了</button></div>',
+        true);
+      box.querySelector("#obCelebrateOk").onclick=closeModal;
+    }
+  }
+}
+function markOnboardingFlag(name){
+  if(!S||S.onboarding.flags[name])return;
+  S.onboarding.flags[name]=true;scheduleSave();
+  afterOnboardingProgress(true);
+}
+function threeZonesHtml(){
+  return '<div class="zoneGrid">'+
+    '<div class="zoneCard"><div class="zTitle">📥 桌面</div>'+
+    '<div class="zRole">收件匣／工作檯</div>'+
+    '<div class="zBody">你的專注區，不用改習慣。東西先放這裡沒關係，'+
+    "但它只放正在用的熱檔案，定期清一輪。</div></div>"+
+    '<div class="zoneCard" style="border-top-color:var(--accent2)">'+
+    '<div class="zTitle">📚 Documents</div>'+
+    '<div class="zRole">已分類知識庫</div>'+
+    '<div class="zBody">你已經分好的，檔棧不動它——只學它的資料夾名稱，'+
+    "建議新文件加入既有分類。</div></div>"+
+    '<div class="zoneCard" style="border-top-color:var(--warn)">'+
+    '<div class="zTitle">🏭 D 槽倉庫</div>'+
+    '<div class="zRole">冷儲存與分類歸宿</div>'+
+    '<div class="zBody">會議記錄、暫存、Logs、封存、大檔的家，'+
+    "標準結構一鍵建立，依壽命分類。</div></div></div>";
+}
+function openWelcome(replay){
+  const box=openModal(
+    '<div class="welcomeHero"><div class="big">🗂️</div>'+
+    "<h2>"+(replay?"三區系統說明":"歡迎使用檔棧 FileStack")+"</h2>"+
+    '<div class="sub">用「切換工作脈絡」管理檔案的 Windows 檔案總管：'+
+    "工作區、分頁群組、雙窗格、Markdown 預覽，全部功能免費開放。</div></div>"+
+    threeZonesHtml()+
+    '<div class="warnBox">🔐 <b>帳號密碼不要明文放桌面。</b>'+
+    "檔棧內建加密憑證保險箱（主密碼＋AES-256），分類收件匣會幫你把桌面 "+
+    "credentials 文字檔匯入進去，驗證可解密後再處理原檔。</div>"+
+    '<div class="small">隱私：完全不連網、無帳號、無遙測，'+
+    "所有資料只存在這台電腦；狀態持續自動保存，Windows 強制重開也原樣回復。</div>"+
+    '<div class="ops">'+
+    (replay
+      ?'<button id="obChecklist">✅ 開始使用清單</button>'+
+       '<button id="obClose">關閉</button>'
+      :'<button id="obSkip">先自己逛逛</button>')+
+    '<button class="primary" id="obTour">🧭 開始引導</button></div>',true);
+  let resolved=false;
+  const finish=()=>{
+    if(resolved)return;resolved=true;modalCloseHook=null;
+    S.onboarding.welcomeSeen=true;scheduleSave();
+  };
+  // Closing via overlay/Esc counts as skipping — respected, not nagged.
+  modalCloseHook=finish;
+  box.querySelector("#obTour").onclick=()=>{finish();closeModal();startTour(0);};
+  const skip=box.querySelector("#obSkip");
+  if(skip)skip.onclick=()=>{
+    finish();closeModal();
+    S.onboarding.checklistDismissed=false;scheduleSave();renderSidebar();
+    toast("🌱 開始使用清單在左側邊欄，隨時可從頂部「🌱 引導」重看導覽");};
+  const cl=box.querySelector("#obChecklist");
+  if(cl)cl.onclick=()=>{finish();openChecklist();};
+  const close=box.querySelector("#obClose");
+  if(close)close.onclick=()=>{finish();closeModal();};
+}
+function openChecklist(refreshed){
+  S.onboarding.checklistDismissed=false;scheduleSave();renderSidebar();
+  const st=currentChecklist();
+  const box=openModal("<h2>🌱 開始使用清單</h2>"+
+    '<div class="sub">照順序做最順：先建倉庫與保險箱，再清桌面。'+
+    "完成狀態會依實際設定自動打勾，不用自己記。</div>"+
+    checklistHtml(false)+
+    (st.complete
+      ?'<div class="okBox">🎉 全部完成！桌面只當收件匣，守門提醒時花兩分鐘清一輪就好。</div>'
+      :"")+
+    '<div class="ops"><button id="obListTour">🧭 重看新手導覽</button>'+
+    '<button id="obListZones">🏠 三區系統說明</button>'+
+    '<button id="obListDismiss">先收起</button>'+
+    '<button class="primary" id="obListClose">完成</button></div>',true);
+  wireChecklist(box);
+  box.querySelector("#obListTour").onclick=()=>{closeModal();startTour(0);};
+  box.querySelector("#obListZones").onclick=()=>openWelcome(true);
+  box.querySelector("#obListDismiss").onclick=()=>{
+    S.onboarding.checklistDismissed=true;scheduleSave();
+    renderSidebar();closeModal();
+    toast("清單已收起，隨時可從頂部「🌱 引導」重新開啟");};
+  box.querySelector("#obListClose").onclick=closeModal;
+  if(!refreshed)refreshOnboardingEnv().then(()=>{
+    if($("modalOverlay").classList.contains("show")&&
+       $("modalBox").querySelector("#obListClose"))openChecklist(true);
+  });
+}
+/* ---------- spotlight tour ---------- */
+function startTour(fromIdx){
+  closeModal();closePalette();closeBoard();closeClassify();hideCtx();
+  if(!S.settings.sidebar||!S.settings.preview){
+    S.settings.sidebar=true;S.settings.preview=true;
+    scheduleSave();renderAll();
+  }
+  tourState={idx:0};
+  $("tourOverlay").classList.add("show");
+  showTourStep(fromIdx||0,1);
+}
+function tourTargetEl(step){
+  let el=document.querySelector(step.target);
+  const visible=e=>e&&e.getBoundingClientRect().width>0&&
+    e.getBoundingClientRect().height>0;
+  if(!visible(el)&&step.fallback)el=document.querySelector(step.fallback);
+  return visible(el)?el:null;
+}
+function showTourStep(idx,dir){
+  dir=dir||1;
+  while(idx>=0&&idx<TOUR_STEPS.length&&!tourTargetEl(TOUR_STEPS[idx]))
+    idx+=dir;
+  if(idx<0)idx=0;
+  if(idx>=TOUR_STEPS.length){endTour(true);return;}
+  tourState.idx=idx;
+  S.onboarding.tourStep=idx;scheduleSave();
+  const step=TOUR_STEPS[idx];
+  const el=tourTargetEl(step);
+  el.scrollIntoView({block:"nearest",inline:"nearest"});
+  requestAnimationFrame(()=>positionTour(step,el));
+}
+function positionTour(step,el){
+  if(!tourState)return;
+  const r=el.getBoundingClientRect(),pad=6;
+  const spot=$("tourSpot");
+  spot.style.left=(r.left-pad)+"px";spot.style.top=(r.top-pad)+"px";
+  spot.style.width=(r.width+pad*2)+"px";
+  spot.style.height=(r.height+pad*2)+"px";
+  const card=$("tourCard");
+  const idx=tourState.idx,last=idx===TOUR_STEPS.length-1;
+  card.innerHTML="<h3>"+esc(step.title)+'</h3><div class="tBody">'+
+    esc(step.body)+'</div><div class="tOps">'+
+    '<span class="tourDots">'+TOUR_STEPS.map((s,i)=>
+      '<i class="'+(i===idx?"on":"")+'"></i>').join("")+"</span>"+
+    '<span class="tourCount">'+(idx+1)+" / "+TOUR_STEPS.length+"</span>"+
+    '<span class="grow"></span>'+
+    '<button id="tourSkip">跳過</button>'+
+    '<button id="tourPrev"'+(idx===0?" disabled":"")+">上一步</button>"+
+    '<button class="primary" id="tourNext">'+(last?"完成 🎉":"下一步")+
+    "</button></div>"+
+    '<div class="small" style="margin-top:8px">鍵盤：← → 切換 · Enter 下一步 · Esc 跳過</div>';
+  // Place card: right of target when it fits, else below/above, clamped.
+  const cw=360,ch=card.offsetHeight||230;
+  let left,top;
+  if(r.right+18+cw<innerWidth&&r.width<520){
+    left=r.right+18;top=r.top;
+  }else if(r.bottom+18+ch<innerHeight){
+    left=r.left;top=r.bottom+18;
+  }else{
+    left=r.left;top=r.top-ch-18;
+  }
+  card.style.left=Math.max(12,Math.min(left,innerWidth-cw-12))+"px";
+  card.style.top=Math.max(12,Math.min(top,innerHeight-ch-12))+"px";
+  card.querySelector("#tourNext").onclick=e=>{
+    e.currentTarget.blur();showTourStep(idx+1,1);};
+  card.querySelector("#tourPrev").onclick=e=>{
+    e.currentTarget.blur();showTourStep(idx-1,-1);};
+  card.querySelector("#tourSkip").onclick=e=>{
+    e.currentTarget.blur();endTour(false);};
+}
+function endTour(completed){
+  tourState=null;
+  $("tourOverlay").classList.remove("show");
+  S.onboarding.tourDone=true;S.onboarding.tourStep=0;
+  S.onboarding.welcomeSeen=true;scheduleSave();
+  if(completed)toast("🎉 導覽完成！接著照開始使用清單一步步來");
+  else toast("導覽先到這裡，隨時可從頂部「🌱 引導」重看");
+  if(!currentChecklist().complete)openChecklist();
+  else afterOnboardingProgress(true);
+}
+window.addEventListener("resize",()=>{
+  if(tourState){
+    const step=TOUR_STEPS[tourState.idx];
+    const el=tourTargetEl(step);
+    if(el)positionTour(step,el);
+  }
+});
+function renderWhatsNewBanner(){
+  const el=$("whatsNewBanner");
+  if(S.onboarding.whatsNewSeen){el.className="";el.innerHTML="";return;}
+  el.className="show";
+  el.innerHTML="<span>🌱 <b>v0.3.0 工作脈絡版：新手引導＋插單模式＋下班儀式</b>"+
+    "——被打斷能原樣回來，下班有儀式、開工有簡報。查看清單或看一次導覽。</span>"+
+    '<span class="grow"></span>'+
+    '<button id="wnView" class="primary">查看清單</button>'+
+    '<button id="wnTour">🧭 看導覽</button>'+
+    '<button id="wnDismiss">知道了</button>';
+  const seen=()=>{
+    S.onboarding.whatsNewSeen=true;scheduleSave();
+    el.className="";el.innerHTML="";};
+  el.querySelector("#wnView").onclick=()=>{seen();openChecklist();};
+  el.querySelector("#wnTour").onclick=()=>{seen();startTour(0);};
+  el.querySelector("#wnDismiss").onclick=seen;
+}
+async function maybeOnboardingIntro(decision){
+  await refreshOnboardingEnv();
+  // Already-complete existing users: no congrats popup, just the banner.
+  if(decision==="whatsnew"&&currentChecklist().complete)
+    S.onboarding.checklistCelebrated=true;
+  if(decision==="welcome")openWelcome(false);
+  else if(decision==="whatsnew")renderWhatsNewBanner();
+  afterOnboardingProgress(false);
+}
+
 /* ================= SETTINGS & SHORTCUTS ================= */
 function applySettingsToBackend(){
   fsSetAutostart(!!S.settings.autostart).catch(()=>{});
@@ -3964,6 +6047,18 @@ function openSettings(){
         (st.defaultSort===k?" selected":"")+">"+
         {name:"名稱",size:"大小",date:"修改日期",type:"類型"}[k]+"</option>").join("")+
       "</select></label>"+
+    '<hr class="sep"><h3 style="margin:4px 0">🌱 新手引導</h3>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
+    '<button id="setTour">🧭 重看新手導覽</button>'+
+    '<button id="setChecklist">✅ 開始使用清單（'+currentChecklist().doneCount+
+    "/"+currentChecklist().total+'）</button>'+
+    '<button id="setZones">🏠 三區系統說明</button></div>'+
+    '<hr class="sep"><h3 style="margin:4px 0">🧵 工作脈絡（v0.3）</h3>'+
+    '<label class="row"><input type="checkbox" id="setCompanion" '+(S.context.companionEnabled?"checked":"")+'> 檔案同伴記錄（只存本機開啟時間，憑證檔不記錄；上限 2000 筆／90 天）</label>'+
+    '<label class="row"><input type="checkbox" id="setMorning" '+(S.context.morningEnabled?"checked":"")+'> 開工簡報（有下班快照且換日才顯示，同日只顯示一次）</label>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
+    '<button id="setClearEvents">清除同伴歷史（'+S.context.openEvents.length+' 筆）</button>'+
+    '<button id="setNotes">💬 留言總覽（'+S.context.notes.length+' 則）</button></div>'+
     '<hr class="sep"><h3 style="margin:4px 0">匯出 / 匯入</h3>'+
     '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
     '<button data-exp="tabGroups">⬆ 分頁群組</button>'+
@@ -4016,6 +6111,15 @@ function openSettings(){
   bind("#setSort",el=>st.defaultSort=el.value);
   box.querySelectorAll("[data-exp]").forEach(b=>b.onclick=()=>exportKind(b.dataset.exp));
   box.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>importKind(b.dataset.imp));
+  bind("#setCompanion",el=>S.context.companionEnabled=el.checked);
+  bind("#setMorning",el=>S.context.morningEnabled=el.checked);
+  box.querySelector("#setClearEvents").onclick=()=>{
+    S.context.openEvents=[];scheduleSave();
+    toast("檔案同伴歷史已清除");openSettings();};
+  box.querySelector("#setNotes").onclick=()=>openNotesOverview();
+  box.querySelector("#setTour").onclick=()=>{closeModal();startTour(0);};
+  box.querySelector("#setChecklist").onclick=()=>openChecklist();
+  box.querySelector("#setZones").onclick=()=>openWelcome(true);
   box.querySelector("#setClose").onclick=closeModal;
 }
 const SHORTCUTS=[
@@ -4069,10 +6173,24 @@ const SHORTCUTS=[
   ["書籤與快速位置",[
     ["Ctrl+D","把目前資料夾加入書籤"],
     ["自訂（預設 Ctrl+Shift+H/O/L）","快速位置專屬快捷鍵，可在快速位置管理中錄製"]]],
+  ["工作脈絡（v0.3）",[
+    ["Ctrl+Shift+X","插單模式（封存目前工作；插單中再按＝巢狀插單）"],
+    ["Ctrl+Shift+Q","下班儀式（快照／鎖保險箱／備份）"],
+    ["右鍵 → 💬 留言給未來的我","給檔案留言，下次打開／到期／被修改時浮現"],
+    ["預覽窗格 🔍 Log 透鏡","錯誤時間線、歸納、比較與一鍵脫敏（.log）"],
+    ["右鍵 → 🔁 複製為新版本","自動加日期/版本號複製簡報（weekly 用「複製為本週會議」）"]]],
+  ["新手引導（v0.3）",[
+    ["頂部「🌱 引導」","重看新手導覽、開始使用清單、三區系統說明"],
+    ["← / → / Enter（導覽中）","上一步／下一步"],
+    ["Esc（導覽中）","跳過導覽（之後可隨時重看）"]]],
 ];
 function openShortcuts(){
   const box=openModal("<h2>⌨ 全部快捷鍵</h2>"+
     '<div class="sub">輸入關鍵字篩選；所有功能都免費開放，沒有付費牆。</div>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">'+
+    '<button id="scTour">🧭 新手導覽</button>'+
+    '<button id="scChecklist">✅ 開始使用清單</button>'+
+    '<button id="scZones">🏠 三區系統說明</button></div>'+
     '<input type="text" id="scFilter" placeholder="🔍 篩選快捷鍵…">'+
     '<div id="scBody"></div>'+
     '<div class="ops"><button class="primary" id="scClose">完成</button></div>',true);
@@ -4090,6 +6208,9 @@ function openShortcuts(){
   };
   render("");
   box.querySelector("#scFilter").oninput=e=>render(e.target.value);
+  box.querySelector("#scTour").onclick=()=>{closeModal();startTour(0);};
+  box.querySelector("#scChecklist").onclick=()=>openChecklist();
+  box.querySelector("#scZones").onclick=()=>openWelcome(true);
   box.querySelector("#scClose").onclick=closeModal;
 }
 
@@ -4099,6 +6220,14 @@ function isTyping(e){
   return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable);
 }
 document.addEventListener("keydown",e=>{
+  if(tourState){
+    if(e.key==="Escape"){e.preventDefault();endTour(false);}
+    else if(e.key==="ArrowRight"||e.key==="Enter"){
+      e.preventDefault();showTourStep(tourState.idx+1,1);}
+    else if(e.key==="ArrowLeft"){
+      e.preventDefault();showTourStep(tourState.idx-1,-1);}
+    return;
+  }
   const modalOpen=$("modalOverlay").classList.contains("show");
   const palOpen=$("paletteOverlay").classList.contains("show");
   const boardOpen=$("boardOverlay").classList.contains("show");
@@ -4127,6 +6256,8 @@ document.addEventListener("keydown",e=>{
   }
   if(ctrl&&e.shiftKey&&lower==="b"){e.preventDefault();openBoard();return;}
   if(ctrl&&e.shiftKey&&lower==="j"){e.preventDefault();openClassify("health");return;}
+  if(ctrl&&e.shiftKey&&lower==="x"){e.preventDefault();startInterrupt();return;}
+  if(ctrl&&e.shiftKey&&lower==="q"){e.preventDefault();openShutdown();return;}
   if(ctrl&&e.shiftKey&&lower==="i"){e.preventDefault();openClassify("triage");return;}
   if(ctrl&&e.shiftKey&&lower==="v"){
     e.preventDefault();
@@ -4256,6 +6387,9 @@ $("btnAddWs").onclick=()=>addWorkspace(false);
 $("btnBoard").onclick=openBoard;
 $("btnClassify").onclick=()=>openClassify("health");
 $("btnPalette").onclick=openPalette;
+$("btnHelp").onclick=()=>openChecklist();
+$("btnInterrupt").onclick=()=>startInterrupt();
+$("btnShutdown").onclick=()=>openShutdown();
 $("btnShortcuts").onclick=openShortcuts;
 $("btnSettings").onclick=openSettings;
 $("tbNewFolder").onclick=newFolder;
@@ -4297,14 +6431,27 @@ window.addEventListener("beforeunload",()=>{saveNow();});
 (async function init(){
   try{INFO=JSON.parse(await fsInfo());}
   catch(e){INFO={home:"C:\\",documents:"C:\\",downloads:"C:\\",desktop:"C:\\",
-    dataDir:"",exePath:"",version:"0.2.0",drives:[],hotkeyOK:false};}
-  let restored=false;
+    dataDir:"",exePath:"",version:"0.3.0",drives:[],hotkeyOK:false};}
+  let restored=false,existingWithoutOnboarding=false;
   try{
     const raw=await fsLoad();
-    if(raw){S=migrate(JSON.parse(raw));restored=true;}
+    if(raw){
+      const parsed=JSON.parse(raw);
+      existingWithoutOnboarding=!parsed.onboarding;
+      S=migrate(parsed);restored=true;
+    }
   }catch(e){/* corrupted state: fall through to seed, .bak already tried */}
-  if(!S||!S.workspaces.length)S=seedState();
+  if(!S||!S.workspaces.length){S=seedState();restored=false;
+    existingWithoutOnboarding=false;}
   S=migrate(S);
+  const introDecision=onboardingDecision({
+    existingWithoutOnboarding:existingWithoutOnboarding,
+    welcomeSeen:S.onboarding.welcomeSeen,
+    whatsNewSeen:S.onboarding.whatsNewSeen});
+  if(existingWithoutOnboarding){
+    // Upgrading from v0.2.0: never force the tour on existing users.
+    S.onboarding.welcomeSeen=true;
+  }
   $("statusVer").textContent="檔棧 FileStack v"+INFO.version;
   applySettingsToBackend();
   renderAll();
@@ -4312,10 +6459,13 @@ window.addEventListener("beforeunload",()=>{saveNow();});
   scheduleSave();
   checkDesktopGuard(true);
   autoRecycleExpiredOnLaunch();
-  if(!restored)
-    toast("👋 歡迎使用檔棧 FileStack — 按 Ctrl+Shift+J 看桌面健檢，? 看快捷鍵");
-  else
+  if(restored&&introDecision==="none")
     toast("✓ 已回復上次的工作狀態");
+  renderInterruptBanner();
+  setInterval(()=>{if(S.context.interruptStack.length)
+    renderInterruptBanner();},60000);
+  await maybeOnboardingIntro(introDecision);
+  if(introDecision==="none")maybeMorningBrief();
 })();
 </script>
 </body>

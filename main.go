@@ -1,6 +1,6 @@
 //go:build windows
 
-// 檔棧 FileStack v0.2 — Windows 11 portable single-exe file explorer.
+// 檔棧 FileStack v0.3 — Windows 11 portable single-exe file explorer.
 // No installer, no account, no network, no paywall: every feature is
 // unlocked. State lives next to the exe in FileStackData\state.json
 // (atomic writes), UI is embedded HTML rendered by WebView2.
@@ -19,7 +19,7 @@ import (
 var indexHTML string
 
 const windowTitle = "檔棧 FileStack"
-const version = "0.2.0"
+const version = "0.3.0"
 
 func main() {
 	if checkSingleInstance() {
@@ -145,6 +145,27 @@ func main() {
 		return "ok", nil
 	})
 	_ = w.Bind("fsNotify", func(title, body string) (string, error) { return notify(title, body) })
+	_ = w.Bind("fsPptxInfo", func(path string) (string, error) {
+		return pptxInfoOp(path), nil
+	})
+	_ = w.Bind("fsReadLog", func(path string) (string, error) {
+		return readLogPreview(path), nil
+	})
+	_ = w.Bind("fsWriteTextFile", func(path, content string) (string, error) {
+		return writeTextFileOp(path, content), nil
+	})
+	_ = w.Bind("fsHideWindow", func() (string, error) {
+		if mainHWND != 0 {
+			procShowWindow.Call(mainHWND, swHide)
+		}
+		return "ok", nil
+	})
+	_ = w.Bind("fsQuit", func() (string, error) {
+		if onQuit != nil {
+			onQuit()
+		}
+		return "ok", nil
+	})
 
 	w.SetHtml(indexHTML)
 
