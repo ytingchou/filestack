@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="檔棧 FileStack 加密憑證保險箱示意圖">
+<title>檔棧 FileStack 加密憑證保險箱示意圖</title>
+<rect width="1280" height="800" fill="#191b20"/>
+<rect x="0" y="0" width="1280" height="50" rx="0" fill="#282c35"/>
+<line x1="0" y1="50" x2="1280" y2="50" stroke="#383d49" stroke-width="1"/>
+<text x="16" y="32" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="start" font-weight="800">🗂️ 檔棧</text>
+<text x="96" y="32" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#38c6a5" text-anchor="start" font-weight="800">FileStack</text>
+<rect x="196" y="10" width="115" height="30" rx="15" fill="#274b7a" stroke="#4f8cff" stroke-width="1"/>
+<circle cx="211" cy="25" r="4.5" fill="#5b8def"/>
+<text x="222" y="30" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start" font-weight="600">🏠 日常工作</text>
+<rect x="319" y="10" width="115" height="30" rx="15" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<circle cx="334" cy="25" r="4.5" fill="#4caf7d"/>
+<text x="345" y="30" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start" font-weight="600">🚀 專案 A</text>
+<rect x="442" y="10" width="101" height="30" rx="15" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<circle cx="457" cy="25" r="4.5" fill="#e8c33a"/>
+<text x="468" y="30" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start" font-weight="600">📊 月報表</text>
+<text x="555" y="31" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#9aa1b1" text-anchor="start" font-weight="700">＋</text>
+<rect x="1018" y="9" width="78" height="32" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="1057.0" y="29.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">🧹 分類</text>
+<rect x="1112" y="9" width="91" height="32" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="1157.5" y="29.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">🔐 保險箱</text>
+<text x="1246" y="32" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="17" fill="#9aa1b1" text-anchor="middle">⚙</text>
+<rect x="0" y="768" width="1280" height="32" rx="0" fill="#21242b"/>
+<line x1="0" y1="768" x2="1280" y2="768" stroke="#383d49" stroke-width="1"/>
+<rect x="0" y="50" width="1280" height="44" rx="0" fill="#21242b"/>
+<line x1="0" y1="94" x2="1280" y2="94" stroke="#383d49" stroke-width="1"/>
+<rect x="16" y="58" width="113" height="28" rx="14" fill="#e87fb0"/>
+<text x="72.5" y="76.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#14161b" text-anchor="middle" font-weight="700">🔐 憑證保險箱</text>
+<text x="139" y="80" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#9aa1b1" text-anchor="start">AES-256-GCM 加密 · 主密碼解鎖 · 明文永不寫入一般匯出</text>
+<rect x="0" y="94" width="1280" height="44" rx="0" fill="#21242b"/>
+<line x1="0" y1="138" x2="1280" y2="138" stroke="#383d49" stroke-width="1"/>
+<rect x="256" y="100" width="420" height="32" rx="8" fill="#14161b" stroke="#383d49" stroke-width="1"/>
+<text x="272" y="121" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#9aa1b1" text-anchor="start">🔍 搜尋服務、帳號、標籤…</text>
+<rect x="692" y="100" width="104" height="32" rx="8" fill="#4f8cff"/>
+<text x="744.0" y="120.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">＋ 新增條目</text>
+<rect x="822" y="100" width="104" height="32" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="874.0" y="120.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">🎲 產生密碼</text>
+<rect x="946" y="100" width="104" height="32" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="998.0" y="120.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">匯出加密備份</text>
+<text x="1256" y="122" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e8a13a" text-anchor="end" font-weight="700">🔒 立即鎖定</text>
+<rect x="0" y="138" width="232" height="630" rx="0" fill="#21242b"/>
+<line x1="232" y1="138" x2="232" y2="768" stroke="#383d49" stroke-width="1"/>
+<text x="16" y="158" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="11.5" fill="#9aa1b1" text-anchor="start" font-weight="700">🧹 分類管理</text>
+<text x="18" y="193" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">🩺  桌面健檢</text>
+<rect x="188" y="177" width="28" height="20" rx="10" fill="#f26d6d"/>
+<text x="202" y="192" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">38</text>
+<text x="18" y="229" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">📥  分類收件匣</text>
+<text x="18" y="265" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">🏭  D 槽倉庫</text>
+<rect x="8" y="280" width="216" height="32" rx="8" fill="#274b7a" stroke="#4f8cff" stroke-width="1"/>
+<text x="18" y="301" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start" font-weight="600">🔐  憑證保險箱</text>
+<text x="18" y="337" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">🧠  智慧分類</text>
+<text x="16" y="362" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="11.5" fill="#9aa1b1" text-anchor="start" font-weight="700">⚡ 快速位置</text>
+<text x="18" y="397" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">🖥️  桌面</text>
+<text x="216" y="397" font-family="Consolas,'Microsoft JhengHei',monospace" font-size="11" fill="#9aa1b1" text-anchor="end">H</text>
+<text x="18" y="433" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">📄  文件</text>
+<text x="216" y="433" font-family="Consolas,'Microsoft JhengHei',monospace" font-size="11" fill="#9aa1b1" text-anchor="end">O</text>
+<text x="18" y="469" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">⬇️  下載</text>
+<text x="216" y="469" font-family="Consolas,'Microsoft JhengHei',monospace" font-size="11" fill="#9aa1b1" text-anchor="end">L</text>
+<text x="16" y="494" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="11.5" fill="#9aa1b1" text-anchor="start" font-weight="700">⭐ 書籤</text>
+<text x="18" y="529" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">📁  專案 A 資料夾</text>
+<text x="18" y="565" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start">📝  會議記錄</text>
+<text x="16" y="590" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="11.5" fill="#9aa1b1" text-anchor="start" font-weight="700">🖥️ 本機</text>
+<text x="18" y="622" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start" font-weight="600">💾  C:</text>
+<text x="216" y="622" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="11.5" fill="#9aa1b1" text-anchor="end">可用 182 GB</text>
+<rect x="18" y="630" width="198" height="5" rx="2.5" fill="#303541"/>
+<rect x="18" y="630" width="122" height="5" rx="2.5" fill="#4f8cff"/>
+<text x="18" y="666" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#e6e8ee" text-anchor="start" font-weight="600">💾  D:</text>
+<text x="216" y="666" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="11.5" fill="#9aa1b1" text-anchor="end">可用 612 GB</text>
+<rect x="18" y="674" width="198" height="5" rx="2.5" fill="#303541"/>
+<rect x="18" y="674" width="67" height="5" rx="2.5" fill="#4f8cff"/>
+<rect x="256" y="162" width="1000" height="86" rx="13" fill="#21242b" stroke="#383d49" stroke-width="1"/>
+<circle cx="296" cy="205" r="20" fill="#5b8def"/>
+<text x="296" y="212" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="middle">🔑</text>
+<text x="332" y="198" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="start" font-weight="800">範例系統 A（示範）</text>
+<rect x="506" y="178" width="43" height="26" rx="13" fill="#303541"/>
+<text x="527.5" y="195.32" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="12" fill="#9aa1b1" text-anchor="middle" font-weight="600">工作</text>
+<text x="332" y="228" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#9aa1b1" text-anchor="start">帳號  demo.user</text>
+<text x="726" y="228" font-family="Consolas,'Microsoft JhengHei',monospace" font-size="13.5" fill="#9aa1b1" text-anchor="start">密碼  ••••••••••••</text>
+<rect x="956" y="188" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="995.0" y="209.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製帳號</text>
+<rect x="1070" y="188" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="1109.0" y="209.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製密碼</text>
+<text x="1212" y="212" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#9aa1b1" text-anchor="middle">👁</text>
+<rect x="256" y="260" width="1000" height="86" rx="13" fill="#21242b" stroke="#383d49" stroke-width="1"/>
+<circle cx="296" cy="303" r="20" fill="#4caf7d"/>
+<text x="296" y="310" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="middle">🔑</text>
+<text x="332" y="296" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="start" font-weight="800">公司 VPN（範例）</text>
+<rect x="506" y="276" width="43" height="26" rx="13" fill="#303541"/>
+<text x="527.5" y="293.32" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="12" fill="#9aa1b1" text-anchor="middle" font-weight="600">遠端</text>
+<text x="332" y="326" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#9aa1b1" text-anchor="start">帳號  demo.vpn</text>
+<text x="726" y="326" font-family="Consolas,'Microsoft JhengHei',monospace" font-size="13.5" fill="#9aa1b1" text-anchor="start">密碼  ••••••••••••</text>
+<rect x="956" y="286" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="995.0" y="307.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製帳號</text>
+<rect x="1070" y="286" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="1109.0" y="307.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製密碼</text>
+<text x="1212" y="310" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#9aa1b1" text-anchor="middle">👁</text>
+<rect x="256" y="358" width="1000" height="86" rx="13" fill="#21242b" stroke="#383d49" stroke-width="1"/>
+<circle cx="296" cy="401" r="20" fill="#3ab8c9"/>
+<text x="296" y="408" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="middle">🔑</text>
+<text x="332" y="394" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="start" font-weight="800">範例雲端主控台</text>
+<rect x="458" y="374" width="43" height="26" rx="13" fill="#303541"/>
+<text x="479.5" y="391.32" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="12" fill="#9aa1b1" text-anchor="middle" font-weight="600">雲端</text>
+<text x="332" y="424" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#9aa1b1" text-anchor="start">帳號  demo.admin@example.com</text>
+<text x="726" y="424" font-family="Consolas,'Microsoft JhengHei',monospace" font-size="13.5" fill="#9aa1b1" text-anchor="start">密碼  ••••••••••••</text>
+<rect x="956" y="384" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="995.0" y="405.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製帳號</text>
+<rect x="1070" y="384" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="1109.0" y="405.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製密碼</text>
+<text x="1212" y="408" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#9aa1b1" text-anchor="middle">👁</text>
+<rect x="256" y="456" width="1000" height="86" rx="13" fill="#21242b" stroke="#383d49" stroke-width="1"/>
+<circle cx="296" cy="499" r="20" fill="#e8c33a"/>
+<text x="296" y="506" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="middle">🔑</text>
+<text x="332" y="492" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="start" font-weight="800">範例資料庫（唯讀）</text>
+<rect x="490" y="472" width="55" height="26" rx="13" fill="#303541"/>
+<text x="517.5" y="489.32" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="12" fill="#9aa1b1" text-anchor="middle" font-weight="600">資料庫</text>
+<text x="332" y="522" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#9aa1b1" text-anchor="start">帳號  demo.readonly</text>
+<text x="726" y="522" font-family="Consolas,'Microsoft JhengHei',monospace" font-size="13.5" fill="#9aa1b1" text-anchor="start">密碼  ••••••••••••</text>
+<rect x="956" y="482" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="995.0" y="503.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製帳號</text>
+<rect x="1070" y="482" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="1109.0" y="503.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">複製密碼</text>
+<text x="1212" y="506" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#9aa1b1" text-anchor="middle">👁</text>
+<rect x="256" y="554" width="1000" height="86" rx="13" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<circle cx="296" cy="597" r="20" fill="#9b7fe8"/>
+<text x="296" y="604" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="middle">📝</text>
+<text x="332" y="590" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="16" fill="#e6e8ee" text-anchor="start" font-weight="800">安全筆記：舊系統備忘（範例）</text>
+<text x="332" y="620" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13.5" fill="#9aa1b1" text-anchor="start">由桌面 credentials 文字檔匯入 · 內容加密保存，點開才顯示</text>
+<rect x="1070" y="580" width="78" height="34" rx="8" fill="#282c35" stroke="#383d49" stroke-width="1"/>
+<text x="1109.0" y="601.68" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#e6e8ee" text-anchor="middle" font-weight="600">開啟筆記</text>
+<rect x="256" y="658" width="1000" height="64" rx="11" fill="#17352c" stroke="#38c6a5" stroke-width="1"/>
+<text x="278" y="686" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="14" fill="#7fe3bb" text-anchor="start" font-weight="700">✓ 已解鎖 · 閒置 5 分鐘自動鎖定 · 縮到系統匣也會鎖定</text>
+<text x="278" y="710" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="13" fill="#7fe3bb" text-anchor="start">複製的密碼 30 秒後自動清除剪貼簿 · 忘記主密碼無法復原，請另存加密備份到 D 槽</text>
+<text x="16" y="789" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="12.5" fill="#9aa1b1" text-anchor="start">保險箱檔案：FileStackData\vault.fsvault（加密）</text>
+<text x="1264" y="789" font-family="'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans CJK TC',sans-serif" font-size="12.5" fill="#9aa1b1" text-anchor="end">範例資料 · 密碼皆為遮罩</text>
+</svg>
