@@ -128,7 +128,14 @@ func exportFile(kind, content, suggested string) (string, error) {
 	if base == "export" {
 		base = "FileStack-" + sanitizeExportName(kind)
 	}
-	name := fmt.Sprintf("%s-%s.json", base, time.Now().Format("20060102-150405"))
+	// Unified Data Center exports end in .filestack.json so they are
+	// recognizable (and double-click-safe) next to legacy .json exports.
+	ext := ".json"
+	if strings.HasSuffix(base, ".filestack") {
+		base = strings.TrimSuffix(base, ".filestack")
+		ext = ".filestack.json"
+	}
+	name := fmt.Sprintf("%s-%s%s", base, time.Now().Format("20060102-150405"), ext)
 	path := filepath.Join(dir, name)
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		return "", err

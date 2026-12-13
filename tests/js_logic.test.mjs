@@ -12,9 +12,9 @@ const m = html.match(/\/\/ ==PURE-BEGIN==([\s\S]*?)\/\/ ==PURE-END==/);
 assert(m, "PURE section markers not found");
 const pure = new Function(
   m[1] +
-    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText,defaultOnboarding,normalizeOnboarding,onboardingDecision,TOUR_STEPS,CHECKLIST_ITEMS,checklistStatus,defaultContextState,normalizeContextState,sanitizeFolderTitle,interruptFolderName,elapsedLabel,dateKey,shouldShowMorning,noteVisible,noteTriggerLabel,pruneOpenEvents,companionScores,logLevelOf,logTimestampOf,normalizeLogMessage,isLogLike,parseLogText,compareLogCategories,redactText,parseVersionName,formatDateToken,bumpVersionToken,weeklyRelayDate,nextVersionName,groupVersionChains,versionBadgeMap,learnVersionRule,TERMINAL_SHELLS,normalizeTerminalShell,terminalShellLabel,psCdCommand};"
+    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText,defaultOnboarding,normalizeOnboarding,onboardingDecision,TOUR_STEPS,CHECKLIST_ITEMS,checklistStatus,defaultContextState,normalizeContextState,sanitizeFolderTitle,interruptFolderName,elapsedLabel,dateKey,shouldShowMorning,noteVisible,noteTriggerLabel,pruneOpenEvents,companionScores,logLevelOf,logTimestampOf,normalizeLogMessage,isLogLike,parseLogText,compareLogCategories,redactText,parseVersionName,formatDateToken,bumpVersionToken,weeklyRelayDate,nextVersionName,groupVersionChains,versionBadgeMap,learnVersionRule,TERMINAL_SHELLS,normalizeTerminalShell,terminalShellLabel,psCdCommand,evaporationInfo,evaporationForecast,vaultHealthAnalyze,DATA_SECTIONS,EXPORT_PROFILES,profileSections,buildSectionsFromState,sectionItemCount,buildUnifiedEnvelope,parseImportData,importConflicts,autoBackupDue,handoverMarkdown};"
 )();
-const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath, defaultOnboarding, normalizeOnboarding, onboardingDecision, TOUR_STEPS, CHECKLIST_ITEMS, checklistStatus, defaultContextState, normalizeContextState, sanitizeFolderTitle, interruptFolderName, elapsedLabel, dateKey, shouldShowMorning, noteVisible, noteTriggerLabel, pruneOpenEvents, companionScores, logLevelOf, logTimestampOf, normalizeLogMessage, isLogLike, parseLogText, compareLogCategories, redactText, parseVersionName, formatDateToken, bumpVersionToken, weeklyRelayDate, nextVersionName, groupVersionChains, versionBadgeMap, learnVersionRule, TERMINAL_SHELLS, normalizeTerminalShell, terminalShellLabel, psCdCommand } = pure;
+const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath, defaultOnboarding, normalizeOnboarding, onboardingDecision, TOUR_STEPS, CHECKLIST_ITEMS, checklistStatus, defaultContextState, normalizeContextState, sanitizeFolderTitle, interruptFolderName, elapsedLabel, dateKey, shouldShowMorning, noteVisible, noteTriggerLabel, pruneOpenEvents, companionScores, logLevelOf, logTimestampOf, normalizeLogMessage, isLogLike, parseLogText, compareLogCategories, redactText, parseVersionName, formatDateToken, bumpVersionToken, weeklyRelayDate, nextVersionName, groupVersionChains, versionBadgeMap, learnVersionRule, TERMINAL_SHELLS, normalizeTerminalShell, terminalShellLabel, psCdCommand, evaporationInfo, evaporationForecast, vaultHealthAnalyze, DATA_SECTIONS, EXPORT_PROFILES, profileSections, buildSectionsFromState, sectionItemCount, buildUnifiedEnvelope, parseImportData, importConflicts, autoBackupDue, handoverMarkdown } = pure;
 
 // fmtSize
 assert.equal(fmtSize(0), "0 B");
@@ -466,5 +466,155 @@ assert.equal(psCdCommand("D:\\My Documents\\專案 & 備份 [v2]"),
   "cd 'D:\\My Documents\\專案 & 備份 [v2]'");
 assert.equal(psCdCommand("C:\\it's here"), "cd 'C:\\it''s here'");
 assert.equal(psCdCommand("D:\\$money`tick;rm"), "cd 'D:\\$money`tick;rm'");
+
+
+// ---- v0.4 desktop evaporation ----
+const DAY = 86400000;
+const evEntry = (days, extra) => Object.assign(
+  { name: "f.txt", path: "C:\\Desktop\\f.txt", isDir: false,
+    mtime: NOW - days * DAY }, extra || {});
+const evCtx = { now: NOW, isDesktop: true, pinned: [], marked: [], ttl: [],
+  tempDays: 14, desktopDays: 30 };
+assert.equal(evaporationInfo(evEntry(1), evCtx).level, 0);
+assert.equal(evaporationInfo(evEntry(10), evCtx).level, 1);
+assert(evaporationInfo(evEntry(10), evCtx).chip.includes("10 天"));
+const ev30 = evaporationInfo(evEntry(45), evCtx);
+assert.equal(ev30.due, true); // past 30d grace
+assert(ev30.opacity >= 0.5); // stays readable
+const evPinned = evaporationInfo(evEntry(90),
+  Object.assign({}, evCtx, { pinned: ["C:\\Desktop\\f.txt"] }));
+assert.equal(evPinned.due, false);
+assert.equal(evPinned.opacity, 1);
+const evMarked = evaporationInfo(evEntry(1), Object.assign({}, evCtx,
+  { marked: [{ path: "C:\\Desktop\\f.txt", evaporateAt: NOW - DAY }] }));
+assert.equal(evMarked.due, true);
+const evTtl = evaporationInfo(evEntry(1), Object.assign({}, evCtx,
+  { ttl: [{ path: "C:\\Desktop\\f.txt", expiresAt: NOW + 3 * DAY }] }));
+assert.equal(evTtl.due, false);
+assert(evTtl.chip.includes("3 天後蒸發"));
+const fc = evaporationForecast([
+  evEntry(40, { path: "C:\\Desktop\\a", name: "a" }),
+  evEntry(28, { path: "C:\\Desktop\\b", name: "b" }),
+  evEntry(1, { path: "C:\\Desktop\\c", name: "c" }),
+], evCtx);
+assert.equal(fc.dueNow.length, 1);
+assert.equal(fc.within7, 2); // due now + within 7 days
+assert.equal(fc.projectedCount, 1);
+
+// ---- v0.4 credential health ----
+const strong = "Xq7!mZ2#pL9$vR4&";
+const health = vaultHealthAnalyze([
+  { id: "1", type: "login", title: "A", username: "u", password: "123456",
+    url: "", notes: "", createdAt: NOW, updatedAt: NOW,
+    passwordChangedAt: NOW },
+  { id: "2", type: "login", title: "B", username: "u", password: strong,
+    url: "https://b", notes: "n", createdAt: NOW - 400 * DAY,
+    updatedAt: NOW - 400 * DAY, passwordChangedAt: NOW - 400 * DAY },
+  { id: "3", type: "login", title: "C", username: "u", password: strong,
+    url: "https://c", notes: "n", createdAt: NOW, updatedAt: NOW,
+    passwordChangedAt: NOW },
+  { id: "4", type: "login", title: "B", username: "u",
+    password: "An0ther!Str0ng#99", url: "https://b2", notes: "n",
+    createdAt: NOW, updatedAt: NOW, passwordChangedAt: NOW },
+  { id: "5", type: "note", title: "dump", content: "密碼: hunter2\n帳號: x",
+    createdAt: NOW, updatedAt: NOW },
+  { id: "6", type: "login", title: "Snoozed", username: "u",
+    password: "123456", url: "", notes: "", createdAt: NOW,
+    updatedAt: NOW, passwordChangedAt: NOW,
+    healthSnoozeUntil: NOW + 10 * DAY },
+], NOW);
+const kinds = health.issues.map((i) => i.type);
+assert(kinds.includes("weak"));
+assert(kinds.includes("common"));
+assert(kinds.includes("reused"));
+assert(kinds.includes("old"));
+assert(kinds.includes("missing"));
+assert(kinds.includes("duplicate"));
+assert(kinds.includes("unstructured-note"));
+assert(!health.issues.some((i) => i.entryId === "6")); // snoozed
+assert(health.rotationDue >= 3);
+assert(health.score < 100);
+const healthJson = JSON.stringify(health);
+assert(!healthJson.includes(strong)); // no password in report
+assert(!healthJson.includes("hunter2"));
+
+// ---- v0.4 data center pure logic ----
+assert(profileSections("share").includes("bookmarks"));
+assert(!profileSections("share").includes("futureNotes"));
+assert(!profileSections("share").includes("vaultEncrypted"));
+assert(profileSections("move").includes("vaultEncrypted"));
+assert.deepEqual(profileSections("custom", ["bookmarks"]), ["bookmarks"]);
+const fakeState = {
+  workspaces: [{ id: "w1", name: "專案", tabs: [], groups: [] }],
+  activeWorkspaceId: "w1",
+  bookmarks: [{ id: "b1", name: "文件", path: "C:\\Docs" }],
+  quickLocations: [{ id: "q1", name: "桌面", path: "C:\\Desktop" }],
+  settings: { theme: "dark" }, onboarding: { welcomeSeen: true },
+  classify: { rules: [{ id: "r1", pattern: "x", category: "temp" }],
+    settings: {}, ttl: [{ path: "C:\\t", expiresAt: 1 }],
+    warehouseRoot: "D:\\倉庫", warehouseReady: true },
+  context: { notes: [{ id: "n1", path: "C:\\a", text: "hi" }],
+    versionStatus: { "C:\\a": { reviewRound: 1 } }, versionRules: {},
+    interruptStack: [{ title: "插單" }],
+    openEvents: [{ path: "C:\\a", ts: 1 }], companionEnabled: true },
+};
+const shareSections = buildSectionsFromState(fakeState, { profile: "share" });
+assert(!("futureNotes" in shareSections));
+assert(!("interruptStack" in shareSections));
+assert(!("companionHistory" in shareSections));
+assert(!JSON.stringify(shareSections).includes("hi")); // scrubbed notes
+const fullSections = buildSectionsFromState(fakeState,
+  { profile: "full", vaultBlob: { base64: "QUJD", size: 3 } });
+assert.equal(fullSections.vaultEncrypted.base64, "QUJD");
+assert.equal(sectionItemCount("bookmarks", fullSections.bookmarks), 1);
+assert.equal(sectionItemCount("workspaces", fullSections.workspaces), 1);
+const envelope = buildUnifiedEnvelope(fullSections,
+  { profile: "full", appVersion: "0.4.0" });
+assert.equal(envelope.formatVersion, 2);
+assert.equal(envelope.manifest.sections.length,
+  Object.keys(fullSections).length);
+const parsedV2 = parseImportData(envelope);
+assert.equal(parsedV2.ok, true);
+assert.equal(parsedV2.format, "v2");
+const parsedLegacy = parseImportData({ app: "FileStack", kind: "bookmarks",
+  version: 1, data: { bookmarks: [{ name: "x", path: "C:\\x" }] } });
+assert.equal(parsedLegacy.ok, true);
+assert.equal(parsedLegacy.format, "legacy");
+assert.equal(parsedLegacy.sections.bookmarks.bookmarks.length, 1);
+const parsedBackup = parseImportData({ app: "FileStack", kind: "backup",
+  version: 1, data: { state: fakeState } });
+assert.equal(parsedBackup.ok, true);
+assert.equal(parsedBackup.format, "legacy-backup");
+assert(parsedBackup.sections.workspaces);
+assert.equal(parseImportData({ hello: 1 }).ok, false);
+const conflicts = importConflicts(fakeState, fullSections);
+assert(conflicts.some((c) => c.includes("專案")));
+assert(conflicts.some((c) => c.includes("加密保險箱")));
+assert.equal(autoBackupDue(0, NOW, true), true);
+assert.equal(autoBackupDue(NOW - 1000, NOW, true), false);
+assert.equal(autoBackupDue(0, NOW, false), false);
+
+// ---- v0.4 handover markdown ----
+const ho = handoverMarkdown({
+  name: "專案X", generatedAt: "2026/12/14", sourceLabel: "工作區",
+  keyFiles: [{ name: "簡報.pptx", path: "D:\\p\\簡報.pptx",
+    sizeLabel: "1 MB", modifiedLabel: "2026-12-13" }],
+  latestVersions: [{ topic: "簡報", name: "簡報_v3.pptx",
+    path: "D:\\p\\簡報_v3.pptx", statusLabel: "review 第 2 輪" }],
+  vaultServices: [{ title: "公司 VPN", username: "yuting" }],
+  includeAccounts: false,
+  logFiles: [{ name: "app.log", path: "D:\\p\\app.log" }],
+});
+assert(ho.includes("交接包"));
+assert(ho.includes("簡報_v3.pptx"));
+assert(ho.includes("待確認事項"));
+assert(ho.includes("權限申請"));
+assert(ho.includes("公司 VPN"));
+assert(!ho.includes("yuting")); // account hidden by default
+assert(ho.includes("app.log"));
+const hoAcct = handoverMarkdown({ name: "P",
+  vaultServices: [{ title: "VPN", username: "yuting" }],
+  includeAccounts: true });
+assert(hoAcct.includes("yuting"));
 
 console.log("js_logic.test.mjs: all assertions passed");

@@ -408,6 +408,21 @@ body.light #interruptBanner{background:#fff1de;color:#7a4d00}
 .stepDots{display:flex;gap:6px;margin:4px 0 12px}
 .stepDots i{flex:1;height:5px;border-radius:3px;background:var(--panel3)}
 .stepDots i.on{background:var(--accent2)}
+
+.evapChip{display:inline-block;font-size:11px;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);border-radius:9px;padding:0 7px;margin-left:7px;white-space:nowrap}
+.evapDue{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 60%,transparent)}
+.pinChip{display:inline-block;font-size:11px;color:var(--accent2);margin-left:7px;white-space:nowrap}
+.dcGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.dcSection{display:flex;gap:8px;align-items:flex-start;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;cursor:pointer}
+.dcSection input{margin-top:3px}
+.dcSection .cnt{color:var(--muted);font-size:12px}
+.profileRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.profileRow button.on{background:var(--sel);border-color:var(--accent)}
+.healthIssue{display:flex;gap:9px;align-items:flex-start;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin:7px 0}
+.sev{flex:none;font-size:11px;font-weight:700;border-radius:9px;padding:1px 8px}
+.sev.high{background:color-mix(in srgb,var(--danger) 25%,transparent);color:var(--danger)}
+.sev.mid{background:color-mix(in srgb,var(--warn) 25%,transparent);color:var(--warn)}
+.sev.low{background:var(--panel3);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -966,7 +981,9 @@ function defaultClassify(){
     smartCache:{ts:0,items:[]},
     settings:{guardEnabled:true,guardThreshold:25,guardOldDays:30,
       ttlDefaultDays:14,autoRecycleExpired:false,namingAssistant:true,
-      vaultAutoLockMin:5}};
+      vaultAutoLockMin:5,evapFade:true,evapAutoSink:false,
+      evapTempDays:14,evapDesktopDays:30},
+    evap:{pinned:[],marked:[]}};
 }
 /* ---- 新手引導（v0.3）：歡迎 / 聚光燈導覽 / 開始使用清單 ----
    Onboarding state is flags only — never secrets. Checklist completion is
@@ -1058,7 +1075,8 @@ function defaultContextState(){
   return {interruptStack:[],notes:[],openEvents:[],
     companionEnabled:true,morningEnabled:true,
     shutdown:null,morningShownDate:"",
-    versionStatus:{},versionRules:{}};
+    versionStatus:{},versionRules:{},
+    vaultHealthCount:0,vaultHealthAt:0};
 }
 function normalizeContextState(raw){
   const d=defaultContextState();
@@ -1527,6 +1545,417 @@ function terminalShellLabel(s){
 function psCdCommand(path){
   return "cd '"+String(path||"").replace(/'/g,"''")+"'";
 }
+/* ---- v0.4 桌面蒸發 / 交接包 / 憑證健康 / 資料中心（純邏輯） ---- */
+/* Evaporation: desktop items age and eventually "sink" into the warehouse.
+   Pure decision logic only — the UI confirms before anything moves, and
+   auto-sink is opt-in (default OFF). Pinned items never evaporate. */
+function evaporationInfo(entry,ctx){
+  ctx=ctx||{};
+  const now=ctx.now||Date.now();
+  const days=daysOld(entry.mtime,now);
+  const pinned=(ctx.pinned||[]).includes(entry.path);
+  const marked=(ctx.marked||[]).find(m=>m.path===entry.path)||null;
+  const ttl=(ctx.ttl||[]).find(r=>r.path===entry.path)||null;
+  const tempDays=ctx.tempDays||14, desktopDays=ctx.desktopDays||30;
+  let evaporateAt=null,source="";
+  if(ttl){evaporateAt=ttl.expiresAt;source="ttl";}
+  else if(marked){evaporateAt=marked.evaporateAt;source="marked";}
+  else if(ctx.isDesktop&&!entry.isDir){
+    evaporateAt=entry.mtime+desktopDays*86400000;source="desktop-age";
+  }else if(ctx.isDesktop&&entry.isDir){
+    evaporateAt=entry.mtime+(desktopDays*2)*86400000;source="desktop-age";
+  }
+  const due=!pinned&&evaporateAt!=null&&now>=evaporateAt;
+  const daysLeft=evaporateAt==null?null:
+    Math.ceil((evaporateAt-now)/86400000);
+  let level=0,opacity=1,chip="";
+  if(pinned){chip="📌 釘在桌面";}
+  else if(due){level=3;opacity=0.55;chip="🌫 待蒸發";}
+  else if(days>30){level=2;opacity=0.68;chip="🌫 "+days+" 天 · 快蒸發";}
+  else if(days>7){level=1;opacity=0.84;chip="🕘 "+days+" 天";}
+  else if(marked||ttl){chip="🌫 "+Math.max(daysLeft,0)+" 天後蒸發";}
+  return {days:days,pinned:pinned,marked:!!marked,ttl:!!ttl,source:source,
+    evaporateAt:evaporateAt,daysLeft:daysLeft,due:due,level:level,
+    opacity:opacity,chip:chip};
+}
+/* Forecast: what evaporates in the next 7 days + projected desktop count.
+   items = desktop top-level entries. */
+function evaporationForecast(items,ctx){
+  ctx=ctx||{};
+  const now=ctx.now||Date.now();
+  const infos=(items||[]).map(e=>({entry:e,
+    info:evaporationInfo(e,Object.assign({},ctx,{isDesktop:true}))}));
+  const dueNow=infos.filter(x=>x.info.due);
+  const next7=[];
+  for(let d=1;d<=7;d++){
+    const dayStart=new Date(now);dayStart.setHours(0,0,0,0);
+    const from=dayStart.getTime()+d*86400000,to=from+86400000;
+    const hit=infos.filter(x=>!x.info.pinned&&x.info.evaporateAt!=null&&
+      x.info.evaporateAt>=from&&x.info.evaporateAt<to);
+    if(hit.length)next7.push({date:dateKey(from),count:hit.length,
+      names:hit.map(x=>x.entry.name)});
+  }
+  const within7=infos.filter(x=>!x.info.pinned&&
+    x.info.evaporateAt!=null&&x.info.evaporateAt<now+7*86400000).length;
+  return {dueNow:dueNow,next7:next7,
+    projectedCount:Math.max(0,(items||[]).length-within7),
+    within7:within7};
+}
+/* Credential health (vault unlocked, in-memory only). Password reuse is
+   compared through a transient fingerprint that is never returned or
+   persisted. Score is guidance, not a guarantee. */
+function pwFingerprint(pw){
+  let h1=0x811c9dc5,h2=0x01000193;
+  const s=String(pw||"");
+  for(let i=0;i<s.length;i++){
+    h1=Math.imul(h1^s.charCodeAt(i),0x01000193)>>>0;
+    h2=Math.imul(h2+s.charCodeAt(i)*(i+7),0x85ebca6b)>>>0;
+  }
+  return h1.toString(36)+"."+h2.toString(36)+"."+s.length;
+}
+const COMMON_PW_PATTERNS=[
+  /^(password|passwd|passw0rd|qwerty|abc123|123456|12345678|111111|000000|letmein|admin|root|user|test|demo|changeme|welcome|iloveyou|monkey|dragon|football|sunshine|master|shadow|superman|trustno1)/i,
+  /^(.)\1{5,}$/,
+  /^(012345|123456|234567|345678|456789|987654|654321)/,
+  /(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/,
+];
+function vaultHealthAnalyze(entries,now){
+  now=now||Date.now();
+  const list=Array.isArray(entries)?entries:[];
+  const issues=[];
+  const add=(e,severity,type,message)=>issues.push(
+    {entryId:e.id,title:e.title||"（未命名）",severity:severity,
+     type:type,message:message});
+  const byPrint={},byServiceAccount={};
+  for(const e of list){
+    if(e.type==="note"){
+      const content=String(e.content||"");
+      const looksDump=/(password|passwd|密碼|帳密|帳號|token|secret)/i.test(content)&&
+        content.split(/\n/).filter(l=>l.trim()).length>=2;
+      if(looksDump)
+        add(e,"mid","unstructured-note",
+          "安全筆記裡像是整包明文帳密，建議拆成結構化條目，之後才能搜尋與健康檢查");
+      continue;
+    }
+    const pw=String(e.password||"");
+    if(pw){
+      const print=pwFingerprint(pw);
+      (byPrint[print]=byPrint[print]||[]).push(e);
+      const st=passwordStrength(pw);
+      if(pw.length<8)
+        add(e,"high","weak","密碼太短（"+pw.length+" 字元，建議至少 12）");
+      else if(st.score<=1)
+        add(e,"high","weak","密碼強度偏弱（"+st.label+"）");
+      else if(st.score===2)
+        add(e,"mid","weak","密碼強度普通（"+st.label+"），重要帳號建議加強");
+      if(COMMON_PW_PATTERNS.some(re=>re.test(pw)))
+        add(e,"high","common","密碼含常見模式（常見詞／連續數字／生日樣式），容易被猜");
+      if(e.username&&pw.toLowerCase()===String(e.username).toLowerCase())
+        add(e,"high","common","密碼與帳號相同");
+      if(e.title&&pw.toLowerCase().includes(String(e.title).toLowerCase())&&
+         String(e.title).length>=3)
+        add(e,"mid","common","密碼包含服務名稱");
+    }else{
+      add(e,"mid","missing","沒有密碼（若這是帳號條目，建議補上）");
+    }
+    const changedAt=e.passwordChangedAt||e.updatedAt||e.createdAt||0;
+    if(changedAt){
+      const ageDays=Math.floor((now-changedAt)/86400000);
+      if(ageDays>365)
+        add(e,"high","old","密碼已 "+ageDays+" 天沒換（超過一年，建議輪換）");
+      else if(ageDays>180)
+        add(e,"mid","old","密碼已 "+ageDays+" 天沒換（超過半年，建議輪換）");
+    }
+    if(!e.url)add(e,"low","missing","沒有網址，之後找登入頁會比較慢");
+    if(!e.notes)add(e,"low","missing","沒有備註（用途／負責人／到期日等）");
+    const key=(String(e.title||"").toLowerCase())+"|"+
+      String(e.username||"").toLowerCase();
+    (byServiceAccount[key]=byServiceAccount[key]||[]).push(e);
+  }
+  for(const print of Object.keys(byPrint)){
+    const group=byPrint[print];
+    if(group.length>1)
+      for(const e of group)
+        add(e,"high","reused","與其他 "+(group.length-1)+
+          " 個條目共用同一組密碼（一處外洩，全部淪陷）");
+  }
+  for(const key of Object.keys(byServiceAccount)){
+    const group=byServiceAccount[key];
+    if(group.length>1)
+      for(const e of group)
+        add(e,"mid","duplicate","有重複的服務＋帳號條目，建議合併保留最新");
+  }
+  const sevRank={high:0,mid:1,low:2};
+  const visible=issues.filter(i=>{
+    const e=list.find(x=>x.id===i.entryId);
+    return !(e&&e.healthSnoozeUntil&&e.healthSnoozeUntil>now);
+  }).sort((a,b)=>sevRank[a.severity]-sevRank[b.severity]);
+  const counts={high:0,mid:0,low:0};
+  for(const i of visible)counts[i.severity]++;
+  let score=100-counts.high*12-counts.mid*5-counts.low*1;
+  if(!list.length)score=100;
+  score=Math.max(0,Math.min(100,score));
+  const rotationDue=visible.filter(i=>i.type==="old"||i.type==="reused"||
+    (i.type==="weak"&&i.severity==="high")).length;
+  return {score:score,issues:visible,counts:counts,
+    rotationDue:rotationDue,total:list.length,
+    grade:score>=90?"健康":score>=70?"大致良好":score>=45?"需要整理":"高風險"};
+}
+/* ---- 資料中心：統一備份格式 v2 ---- */
+const DATA_SECTIONS=[
+  ["workspaces","🗂️ 工作區（含分頁群組）"],
+  ["bookmarks","⭐ 書籤"],
+  ["quickLocations","⚡ 快速位置"],
+  ["classificationRules","📏 分類規則"],
+  ["settings","⚙ 設定"],
+  ["onboarding","🌱 新手引導進度"],
+  ["futureNotes","💬 給未來的留言"],
+  ["versionStatus","🔁 版本狀態（review 輪次）"],
+  ["tempTTL","⏳ 暫存 TTL 紀錄"],
+  ["interruptStack","🚨 插單棧"],
+  ["companionHistory","👥 檔案同伴歷史"],
+  ["warehouseConfig","🏭 倉庫設定"],
+  ["vaultEncrypted","🔐 保險箱（加密區塊）"],
+];
+const EXPORT_PROFILES={
+  full:{label:"完整備份",desc:"全部區塊（保險箱只含加密區塊）",
+    sections:DATA_SECTIONS.map(s=>s[0])},
+  move:{label:"換電腦搬家包",desc:"完整備份＋加密保險箱＋倉庫結構清單",
+    sections:DATA_SECTIONS.map(s=>s[0])},
+  share:{label:"分享設定",desc:"只分享工作區/書籤/快速位置/規則/設定（已清除留言與歷史）",
+    sections:["workspaces","bookmarks","quickLocations",
+      "classificationRules","settings"]},
+  custom:{label:"自訂",desc:"自己勾選要匯出的區塊",sections:[]},
+};
+function profileSections(profile,custom){
+  if(profile==="custom")return (custom||[]).filter(id=>
+    DATA_SECTIONS.some(s=>s[0]===id));
+  const p=EXPORT_PROFILES[profile]||EXPORT_PROFILES.full;
+  return p.sections.slice();
+}
+/* Build export sections from app state. Scrubbed (share) exports never
+   include notes/history/interrupt/companion/vault sections. */
+function buildSectionsFromState(st,opts){
+  opts=opts||{};
+  const cloneO=o=>JSON.parse(JSON.stringify(o==null?null:o));
+  const all={
+    workspaces:{workspaces:cloneO(st.workspaces||[]),
+      activeWorkspaceId:st.activeWorkspaceId||null},
+    bookmarks:{groups:cloneO(st.bookmarkGroups||[]),
+      bookmarks:cloneO(st.bookmarks||[])},
+    quickLocations:{quickLocations:cloneO(st.quickLocations||[])},
+    classificationRules:{rules:cloneO((st.classify||{}).rules||[]),
+      classifySettings:cloneO((st.classify||{}).settings||{})},
+    settings:{settings:cloneO(st.settings||{})},
+    onboarding:{onboarding:cloneO(st.onboarding||{})},
+    futureNotes:{notes:cloneO((st.context||{}).notes||[])},
+    versionStatus:{versionStatus:cloneO((st.context||{}).versionStatus||{}),
+      versionRules:cloneO((st.context||{}).versionRules||{})},
+    tempTTL:{ttl:cloneO((st.classify||{}).ttl||[])},
+    interruptStack:{interruptStack:cloneO((st.context||{}).interruptStack||[])},
+    companionHistory:{openEvents:cloneO((st.context||{}).openEvents||[]),
+      companionEnabled:!!(st.context||{}).companionEnabled},
+    warehouseConfig:{warehouseRoot:(st.classify||{}).warehouseRoot||"",
+      warehouseReady:!!(st.classify||{}).warehouseReady,
+      folders:opts.warehouseFolders||null},
+  };
+  const wanted=profileSections(opts.profile||"full",opts.custom);
+  const out={};
+  for(const id of wanted)if(all[id])out[id]=all[id];
+  if(wanted.includes("vaultEncrypted")&&opts.vaultBlob)
+    out.vaultEncrypted=opts.vaultBlob;
+  return out;
+}
+function sectionItemCount(id,data){
+  if(!data)return 0;
+  switch(id){
+    case "workspaces":return (data.workspaces||[]).length;
+    case "bookmarks":return (data.bookmarks||[]).length;
+    case "quickLocations":return (data.quickLocations||[]).length;
+    case "classificationRules":return (data.rules||[]).length;
+    case "futureNotes":return (data.notes||[]).length;
+    case "tempTTL":return (data.ttl||[]).length;
+    case "interruptStack":return (data.interruptStack||[]).length;
+    case "companionHistory":return (data.openEvents||[]).length;
+    case "versionStatus":return Object.keys(data.versionStatus||{}).length;
+    case "vaultEncrypted":return data.base64?1:0;
+    default:return 1;
+  }
+}
+function buildUnifiedEnvelope(sections,meta){
+  meta=meta||{};
+  return {app:"FileStack",format:"filestack-backup",formatVersion:2,
+    kind:"unified",profile:meta.profile||"full",
+    exportedAt:meta.exportedAt||new Date().toISOString(),
+    appVersion:meta.appVersion||"",
+    manifest:{sections:Object.keys(sections).map(id=>({id:id,
+      label:(DATA_SECTIONS.find(s=>s[0]===id)||[id,id])[1],
+      count:sectionItemCount(id,sections[id])}))},
+    sections:sections};
+}
+/* Convert a legacy per-subsystem export into unified sections. */
+function legacyToSections(kind,data){
+  data=data||{};
+  switch(kind){
+    case "workspaces":return {workspaces:{workspaces:data.workspaces||[]}};
+    case "workspace":return {workspaces:{workspaces:[data]}};
+    case "bookmarks":return {bookmarks:{groups:data.groups||[],
+      bookmarks:data.bookmarks||[]}};
+    case "quickLocations":
+      return {quickLocations:{quickLocations:data.quickLocations||[]}};
+    case "classifyRules":return {classificationRules:{rules:data.rules||[],
+      classifySettings:data.settings||{}}};
+    case "tabGroups":return {tabGroups:data};
+    default:return null;
+  }
+}
+/* Parse any import payload: unified v2, legacy envelope, legacy full
+   backup (whole state), or bare data. Returns {ok,format,sections,...}. */
+function parseImportData(parsed){
+  if(!parsed||typeof parsed!=="object")
+    return {ok:false,error:"內容不是 JSON 物件"};
+  if(parsed.app==="FileStack"&&parsed.formatVersion===2&&parsed.sections){
+    const sections={};
+    for(const id of Object.keys(parsed.sections))
+      if(DATA_SECTIONS.some(s=>s[0]===id))sections[id]=parsed.sections[id];
+    if(!Object.keys(sections).length)
+      return {ok:false,error:"統一備份裡沒有可辨識的區塊"};
+    return {ok:true,format:"v2",profile:parsed.profile||"",
+      exportedAt:parsed.exportedAt||"",appVersion:parsed.appVersion||"",
+      sections:sections};
+  }
+  if(parsed.app==="FileStack"&&parsed.kind&&parsed.data!==undefined){
+    if(parsed.kind==="backup")
+      return {ok:true,format:"legacy-backup",state:parsed.data,
+        sections:buildSectionsFromState(parsed.data,{profile:"full"})};
+    const sections=legacyToSections(parsed.kind,parsed.data);
+    if(!sections)return {ok:false,error:"不支援的舊版匯出類型："+parsed.kind};
+    return {ok:true,format:"legacy",kind:parsed.kind,sections:sections};
+  }
+  if(Array.isArray(parsed.workspaces)&&parsed.settings)
+    return {ok:true,format:"legacy-backup",state:parsed,
+      sections:buildSectionsFromState(parsed,{profile:"full"})};
+  return {ok:false,error:"看不懂這份檔案的格式（需要檔棧匯出的 JSON）"};
+}
+/* Conflict preview: same-name workspaces / duplicate bookmark paths etc. */
+function importConflicts(st,sections){
+  const out=[];
+  if(sections.workspaces){
+    const names=new Set((st.workspaces||[]).map(w=>w.name));
+    for(const w of sections.workspaces.workspaces||[])
+      if(names.has(w.name))out.push("工作區同名：「"+w.name+"」");
+  }
+  if(sections.bookmarks){
+    const paths=new Set((st.bookmarks||[]).map(b=>b.path));
+    const dup=(sections.bookmarks.bookmarks||[])
+      .filter(b=>paths.has(b.path)).length;
+    if(dup)out.push("書籤路徑重複 "+dup+" 個（合併時會略過）");
+  }
+  if(sections.quickLocations){
+    const keys=new Set((st.quickLocations||[])
+      .map(q=>q.path+"|"+q.name));
+    const dup=(sections.quickLocations.quickLocations||[])
+      .filter(q=>keys.has(q.path+"|"+q.name)).length;
+    if(dup)out.push("快速位置重複 "+dup+" 個（合併時會略過）");
+  }
+  if(sections.vaultEncrypted)
+    out.push("含加密保險箱區塊：需要主密碼驗證才會取代目前保險箱");
+  return out;
+}
+function autoBackupDue(lastAt,now,enabled){
+  if(!enabled)return false;
+  if(!lastAt)return true;
+  return (now||Date.now())-lastAt>=24*3600000;
+}
+/* Handover pack markdown. data is pre-collected by the UI; this only
+   formats. Vault service names only unless includeAccounts is true —
+   passwords are never part of the input. */
+function handoverMarkdown(d){
+  const lines=[];
+  lines.push("# 📦 交接包："+d.name);
+  lines.push("");
+  lines.push("- 產生時間："+d.generatedAt);
+  lines.push("- 來源："+d.sourceLabel);
+  if(d.rootPath)lines.push("- 位置：`"+d.rootPath+"`");
+  lines.push("");
+  lines.push("## 專案概覽（請補充）");
+  lines.push("");
+  lines.push("- 目的：");
+  lines.push("- 目前進度：");
+  lines.push("- 下一步：");
+  lines.push("");
+  if(d.keyFiles&&d.keyFiles.length){
+    lines.push("## 關鍵檔案");
+    lines.push("");
+    lines.push("| 檔案 | 大小 | 修改時間 | 路徑 |");
+    lines.push("|---|---|---|---|");
+    for(const f of d.keyFiles)
+      lines.push("| "+f.name+" | "+f.sizeLabel+" | "+f.modifiedLabel+
+        " | `"+f.path+"` |");
+    lines.push("");
+  }
+  if(d.latestVersions&&d.latestVersions.length){
+    lines.push("## 最新版本（版本鏈）");
+    lines.push("");
+    for(const v of d.latestVersions)
+      lines.push("- 「"+v.topic+"」最新："+v.name+
+        (v.statusLabel?"（"+v.statusLabel+"）":"")+" · `"+v.path+"`");
+    lines.push("");
+  }
+  if(d.recentFiles&&d.recentFiles.length){
+    lines.push("## 最近修改");
+    lines.push("");
+    for(const f of d.recentFiles)
+      lines.push("- "+f.name+"（"+f.modifiedLabel+"）`"+f.path+"`");
+    lines.push("");
+  }
+  if(d.tabs&&d.tabs.length){
+    lines.push("## 相關分頁／工作區");
+    lines.push("");
+    for(const t of d.tabs)lines.push("- "+t);
+    lines.push("");
+  }
+  if(d.notes&&d.notes.length){
+    lines.push("## 給未來的留言（脈絡）");
+    lines.push("");
+    for(const n of d.notes)
+      lines.push("- `"+n.path+"`："+n.text);
+    lines.push("");
+  }
+  if(d.bookmarks&&d.bookmarks.length){
+    lines.push("## 書籤／快速位置");
+    lines.push("");
+    for(const b of d.bookmarks)lines.push("- "+b.name+"：`"+b.path+"`");
+    lines.push("");
+  }
+  if(d.vaultServices&&d.vaultServices.length){
+    lines.push("## 相關帳號（只列名稱，密碼在保險箱）");
+    lines.push("");
+    for(const v of d.vaultServices)
+      lines.push("- "+v.title+(d.includeAccounts&&v.username?
+        "（帳號："+v.username+"）":""));
+    lines.push("");
+    lines.push("> 密碼不在這份文件裡，請透過保險箱或公司核准的方式交接。");
+    lines.push("");
+  }
+  if(d.logFiles&&d.logFiles.length){
+    lines.push("## Log 檔案（只列名稱）");
+    lines.push("");
+    for(const f of d.logFiles)lines.push("- "+f.name+" `"+f.path+"`");
+    lines.push("");
+  }
+  lines.push("## 交接檢查清單");
+  lines.push("");
+  lines.push("- [ ] 待確認事項：");
+  lines.push("- [ ] 權限申請（系統／資料夾／群組）：");
+  lines.push("- [ ] 聯絡人（老闆／同事／廠商）：");
+  lines.push("- [ ] 定期工作（weekly 會議／報表時間）：");
+  lines.push("- [ ] 未結案插單或待回覆事項：");
+  lines.push("");
+  lines.push("---");
+  lines.push("由檔棧 FileStack 產生。憑證密碼與 log 內容不會出現在交接包裡。");
+  return lines.join("\n")+"\n";
+}
 // ==PURE-END==
 
 /* ================= STATE ================= */
@@ -1582,7 +2011,8 @@ function seedState(){
       {id:uid(),name:"下載",path:INFO.downloads,hotkey:"Ctrl+Shift+L"}],
     recents:[{path:INFO.home,ts:Date.now()}],
     closedTabs:[],classify:defaultClassify(),
-    onboarding:defaultOnboarding(),context:defaultContextState()
+    onboarding:defaultOnboarding(),context:defaultContextState(),
+    dataCenter:{autoBackup:true,lastAutoBackupAt:0,lastImportAt:0}
   };
   function newTabSeed(path,opts){
     return {id:uid(),path:path,groupId:opts.groupId||null,pinned:!!opts.pinned,
@@ -1605,6 +2035,12 @@ function migrate(st){
   st.classify.rules=st.classify.rules||[];
   st.classify.journal=st.classify.journal||[];
   st.classify.ttl=st.classify.ttl||[];
+  st.classify.evap=Object.assign({pinned:[],marked:[]},st.classify.evap||{});
+  st.classify.evap.pinned=st.classify.evap.pinned||[];
+  st.classify.evap.marked=st.classify.evap.marked||[];
+  st.dataCenter=Object.assign(
+    {autoBackup:true,lastAutoBackupAt:0,lastImportAt:0},
+    st.dataCenter||{});
   st.classify.smartCache=st.classify.smartCache||{ts:0,items:[]};
   // onboarding: flags only, defaulted so v0.2.0 state upgrades
   // seamlessly (init decides welcome vs whats-new from the raw state).
@@ -1948,10 +2384,10 @@ function renderSidebar(){
       const a=el.dataset.act;
       if(a==="quickMgr")quickManager();
       if(a==="quickExport")exportKind("quickLocations");
-      if(a==="quickImport")importKind("quickLocations");
+      if(a==="quickImport")openDataCenter({tab:"import",preselect:"quickLocations"});
       if(a==="bmMgr")bookmarkManager();
-      if(a==="bmExport")exportKind("bookmarks");
-      if(a==="bmImport")importKind("bookmarks");
+      if(a==="bmExport")openDataCenter({tab:"export",preselect:"bookmarks"});
+      if(a==="bmImport")openDataCenter({tab:"import",preselect:"bookmarks"});
     };
   });
 }
@@ -2099,8 +2535,9 @@ function entryRow(pane,tab,e,i){
   const sel=tab.selection.includes(e.path);
   const type=e.isDir?(e.total!=null?"磁碟":"資料夾"):(e.ext?e.ext.toUpperCase()+" 檔案":"檔案");
   const size=e.isDir?(e.total!=null?fmtSize(e.free)+" 可用":"—"):fmtSize(e.size);
-  return '<div class="row'+(sel?" selected":"")+(e.hidden?" hiddenFile":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'">'+
-    '<div class="nameCell"><span class="fIcon">'+iconFor(e)+'</span><span class="fName">'+esc(e.name)+"</span>"+
+  const ev=evapChipHtml(e,tab);
+  return '<div class="row'+(sel?" selected":"")+(e.hidden?" hiddenFile":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'"'+(sel?"":ev.style)+'>'+
+    '<div class="nameCell"><span class="fIcon">'+iconFor(e)+'</span><span class="fName">'+esc(e.name)+"</span>"+ev.chip+
     (notesForPath(e.path).length?'<span class="noteBadge" title="有給未來的留言">💬</span>':"")+
     (currentVersionBadges[e.path]?'<span class="badge" title="版本鏈：'+
       esc(currentVersionBadges[e.path].topic)+'">'+
@@ -2112,8 +2549,9 @@ function entryRow(pane,tab,e,i){
 function entryCard(pane,tab,e,i){
   const sel=tab.selection.includes(e.path);
   const meta=e.isDir?(e.total!=null?fmtSize(e.free)+" 可用":"資料夾"):fmtSize(e.size);
-  return '<div class="card'+(sel?" selected":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'">'+
-    '<div class="gIcon">'+iconFor(e)+'</div><div class="gName">'+esc(e.name)+
+  const ev=evapChipHtml(e,tab);
+  return '<div class="card'+(sel?" selected":"")+'" data-entry="'+i+'" title="'+esc(e.path)+'"'+(sel?"":ev.style)+'>'+
+    '<div class="gIcon">'+iconFor(e)+'</div><div class="gName">'+esc(e.name)+ev.chip+
     (notesForPath(e.path).length?' <span class="noteBadge">💬</span>':"")+
     (currentVersionBadges[e.path]?' <span class="badge">'+
       esc(currentVersionBadges[e.path].label)+"</span>":"")+"</div>"+
@@ -2537,6 +2975,20 @@ function entryCtx(e,pane,tab){
       onClick:()=>tagTemp(one)});
     if(one)items.push({icon:"💬",label:"留言給未來的我",
       onClick:()=>noteEditor(one)});
+    if(one&&isOnDesktop(one)){
+      items.push({icon:"📌",label:S.classify.evap.pinned.includes(one.path)?
+        "取消釘在桌面":"釘在桌面（不蒸發）",
+        onClick:()=>togglePinDesktop(one)});
+      items.push({icon:"🌫",label:S.classify.evap.marked.some(m=>m.path===one.path)?
+        "取消蒸發標記":"標記可蒸發（到期沉入倉庫）",
+        onClick:()=>toggleMarkEvap(one)});
+    }
+    if(one&&one.isDir)items.push({icon:"📦",label:"產生交接包",
+      onClick:()=>openHandover({type:"folder",name:one.name,
+        rootPath:one.path})});
+    if(one&&!one.isDir)items.push({icon:"📦",label:"以此版本鏈產生交接包",
+      onClick:()=>openHandover({type:"chain",name:one.name,entry:one,
+        rootPath:parentOf(one.path)})});
     if(one&&!one.isDir){
       items.push({icon:"🔁",label:"複製為新版本",
         onClick:()=>openVersionCopy(one,"version")});
@@ -2666,8 +3118,9 @@ function workspaceCtx(e,ws){
     ...terminalMenuItems((ws.tabs.find(t=>t.id===ws.activeTabId)||{}).path||""),
     {sep:true},
     {icon:"⬆",label:"匯出此工作區",onClick:()=>exportKind("workspace",ws.id)},
-    {icon:"⬆",label:"匯出全部工作區",onClick:()=>exportKind("workspaces")},
-    {icon:"⬇",label:"匯入工作區…",onClick:()=>importKind("workspace")},
+    {icon:"📦",label:"產生交接包",onClick:()=>openHandover({type:"workspace",ws:ws,name:ws.name})},
+    {icon:"⬆",label:"匯出全部工作區（資料中心）",onClick:()=>openDataCenter({tab:"export",preselect:"workspaces"})},
+    {icon:"⬇",label:"匯入工作區…（資料中心）",onClick:()=>openDataCenter({tab:"import",preselect:"workspaces"})},
     {sep:true},
     {icon:"🗑",label:"刪除工作區",danger:true,disabled:S.workspaces.length<=1,
       onClick:async()=>{
@@ -2836,8 +3289,8 @@ function bookmarkManager(){
       color:GROUP_COLORS[S.bookmarkGroups.length%GROUP_COLORS.length]});
       scheduleSave();renderSidebar();}
     bookmarkManager();};
-  box.querySelector("#bmExport").onclick=()=>exportKind("bookmarks");
-  box.querySelector("#bmImport").onclick=()=>importKind("bookmarks");
+  box.querySelector("#bmExport").onclick=()=>openDataCenter({tab:"export",preselect:"bookmarks"});
+  box.querySelector("#bmImport").onclick=()=>openDataCenter({tab:"import",preselect:"bookmarks"});
   box.querySelector("#bmClose").onclick=closeModal;
 }
 function quickManager(){
@@ -2879,8 +3332,8 @@ function quickManager(){
     const tab=focusedTab();
     if(tab&&tab.path!=="::pc")await addQuick(tab.path);
     quickManager();};
-  box.querySelector("#qExport").onclick=()=>exportKind("quickLocations");
-  box.querySelector("#qImport").onclick=()=>importKind("quickLocations");
+  box.querySelector("#qExport").onclick=()=>openDataCenter({tab:"export",preselect:"quickLocations"});
+  box.querySelector("#qImport").onclick=()=>openDataCenter({tab:"import",preselect:"quickLocations"});
   box.querySelector("#qClose").onclick=closeModal;
 }
 function editQuick(q,after){
@@ -2958,6 +3411,10 @@ function paletteCandidates(){
     ["🏭","D槽倉庫","","分類",()=>openClassify("warehouse")],
     ["⏳","暫存區 TTL","","分類",()=>openClassify("temp")],
     ["🔐","憑證保險箱","Ctrl+Shift+V","分類",()=>openClassify("vault")],
+    ["🗄️","資料中心","統一匯出／匯入／自動備份 · Ctrl+Shift+E","指令",()=>openDataCenter({})],
+    ["🌫","桌面蒸發","到期項目沉入倉庫（預覽確認）","分類",()=>openClassify("evap")],
+    ["📦","產生交接包","目前工作區 → 交接說明＋關鍵檔案","脈絡",()=>openHandover({type:"workspace",ws:curWs(),name:curWs().name})],
+    ["🩺","憑證健康","解鎖保險箱後分析弱密碼／重複使用／太舊","分類",()=>openClassify("vault")],
     ["🧠","智慧分類","","分類",()=>openClassify("smart")],
     ["📏","分類規則","","分類",rulesManager],
     ["🧭","新手導覽","重看聚光燈引導","引導",()=>startTour(0)],
@@ -3608,6 +4065,16 @@ async function renderHealth(){
         "</td><td>"+fmtDate(e.mtime)+"</td><td>"+catById(c.category).icon+" "+
         catById(c.category).label+"</td></tr>";}).join("")+"</table>";
   }
+  const evapFc=evaporationForecast(top,evapCtx(true));
+  h+='<h3 style="margin:18px 0 8px">🌫 蒸發預報</h3>'+
+    '<div class="ctxSection"><div class="small" style="line-height:1.9">'+
+    (evapFc.dueNow.length?"已到期 <b>"+evapFc.dueNow.length+"</b> 個待蒸發。":
+      "目前沒有到期項目。")+
+    (evapFc.next7.length?"<br>未來 7 天："+evapFc.next7.map(d=>
+      esc(d.date)+" 蒸發 "+d.count+" 個").join("、"):"")+
+    "<br>7 天後桌面預估 "+evapFc.projectedCount+" 個（目前 "+top.length+"）。"+
+    '</div><div class="triOps" style="margin-top:8px">'+
+    '<button id="hEvap">🌫 開啟桌面蒸發</button></div></div>';
   h+='<h3 style="margin:18px 0 8px">重複檔案（桌面 vs Documents／倉庫）</h3>'+
      '<div id="dupBox"><span class="small">比對中（同名同大小才計算 SHA256 驗證）…</span></div>';
   h+='<div class="small" style="margin-top:16px">設計原則：不跟你的桌面習慣對抗——'+
@@ -3620,6 +4087,7 @@ async function renderHealth(){
   wire("#hCredTriage",()=>{triageFilterCat="credential";openClassify("triage");});
   wire("#hSetup",()=>openClassify("warehouse"));
   wire("#hRescan",()=>renderHealth());
+  wire("#hEvap",()=>openClassify("evap"));
   body.querySelectorAll("[data-hcat]").forEach(el=>el.onclick=()=>{
     triageFilterCat=el.dataset.hcat;openClassify("triage");});
   body.querySelectorAll("[data-ver-archive]").forEach(el=>el.onclick=()=>{
@@ -4090,7 +4558,8 @@ async function executeTriagePlan(moves,vaults,recycles,conflict){
       const entry={id:uid(),type:"note",title:it.entry.name,
         content:r.content+(r.truncated?"\n\n（原檔超過 512KB，只匯入前段）":""),
         username:"",password:"",url:"",notes:"由桌面檔案匯入："+it.entry.path,
-        tags:["桌面遷移"],createdAt:Date.now(),updatedAt:Date.now()};
+        tags:["桌面遷移"],createdAt:Date.now(),updatedAt:Date.now(),
+        passwordChangedAt:Date.now()};
       VAULT.entries.unshift(entry);
       imported.push({it:it,entryId:entry.id});
     }
@@ -4427,7 +4896,7 @@ function renderVaultSetup(body){
         "仍要使用",true);
       if(!ok)return;
     }
-    VAULT.master=p1;VAULT.entries=[];VAULT.unlocked=true;vaultTouch();
+    VAULT.master=p1;VAULT.entries=[];VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
     if(await saveVault()){
       VAULT.exists=true;onboardingEnv.vaultExists=true;
       toast("🔐 保險箱已建立。接著到分類收件匣把桌面憑證檔匯入進來");
@@ -4459,7 +4928,7 @@ function renderVaultUnlock(body,st){
       const data=JSON.parse(res.content);
       VAULT.entries=Array.isArray(data.entries)?data.entries:[];
     }catch(e){VAULT.entries=[];}
-    VAULT.master=pw.value;VAULT.unlocked=true;vaultTouch();
+    VAULT.master=pw.value;VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
     VAULT.exists=true;onboardingEnv.vaultExists=true;
     if(VAULT.entries.length)markOnboardingFlag("credentialsImported");
     toast("🔓 保險箱已解鎖（"+VAULT.entries.length+" 個條目）");
@@ -4489,7 +4958,7 @@ function vaultImportUI(body){
     if(!res.ok){toast(res.error,true);return;}
     try{VAULT.entries=JSON.parse(res.content).entries||[];}
     catch(e){VAULT.entries=[];}
-    VAULT.master=pw;VAULT.unlocked=true;vaultTouch();
+    VAULT.master=pw;VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
     VAULT.exists=true;onboardingEnv.vaultExists=true;
     if(VAULT.entries.length)markOnboardingFlag("credentialsImported");
     toast("🔐 已匯入加密備份（"+VAULT.entries.length+" 個條目）");
@@ -4508,6 +4977,7 @@ function renderVaultList(body){
     '<span style="flex:1"></span>'+
     '<button id="vAddLogin">＋ 新增帳號</button>'+
     '<button id="vAddNote">＋ 安全筆記</button>'+
+    '<button id="vHealth">🩺 憑證健康</button>'+
     '<button id="vExport">⬆ 匯出加密備份</button>'+
     '<button id="vLock">🔐 立刻鎖定（Ctrl+Shift+V）</button></div>'+
     '<input type="text" id="vSearch" placeholder="🔍 搜尋服務／帳號／網址／標籤" '+
@@ -4561,6 +5031,7 @@ function renderVaultList(body){
   const vet=body.querySelector("#vEmptyTriage");
   if(vet)vet.onclick=()=>{triageFilterCat="credential";openClassify("triage");};
   body.querySelector("#vLock").onclick=()=>lockVault("保險箱已鎖定");
+  body.querySelector("#vHealth").onclick=()=>renderVaultHealth(body);
   body.querySelector("#vAddLogin").onclick=()=>editVaultEntry(null,"login");
   body.querySelector("#vAddNote").onclick=()=>editVaultEntry(null,"note");
   body.querySelector("#vExport").onclick=async()=>{
@@ -4668,16 +5139,19 @@ function editVaultEntry(entry,type){
       .map(s=>s.trim()).filter(Boolean);
     if(isNote)entry.content=box.querySelector("#veContent").value;
     else{
+      const oldPassword=entry.password||"";
       entry.username=box.querySelector("#veUser").value.trim();
       entry.password=box.querySelector("#vePass").value;
       entry.url=box.querySelector("#veUrl").value.trim();
       entry.notes=box.querySelector("#veNotes").value.trim();
     }
+    if(!isNote&&(isNew||entry.password!==oldPassword))
+      entry.passwordChangedAt=Date.now();
     entry.updatedAt=Date.now();
     if(isNew)VAULT.entries.unshift(entry);
     vaultTouch();
     if(await saveVault()){
-      closeModal();toast("🔐 已儲存到保險箱");
+      closeModal();toast("🔐 已儲存到保險箱");refreshVaultHealthCount();
       if(classMode==="vault")renderVault();
     }
   };
@@ -4777,8 +5251,8 @@ function rulesManager(){
         category:box.querySelector("#ruleCat").value});
       scheduleSave();render();toast("📏 已新增規則");
     };
-    box.querySelector("#ruleExport").onclick=()=>exportKind("classifyRules");
-    box.querySelector("#ruleImport").onclick=()=>importKind("classifyRules");
+    box.querySelector("#ruleExport").onclick=()=>openDataCenter({tab:"export",preselect:"classificationRules"});
+    box.querySelector("#ruleImport").onclick=()=>openDataCenter({tab:"import",preselect:"classificationRules"});
     box.querySelector("#ruleClose").onclick=closeModal;
   };
   render();
@@ -4803,19 +5277,26 @@ async function checkDesktopGuard(force){
 function renderGuardBanner(){
   const el=$("guardBanner");
   const cs=S.classify.settings;
-  if(!cs.guardEnabled||guardDismissed||!guardState||!guardState.over){
+  if(!cs.guardEnabled||guardDismissed||!guardState||
+     (!guardState.over&&!guardState.evapDue)){
     el.className="";el.innerHTML="";return;
   }
   el.className="show";
   el.innerHTML="<span>🧹 桌面收件匣有 <b>"+guardState.count+"</b> 個項目"+
     (guardState.oldestDays>cs.guardOldDays
       ?"，最舊的已放 "+guardState.oldestDays+" 天":"")+
-    "。花兩分鐘清一輪，桌面保持熱區。</span><span class=\"grow\"></span>"+
+    (guardState.evapDue?"。🌫 "+guardState.evapDue+" 個到期待蒸發":"")+
+    (S.context.vaultHealthCount?"。🔐 憑證輪換提醒 "+
+      S.context.vaultHealthCount+" 項":"")+
+    "。</span><span class=\"grow\"></span>"+
     '<button id="guardTriage">📥 分類收件匣</button>'+
+    (guardState.evapDue?'<button id="guardEvap">🌫 桌面蒸發</button>':"")+
     '<button id="guardHealth">🩺 桌面健檢</button>'+
     '<button id="guardDismiss" title="本次先不要提醒">✕</button>';
   el.querySelector("#guardTriage").onclick=()=>openClassify("triage");
   el.querySelector("#guardHealth").onclick=()=>openClassify("health");
+  const ge=el.querySelector("#guardEvap");
+  if(ge)ge.onclick=()=>openClassify("evap");
   el.querySelector("#guardDismiss").onclick=()=>{
     guardDismissed=true;renderGuardBanner();};
 }
@@ -5005,7 +5486,7 @@ async function openShutdown(){
     'placeholder="例如：先回老闆的信、把報表寄出（可留空）"></div>'+
     "<h3>3. 快照與備份</h3>"+
     '<div class="small">按下「完成下班」會：快照目前工作檯、鎖定保險箱'+
-    (c.warehouseReady?"、把狀態備份到倉庫 06_封存（不含保險箱明文，"+
+    (c.warehouseReady?"、把狀態備份到倉庫 06_封存/檔棧備份（統一格式，保險箱只含加密區塊，"+
       "保險箱只備加密檔）":"（倉庫未設定，略過備份到倉庫）")+"。</div>"+
     '<div class="ops"><button id="sdCancel">先不要</button>'+
     '<button class="primary" id="sdGo">🌙 完成下班</button></div>',true);
@@ -5025,15 +5506,10 @@ async function openShutdown(){
     await saveNow();
     const notes=[];
     if(c.warehouseReady){
-      const stamp=new Date(),p=x=>String(x).padStart(2,"0");
-      const name="檔棧備份-"+stamp.getFullYear()+p(stamp.getMonth()+1)+
-        p(stamp.getDate())+"-"+p(stamp.getHours())+p(stamp.getMinutes())+".json";
-      const envelope=JSON.stringify({app:"FileStack",kind:"backup",
-        version:1,exportedAt:new Date().toISOString(),
-        data:exportData("backup")},null,2);
-      const dest=joinPath(joinPath(c.warehouseRoot,"06_封存"),name);
-      const r=JSON.parse(await fsWriteTextFile(dest,envelope));
-      notes.push(r.ok?"狀態已備份到 "+dest:"備份失敗："+r.error);
+      const backedUp=await runAutoBackup(false);
+      notes.push(backedUp?
+        "狀態已備份到倉庫 06_封存/檔棧備份（統一格式，同一天不重複）":
+        "狀態備份未完成（見上方訊息）");
       const vs=JSON.parse(await fsVaultStatus());
       if(vs.exists){
         const vr=JSON.parse(await fsVaultExport(
@@ -5087,7 +5563,13 @@ async function openMorning(manual){
       stack.length+" 單未結案：「"+esc(stack[stack.length-1].title)+"」":
       "沒有未結案插單")+"</td></tr>"+
     "<tr><td>保險箱</td><td>"+(vs.exists?"已設定（已鎖定）":"尚未設定")+
-    "</td></tr></table>"+
+    (S.context.vaultHealthCount?' · <span class="lvWARN">憑證輪換提醒 '+
+      S.context.vaultHealthCount+" 項（解鎖保險箱看詳情）</span>":"")+
+    "</td></tr>"+
+    (guardState&&guardState.evapDue?
+      "<tr><td>桌面蒸發</td><td>"+guardState.evapDue+
+      " 個項目到期待蒸發（分類管理 → 桌面蒸發）</td></tr>":"")+
+    "</table>"+
     '<div class="ops"><button id="mgTriage">📥 清收件匣</button>'+
     (stack.length?'<button id="mgInterrupt">🚨 回到插單</button>':"")+
     '<button class="primary" id="mgGo">☀️ 開始工作</button></div>',true);
@@ -6148,21 +6630,14 @@ function openSettings(){
     '會跳 UAC 確認）；工具列與右鍵選單也有入口。選的 shell 找不到時會'+
     '自動改用下一個並提示。</div>'+
     '<hr class="sep"><h3 style="margin:4px 0">匯出 / 匯入</h3>'+
-    '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
-    '<button data-exp="tabGroups">⬆ 分頁群組</button>'+
-    '<button data-exp="workspace">⬆ 目前工作區</button>'+
-    '<button data-exp="workspaces">⬆ 全部工作區</button>'+
-    '<button data-exp="bookmarks">⬆ 書籤</button>'+
-    '<button data-exp="quickLocations">⬆ 快速位置</button>'+
-    '<button data-exp="classifyRules">⬆ 分類規則</button>'+
-    '<button data-exp="backup">⬆ 完整備份（不含保險箱明文）</button></div>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">'+
+    '<button class="primary" id="setDataCenter">🗄️ 開啟資料中心（匯出／匯入／自動備份）</button>'+
+    '<span class="small">統一格式 .filestack.json，Ctrl+Shift+E</span></div>'+
     '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">'+
-    '<button data-imp="tabGroups">⬇ 分頁群組</button>'+
-    '<button data-imp="workspace">⬇ 工作區</button>'+
-    '<button data-imp="bookmarks">⬇ 書籤</button>'+
-    '<button data-imp="quickLocations">⬇ 快速位置</button>'+
-    '<button data-imp="classifyRules">⬇ 分類規則</button>'+
-    '<button data-imp="backup">⬇ 完整備份</button></div>'+
+    '<button data-exp="tabGroups">⬆ 分頁群組（舊格式）</button>'+
+    '<button data-exp="workspace">⬆ 目前工作區（舊格式）</button>'+
+    '<button data-imp="tabGroups">⬇ 分頁群組（舊格式）</button>'+
+    '<button data-imp="workspace">⬇ 工作區（舊格式）</button></div>'+
     '<hr class="sep"><h3 style="margin:4px 0">🧹 分類管理</h3>'+
     '<label class="row"><input type="checkbox" id="setGuard" '+(S.classify.settings.guardEnabled?"checked":"")+'> 桌面守門提醒（項目太多或放太久時，側邊欄徽章＋橫幅，不跳窗打擾）</label>'+
     '<label class="row">守門門檻 <input type="number" id="setGuardN" value="'+S.classify.settings.guardThreshold+'" min="5" max="200" style="width:70px"> 個項目；最舊超過 <input type="number" id="setGuardDays" value="'+S.classify.settings.guardOldDays+'" min="7" max="365" style="width:70px"> 天提醒</label>'+
@@ -6172,6 +6647,11 @@ function openSettings(){
     '<label class="row"><input type="checkbox" id="setAutoRecycle" '+(S.classify.settings.autoRecycleExpired?"checked":"")+'> 暫存到期自動移到回收筒（只在程式啟動時執行並通知；預設關閉）</label>'+
     '<label class="row"><input type="checkbox" id="setNaming" '+(S.classify.settings.namingAssistant?"checked":"")+'> 命名助手（會議記錄建議改名為 YYYY-MM-DD_會議_主題）</label>'+
     '<label class="row">保險箱閒置自動鎖定 <input type="number" id="setVaultLock" value="'+S.classify.settings.vaultAutoLockMin+'" min="1" max="60" style="width:70px"> 分鐘</label>'+
+    '<hr class="sep"><h3 style="margin:4px 0">🌫 桌面蒸發</h3>'+
+    '<label class="row"><input type="checkbox" id="setEvapFade" '+(S.classify.settings.evapFade?"checked":"")+'> 桌面項目依年齡淡化顯示（放越久越淡，選取時恢復清晰）</label>'+
+    '<label class="row"><input type="checkbox" id="setEvapAuto" '+(S.classify.settings.evapAutoSink?"checked":"")+'> 到期自動沉入倉庫（預設關閉；開啟後啟動時自動蒸發到期項目並通知，可 undo）</label>'+
+    '<label class="row">蒸發天數：暫存 <input type="number" id="setEvapTemp" value="'+S.classify.settings.evapTempDays+'" min="1" max="365" style="width:70px"> 天；桌面未分類 <input type="number" id="setEvapDesk" value="'+S.classify.settings.evapDesktopDays+'" min="7" max="365" style="width:70px"> 天寬限</label>'+
+    '<label class="row"><input type="checkbox" id="setAutoBackup" '+(S.dataCenter.autoBackup?"checked":"")+'> 自動備份到倉庫 06_封存/檔棧備份（保留 10 份）</label>'+
     '<div class="small">倉庫：'+(S.classify.warehouseReady?esc(S.classify.warehouseRoot):"尚未設定（側邊欄「D槽倉庫」設定）")+
     ' · 分類規則 '+S.classify.rules.length+' 條 · 復原紀錄 '+S.classify.journal.length+' 批</div>'+
     '<hr class="sep"><div class="small">資料位置：'+esc(INFO.dataDir)+
@@ -6195,11 +6675,17 @@ function openSettings(){
   bind("#setAutoRecycle",el=>cs.autoRecycleExpired=el.checked);
   bind("#setNaming",el=>cs.namingAssistant=el.checked);
   bind("#setVaultLock",el=>cs.vaultAutoLockMin=Math.max(1,Number(el.value)||5));
+  bind("#setEvapFade",el=>cs.evapFade=el.checked);
+  bind("#setEvapAuto",el=>cs.evapAutoSink=el.checked);
+  bind("#setEvapTemp",el=>cs.evapTempDays=Math.max(1,Number(el.value)||14));
+  bind("#setEvapDesk",el=>cs.evapDesktopDays=Math.max(7,Number(el.value)||30));
+  bind("#setAutoBackup",el=>S.dataCenter.autoBackup=el.checked);
   bind("#setView",el=>st.defaultView=el.value);
   bind("#setSort",el=>st.defaultSort=el.value);
   bind("#setTerminalShell",el=>st.terminalShell=normalizeTerminalShell(el.value));
   box.querySelectorAll("[data-exp]").forEach(b=>b.onclick=()=>exportKind(b.dataset.exp));
   box.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>importKind(b.dataset.imp));
+  box.querySelector("#setDataCenter").onclick=()=>openDataCenter({});
   bind("#setCompanion",el=>S.context.companionEnabled=el.checked);
   bind("#setMorning",el=>S.context.morningEnabled=el.checked);
   box.querySelector("#setClearEvents").onclick=()=>{
@@ -6254,6 +6740,7 @@ const SHORTCUTS=[
     ["Ctrl+Shift+J","桌面健檢（健康分數／分類統計／重複檔）"],
     ["Ctrl+Shift+I","分類收件匣（逐項分類桌面檔案）"],
     ["Ctrl+Shift+V","憑證保險箱（開啟／在保險箱內再按一次鎖定）"],
+    ["Ctrl+Shift+E","資料中心（統一匯出／匯入／自動備份）"],
     ["Enter（收件匣內）","接受目前建議並跳下一項"],
     ["1 … 9（收件匣內）","選分類：會議/暫存/Logs/憑證/安裝檔/文件/圖片/專案/待分類"],
     ["S（收件匣內）","略過目前項目"],
@@ -6309,6 +6796,828 @@ function openShortcuts(){
   box.querySelector("#scClose").onclick=closeModal;
 }
 
+/* ================= v0.4 桌面蒸發 / 交接包 / 憑證健康 / 資料中心 ================= */
+/* ---- 1. 桌面蒸發 ---- */
+function evapCtx(isDesktop){
+  const cs=S.classify.settings;
+  return {now:Date.now(),isDesktop:!!isDesktop,
+    pinned:S.classify.evap.pinned,marked:S.classify.evap.marked,
+    ttl:S.classify.ttl,tempDays:cs.evapTempDays,
+    desktopDays:cs.evapDesktopDays};
+}
+function isOnDesktop(entry){
+  return parentOf(entry.path).toLowerCase()===
+    String(INFO.desktop||"").toLowerCase();
+}
+function evapChipHtml(entry,tab){
+  const onDesktop=isOnDesktop(entry);
+  const hasTtl=S.classify.ttl.some(r=>r.path===entry.path);
+  if(!onDesktop&&!hasTtl)return {chip:"",style:""};
+  const info=evaporationInfo(entry,evapCtx(onDesktop));
+  if(info.pinned)
+    return {chip:'<span class="pinChip" title="已釘在桌面，不會蒸發">📌</span>',
+      style:""};
+  const fade=S.classify.settings.evapFade&&info.opacity<1;
+  return {chip:info.chip?'<span class="evapChip'+(info.due?" evapDue":"")+
+      '" title="桌面蒸發：放越久越淡，到期沉入倉庫（預覽確認才搬移）">'+
+      esc(info.chip)+"</span>":"",
+    style:fade?' style="opacity:'+info.opacity+'"':""};
+}
+function togglePinDesktop(entry){
+  const pinned=S.classify.evap.pinned;
+  if(pinned.includes(entry.path)){
+    S.classify.evap.pinned=pinned.filter(p=>p!==entry.path);
+    toast("已取消釘選：「"+entry.name+"」回到蒸發排程");
+  }else{
+    pinned.push(entry.path);
+    toast("📌 已釘在桌面：「"+entry.name+"」不會蒸發");
+  }
+  scheduleSave();renderAll();
+}
+function toggleMarkEvap(entry){
+  const marked=S.classify.evap.marked;
+  if(marked.some(m=>m.path===entry.path)){
+    S.classify.evap.marked=marked.filter(m=>m.path!==entry.path);
+    toast("已取消蒸發標記：「"+entry.name+"」");
+  }else{
+    const days=S.classify.settings.evapTempDays;
+    marked.push({path:entry.path,name:entry.name,addedAt:Date.now(),
+      evaporateAt:Date.now()+days*86400000});
+    toast("🌫 已標記可蒸發：「"+entry.name+"」"+days+
+      " 天後到期沉入倉庫（到期先提醒，不會默默搬）");
+  }
+  scheduleSave();renderAll();
+}
+async function desktopTopEntries(){
+  const res=JSON.parse(await fsList(INFO.desktop,false));
+  return (res.entries||[]).filter(e=>!e.hidden&&
+    !/^(desktop\.ini|thumbs\.db)$/i.test(e.name));
+}
+function evapDestFor(entry){
+  const cls=classifyEntry(entry,classCtx());
+  if(cls.category==="credential")return null; // never sink plaintext creds
+  if(cls.category==="temp"||cls.category==="unclassified")
+    return {destDir:joinPath(S.classify.warehouseRoot,"03_暫存區"),
+      category:"temp"};
+  return {destDir:cls.destDir,category:cls.category};
+}
+async function sinkEvapItems(items,auto){
+  // items: [{entry,info}] already confirmed by user (or auto-sink opt-in).
+  const plan=[],skippedCred=[];
+  for(const it of items){
+    const d=evapDestFor(it.entry);
+    if(!d){skippedCred.push(it.entry);continue;}
+    plan.push({src:it.entry.path,destDir:d.destDir,
+      finalName:it.entry.name,category:d.category});
+  }
+  if(skippedCred.length&&!auto)
+    toast("🔐 "+skippedCred.length+
+      " 個憑證檔不蒸發，請用收件匣匯入保險箱",true);
+  if(!plan.length)return 0;
+  const res=JSON.parse(await fsMovePlan(JSON.stringify(
+    {conflict:"rename",items:plan})));
+  const done=res.done||[];
+  if(done.length){
+    S.classify.journal.unshift({id:uid(),ts:Date.now(),
+      label:auto?"桌面蒸發（到期自動沉入）":"桌面蒸發（手動確認）",
+      items:done.map((d,i)=>({src:d.src,dst:d.dst,
+        category:plan[i]?plan[i].category:"temp"})),undone:false});
+    const doneSrc=new Set(done.map(d=>d.src));
+    S.classify.ttl=S.classify.ttl.filter(r=>!doneSrc.has(r.path));
+    S.classify.evap.marked=S.classify.evap.marked
+      .filter(m=>!doneSrc.has(m.path));
+    followNotesAfterMove(done);
+    scheduleSave();refreshPanes();checkDesktopGuard(true);
+    toast("🌫 已蒸發 "+done.length+" 個項目沉入倉庫（U 可復原）");
+  }
+  if(res.errors&&res.errors.length)
+    toast("蒸發失敗："+res.errors.join("；"),true);
+  return done.length;
+}
+async function confirmSinkEvap(items){
+  if(!S.classify.warehouseReady){
+    toast("先設定 D 槽倉庫，蒸發才有歸宿",true);
+    openClassify("warehouse");return;
+  }
+  const rows=items.map(it=>{
+    const d=evapDestFor(it.entry);
+    return "<tr><td>"+iconFor(it.entry)+" "+esc(it.entry.name)+
+      "</td><td>"+(d?esc(joinPath(d.destDir,it.entry.name)):
+      "🔐 憑證檔不蒸發（請匯入保險箱）")+"</td></tr>";
+  }).join("");
+  const box=openModal("<h2>🌫 蒸發預覽</h2>"+
+    '<div class="sub">以下項目將沉入倉庫（同名自動改名），每批可 undo。'+
+    "憑證檔永遠不會被蒸發搬移。</div>"+
+    '<table class="planTable"><tr><th>項目</th><th>目的地</th></tr>'+
+    rows+"</table>"+
+    '<div class="ops"><button id="evCancel">取消</button>'+
+    '<button class="primary" id="evGo">🌫 確認蒸發</button></div>',true);
+  box.querySelector("#evCancel").onclick=closeModal;
+  box.querySelector("#evGo").onclick=async()=>{
+    closeModal();
+    await sinkEvapItems(items,false);
+    if(classMode==="evap")renderEvap();
+    if(classMode==="health")renderHealth();
+  };
+}
+async function renderEvap(){
+  const body=classBody();if(!body)return;
+  await getDocFolders();
+  const top=await desktopTopEntries();
+  if(classMode!=="evap")return;
+  const ctx=evapCtx(true);
+  const fc=evaporationForecast(top,ctx);
+  const infos=top.map(e=>({entry:e,info:evaporationInfo(e,ctx)}))
+    .sort((a,b)=>{
+      if(a.info.due!==b.info.due)return a.info.due?-1:1;
+      return (a.info.evaporateAt||Infinity)-(b.info.evaporateAt||Infinity);
+    });
+  const cs=S.classify.settings;
+  let h='<div class="small" style="line-height:1.85">桌面像物理桌面：放越久越淡，'+
+    "到期「蒸發」沉入倉庫。預設只提醒、<b>不會自動搬移</b>；"+
+    "釘選（📌）的永遠不蒸發，憑證檔永遠不蒸發（請匯入保險箱）。</div>";
+  if(fc.dueNow.length)
+    h+='<div class="alertBox">🌫 有 <b>'+fc.dueNow.length+
+      "</b> 個項目已到期待蒸發。"+
+      ' <button class="primary" id="evSinkDue">預覽並蒸發到期項目</button></div>';
+  h+='<div class="healthHero"><div><div class="healthScore">'+
+    fc.projectedCount+'<small> 個</small></div>'+
+    '<div class="small">7 天後桌面預估項目數（目前 '+top.length+'）</div></div>'+
+    '<div class="small" style="flex:1;min-width:260px;line-height:1.9">'+
+    (fc.next7.length?"未來 7 天蒸發預報：<br>"+fc.next7.map(d=>
+      "・"+esc(d.date)+"："+d.count+" 個（"+d.names.slice(0,4).map(esc).join("、")+
+      (d.names.length>4?"…":"")+"）").join("<br>")
+      :"未來 7 天沒有項目到期蒸發。")+
+    "<br>規則：暫存 "+cs.evapTempDays+" 天、桌面未分類 "+cs.evapDesktopDays+
+    " 天寬限（設定可調）。</div></div>";
+  h+="<h3 style=\"margin:16px 0 8px\">桌面項目蒸發排程</h3>";
+  if(!infos.length)h+='<div class="okBox">🎉 桌面是空的，沒有東西會蒸發。</div>';
+  h+=infos.map((it,i)=>{
+    const info=it.info,e=it.entry;
+    return '<div class="vaultEntry"><div class="vTitle"'+
+      (cs.evapFade&&info.opacity<1?' style="opacity:'+info.opacity+'"':"")+">"+
+      iconFor(e)+" "+esc(e.name)+
+      (info.chip?' <span class="evapChip'+(info.due?" evapDue":"")+'">'+
+        esc(info.chip)+"</span>":"")+"</div>"+
+      '<div class="triMeta">'+esc(e.path)+"<br>已放 "+info.days+" 天"+
+      (info.evaporateAt?" · 蒸發日 "+fmtDate(info.evaporateAt).slice(0,10):"")+
+      (info.pinned?" · 📌 已釘選":"")+"</div>"+
+      '<div class="triOps" style="margin-top:8px">'+
+      '<button data-evpin="'+i+'">'+(info.pinned?"取消釘選":"📌 釘在桌面")+"</button>"+
+      '<button data-evmark="'+i+'">'+(info.marked?"取消蒸發標記":"🌫 標記可蒸發")+"</button>"+
+      (info.due?'<button class="primary" data-evsink="'+i+'">🌫 現在蒸發</button>':"")+
+      "</div></div>";
+  }).join("");
+  body.innerHTML=h;
+  const sinkBtn=body.querySelector("#evSinkDue");
+  if(sinkBtn)sinkBtn.onclick=()=>confirmSinkEvap(fc.dueNow);
+  body.querySelectorAll("[data-evpin]").forEach(b=>b.onclick=()=>{
+    togglePinDesktop(infos[Number(b.dataset.evpin)].entry);renderEvap();});
+  body.querySelectorAll("[data-evmark]").forEach(b=>b.onclick=()=>{
+    toggleMarkEvap(infos[Number(b.dataset.evmark)].entry);renderEvap();});
+  body.querySelectorAll("[data-evsink]").forEach(b=>b.onclick=()=>
+    confirmSinkEvap([infos[Number(b.dataset.evsink)]]));
+}
+/* Launch: auto-sink only when the user opted in; otherwise just surface. */
+async function maybeEvapOnLaunch(){
+  try{
+    const top=await desktopTopEntries();
+    const fc=evaporationForecast(top,evapCtx(true));
+    guardState=Object.assign({},guardState||{},{evapDue:fc.dueNow.length});
+    renderSidebar();
+    if(!fc.dueNow.length)return;
+    if(S.classify.settings.evapAutoSink&&S.classify.warehouseReady){
+      await sinkEvapItems(fc.dueNow,true);
+    }else if(S.classify.settings.guardEnabled){
+      toast("🌫 桌面有 "+fc.dueNow.length+
+        " 個項目到期待蒸發（分類管理 → 桌面蒸發）");
+    }
+  }catch(e){/* evaporation is best-effort on launch */}
+}
+
+/* ---- 2. 交接包 ---- */
+async function collectHandoverFiles(source){
+  let files=[];
+  if(source.type==="folder"){
+    const scan=await scanRoots([{path:source.rootPath,depth:2,label:"handover"}],2000);
+    files=scan.entries.filter(e=>!e.hidden&&e.depth<=2);
+  }else if(source.type==="chain"){
+    files=siblingEntries(source.entry);
+  }else{ // workspace: tab folders, depth 1 each
+    const roots=(source.ws.tabs||[]).filter(t=>t.path!=="::pc")
+      .map(t=>({path:t.path,depth:1,label:"ws"}));
+    if(roots.length){
+      const scan=await scanRoots(roots,2000);
+      files=scan.entries.filter(e=>!e.hidden);
+    }
+  }
+  const seen=new Set();
+  return files.filter(e=>{if(seen.has(e.path))return false;
+    seen.add(e.path);return true;}).slice(0,300);
+}
+async function openHandover(source){
+  source=source||{type:"workspace",ws:curWs(),name:curWs().name};
+  const files=await collectHandoverFiles(source);
+  const chains=groupVersionChains(files.filter(f=>!f.isDir));
+  const latestVersions=chains.map(c=>({topic:c.topic,
+    name:c.latest.name,path:c.latest.path,
+    statusLabel:versionStatusLabel(c.latest.path)}));
+  const recent=files.filter(f=>!f.isDir)
+    .sort((a,b)=>b.mtime-a.mtime).slice(0,10);
+  const logFiles=files.filter(f=>!f.isDir&&isLogLike(f.name,""));
+  const filePaths=new Set(files.map(f=>f.path));
+  const notes=S.context.notes.filter(n=>filePaths.has(n.path)||
+    (source.rootPath&&n.path.startsWith(source.rootPath)))
+    .map(n=>({path:n.path,text:n.text}));
+  const stamp=dateKey().replace(/-/g,"");
+  const defaultDest=S.classify.warehouseReady
+    ?joinPath(S.classify.warehouseRoot,"01_專案",source.name,
+      "交接包-"+stamp)
+    :joinPath(INFO.desktop,"交接包-"+source.name+"-"+stamp);
+  const keyCandidates=files.filter(f=>!f.isDir).slice(0,60);
+  const box=openModal("<h2>📦 產生交接包</h2>"+
+    '<div class="sub">來源：'+esc(source.name)+
+    "。交接包只含說明與你勾選的檔案副本；<b>密碼與 log 內容永遠不進交接包</b>"+
+    "（log 只列名稱，或勾選脫敏副本）。</div>"+
+    '<label class="flabel">交接包目的地資料夾</label>'+
+    '<input type="text" id="hoDest" value="'+esc(defaultDest)+'">'+
+    '<label class="row"><input type="checkbox" id="hoVaultNames" '+
+    (VAULT.unlocked?"checked":"disabled")+"> 列出相關保險箱服務名稱"+
+    (VAULT.unlocked?"":"（保險箱未解鎖，無法列出）")+"</label>"+
+    '<label class="row"><input type="checkbox" id="hoAccounts" '+
+    (VAULT.unlocked?"":"disabled")+"> 連帳號名稱一起列（預設只列服務名稱，密碼永遠不列）</label>"+
+    '<label class="row"><input type="checkbox" id="hoRedactLogs" '+
+    (logFiles.length?"":"disabled")+"> 附上 log 脫敏副本（"+logFiles.length+
+    " 個 log，遮罩密碼/token/IP）</label>"+
+    "<h3 style=\"margin:14px 0 6px\">附上關鍵檔案副本（勾選）</h3>"+
+    '<div style="max-height:220px;overflow:auto;border:1px solid var(--border);'+
+    'border-radius:10px;padding:8px 11px">'+
+    (keyCandidates.length?keyCandidates.map((f,i)=>
+      '<label class="row"><input type="checkbox" data-hofile="'+i+'" '+
+      (latestVersions.some(v=>v.path===f.path)?"checked":"")+"> "+
+      iconFor(f)+" "+esc(f.name)+' <span class="small">'+fmtSize(f.size)+
+      "</span></label>").join("")
+      :'<div class="small">來源裡沒有檔案可附。</div>')+"</div>"+
+    '<div class="small" id="hoSize" style="margin-top:8px"></div>'+
+    "<h3 style=\"margin:14px 0 6px\">交接說明.md 預覽</h3>"+
+    '<textarea id="hoPreview" readonly style="min-height:180px"></textarea>'+
+    '<div class="ops"><button id="hoCancel">取消</button>'+
+    '<button class="primary" id="hoGo">📦 產生交接包</button></div>',true);
+  const buildData=()=>{
+    const checked=[...box.querySelectorAll("[data-hofile]:checked")]
+      .map(el=>keyCandidates[Number(el.dataset.hofile)]);
+    const includeNames=box.querySelector("#hoVaultNames").checked;
+    const includeAccounts=box.querySelector("#hoAccounts").checked;
+    return {checked:checked,data:{
+      name:source.name,generatedAt:new Date().toLocaleString("zh-TW"),
+      sourceLabel:source.type==="workspace"?"工作區「"+source.name+"」":
+        source.type==="chain"?"版本鏈「"+source.name+"」":"資料夾",
+      rootPath:source.rootPath||"",
+      keyFiles:checked.map(f=>({name:f.name,path:f.path,
+        sizeLabel:fmtSize(f.size),modifiedLabel:fmtDate(f.mtime)})),
+      latestVersions:latestVersions,
+      recentFiles:recent.map(f=>({name:f.name,path:f.path,
+        modifiedLabel:fmtDate(f.mtime)})),
+      tabs:source.type==="workspace"
+        ?source.ws.tabs.map(t=>"工作區「"+source.ws.name+"」· "+t.path):[],
+      notes:notes,
+      bookmarks:S.bookmarks.slice(0,10)
+        .map(b=>({name:b.name,path:b.path})),
+      vaultServices:(includeNames&&VAULT.unlocked)
+        ?VAULT.entries.filter(e=>e.type!=="note")
+          .map(e=>({title:e.title,username:e.username||""})):[],
+      includeAccounts:includeAccounts,
+      logFiles:logFiles.map(f=>({name:f.name,path:f.path})),
+    }};
+  };
+  const refreshPreview=()=>{
+    const {checked,data}=buildData();
+    box.querySelector("#hoPreview").value=handoverMarkdown(data);
+    const total=checked.reduce((a,f)=>a+(f.size||0),0);
+    box.querySelector("#hoSize").textContent=
+      "已勾選 "+checked.length+" 個檔案，副本總大小 "+fmtSize(total)+
+      "（同名自動改名，不覆寫）";
+  };
+  box.querySelectorAll("input").forEach(el=>el.onchange=refreshPreview);
+  refreshPreview();
+  box.querySelector("#hoCancel").onclick=closeModal;
+  box.querySelector("#hoGo").onclick=async()=>{
+    const dest=box.querySelector("#hoDest").value.trim();
+    if(!dest){toast("請輸入目的地",true);return;}
+    const {checked,data}=buildData();
+    const md=handoverMarkdown(data);
+    const tree=JSON.parse(await fsCreateTree(JSON.stringify(
+      {root:dest,folders:["關鍵檔案"],readme:""})));
+    if(!tree.ok){toast(tree.error,true);return;}
+    const manifest={app:"FileStack",kind:"handover",version:1,
+      name:source.name,generatedAt:new Date().toISOString(),
+      source:source.type,rootPath:source.rootPath||"",
+      keyFiles:checked.map(f=>({name:f.name,path:f.path,size:f.size})),
+      latestVersions:latestVersions,
+      vaultServiceNames:data.vaultServices.map(v=>v.title),
+      note:"密碼與 log 原文不在交接包內"};
+    let r=JSON.parse(await fsWriteTextFile(
+      joinPath(dest,"交接說明.md"),md));
+    if(!r.ok){toast(r.error,true);return;}
+    r=JSON.parse(await fsWriteTextFile(joinPath(dest,"manifest.json"),
+      JSON.stringify(manifest,null,2)));
+    if(!r.ok){toast(r.error,true);return;}
+    let copied=0;
+    if(checked.length){
+      const res=JSON.parse(await fsCopyMove(JSON.stringify({
+        sources:checked.map(f=>f.path),
+        destDir:joinPath(dest,"關鍵檔案"),mode:"copy",conflict:"rename"})));
+      copied=(res.done||[]).length;
+      if(res.errors&&res.errors.length)
+        toast("部分檔案複製失敗："+res.errors.join("；"),true);
+    }
+    let redacted=0;
+    if(box.querySelector("#hoRedactLogs").checked){
+      for(const f of logFiles){
+        try{
+          const loaded=await loadLogParsed(f.path);
+          const red=redactText(loaded.content);
+          const outName=f.name.replace(/(\.[^.]+)?$/,"_脫敏$1");
+          const wr=JSON.parse(await fsWriteTextFile(
+            joinPath(dest,"關鍵檔案",outName),red.text));
+          if(wr.ok)redacted++;
+        }catch(e){/* skip unreadable log */}
+      }
+    }
+    closeModal();
+    toast("📦 交接包已產生："+dest+"（關鍵檔案 "+copied+" 個"+
+      (redacted?"、脫敏 log "+redacted+" 個":"")+"）");
+    refreshPanes();
+  };
+}
+
+/* ---- 3. 憑證健康（保險箱解鎖後才分析，明文只在記憶體） ---- */
+function refreshVaultHealthCount(){
+  if(!VAULT.unlocked)return null;
+  const report=vaultHealthAnalyze(VAULT.entries);
+  S.context.vaultHealthCount=report.rotationDue;
+  S.context.vaultHealthAt=Date.now();
+  scheduleSave();
+  return report;
+}
+function renderVaultHealth(body){
+  const report=refreshVaultHealthCount()||
+    vaultHealthAnalyze(VAULT.entries);
+  const sevLabel={high:"高",mid:"中",low:"低"};
+  const color=report.score>=90?"var(--accent2)":report.score>=70?
+    "var(--accent)":report.score>=45?"var(--warn)":"var(--danger)";
+  let h='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+    "<b>🩺 憑證健康</b>"+
+    '<span class="small">分析只在本機記憶體進行，分數是參考不是保證；'+
+    "密碼不會被寫入任何紀錄。</span>"+
+    '<span style="flex:1"></span>'+
+    '<button id="vhBack">← 回條目列表</button></div>'+
+    '<div class="healthHero"><div><div class="healthScore" style="color:'+
+    color+'">'+report.score+'<small> / 100</small></div>'+
+    '<div class="small">憑證健康分數 · '+report.grade+"</div></div>"+
+    '<div class="small" style="flex:1;min-width:260px;line-height:1.9">'+
+    "條目 "+report.total+" 個 · 高風險 "+report.counts.high+
+    " · 中 "+report.counts.mid+" · 低 "+report.counts.low+"<br>"+
+    "建議輪換（太舊／重複使用／太弱）：<b>"+report.rotationDue+"</b> 項"+
+    (report.issues.length?"":"<br>🎉 沒有發現問題，繼續保持。")+
+    "</div></div>";
+  h+=report.issues.map((issue,i)=>{
+    const e=VAULT.entries.find(x=>x.id===issue.entryId);
+    return '<div class="healthIssue"><span class="sev '+issue.severity+'">'+
+      sevLabel[issue.severity]+'</span><div class="grow"><b>'+
+      esc(issue.title)+"</b><div class=\"small\">"+esc(issue.message)+
+      '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+      '<button data-vhgo="'+i+'">前往條目</button>'+
+      (e&&e.type!=="note"
+        ?'<button data-vhgen="'+i+'">🎲 產生新密碼</button>':"")+
+      '<button data-vhsnooze="'+i+'">😴 延後 30 天</button>'+
+      "</div></div>";
+  }).join("");
+  body.innerHTML=h;
+  body.querySelector("#vhBack").onclick=()=>renderVaultList(body);
+  const entryOf=el=>VAULT.entries.find(
+    x=>x.id===report.issues[Number(
+      el.dataset.vhgo||el.dataset.vhgen||el.dataset.vhsnooze)].entryId);
+  body.querySelectorAll("[data-vhgo]").forEach(b=>b.onclick=()=>{
+    const e=entryOf(b);if(e)editVaultEntry(e,e.type);});
+  body.querySelectorAll("[data-vhsnooze]").forEach(b=>b.onclick=async()=>{
+    const e=entryOf(b);if(!e)return;
+    e.healthSnoozeUntil=Date.now()+30*86400000;
+    if(await saveVault()){toast("😴 已延後提醒 30 天："+e.title);
+      renderVaultHealth(body);}
+  });
+  body.querySelectorAll("[data-vhgen]").forEach(b=>b.onclick=async()=>{
+    const e=entryOf(b);if(!e)return;
+    const newPw=generatePassword({length:20,upper:true,digits:true,
+      symbols:true});
+    const ok=await confirmModal("🎲 產生新密碼",
+      "將為「"+esc(e.title)+"」產生一組 20 字元新密碼並複製到剪貼簿"+
+      "（30 秒自動清除）。<br><span class=\"small\">請先到該服務把密碼"+
+      "真的改掉，改完再按「已更新」；按取消不會更動保險箱。</span>",
+      "複製新密碼");
+    if(!ok)return;
+    await copyVaultSecret(newPw,"新密碼",true);
+    const done=await confirmModal("已在該服務更新密碼了嗎？",
+      "確認後保險箱會存入新密碼並記錄輪換日期。"+
+      "若還沒更新，請按取消，保險箱維持舊密碼。",
+      "已更新，存入保險箱");
+    if(!done){toast("保險箱未更動（仍是舊密碼）");return;}
+    e.password=newPw;
+    e.passwordChangedAt=Date.now();
+    e.updatedAt=Date.now();
+    e.healthSnoozeUntil=0;
+    if(await saveVault()){toast("🔐 已輪換密碼："+e.title);
+      renderVaultHealth(body);}
+  });
+}
+
+/* ---- 4. 資料中心（統一匯出/匯入） ---- */
+let dcState={tab:"export",profile:"full",custom:[],preselect:null,
+  importParsed:null,importModes:{}};
+async function currentSections(profile,custom){
+  const wanted=profileSections(profile,custom);
+  let vaultBlob=null;
+  if(wanted.includes("vaultEncrypted")){
+    try{
+      const r=JSON.parse(await fsVaultBlob());
+      if(r.ok&&r.exists)
+        vaultBlob={base64:r.base64,size:r.size,
+          note:"AES-256-GCM 加密區塊，需要主密碼才能匯入使用"};
+    }catch(e){/* vault optional */}
+  }
+  return buildSectionsFromState(S,{profile:profile,custom:custom,
+    vaultBlob:vaultBlob,
+    warehouseFolders:profile==="move"&&S.classify.warehouseReady
+      ?WAREHOUSE_FOLDERS:null});
+}
+function sectionCountsHtml(sections,checkedIds){
+  return DATA_SECTIONS.map(([id,label])=>{
+    const has=sections&&sections[id]!==undefined;
+    const count=has?sectionItemCount(id,sections[id]):0;
+    return '<label class="dcSection"><input type="checkbox" data-dcsec="'+
+      id+'" '+(checkedIds.includes(id)?"checked":"")+">"+
+      '<span><b>'+label+'</b><br><span class="cnt">'+
+      (id==="vaultEncrypted"?(has?"加密區塊 "+fmtSize(sections[id].size||0):
+        "保險箱尚未建立或未包含"):count+" 項")+
+      "</span></span></label>";
+  }).join("");
+}
+async function openDataCenter(opts){
+  opts=opts||{};
+  dcState.tab=opts.tab||"export";
+  if(opts.preselect){
+    dcState.profile="custom";
+    dcState.custom=[opts.preselect];
+    dcState.preselect=opts.preselect;
+  }
+  const box=openModal("<h2>🗄️ 資料中心</h2>"+
+    '<div class="sub">匯出、匯入、自動備份都在這裡。統一格式 '+
+    "<code>.filestack.json</code>（formatVersion 2）；"+
+    "保險箱永遠只以<b>加密區塊</b>進出，明文與主密碼永遠不在檔案裡。</div>"+
+    '<div class="profileRow">'+
+    [["export","⬆ 匯出"],["import","⬇ 匯入"],["backup","🕘 自動備份"]]
+      .map(t=>'<button data-dctab="'+t[0]+'" class="'+
+        (dcState.tab===t[0]?"on":"")+'">'+t[1]+"</button>").join("")+
+    "</div><div id=\"dcBody\"></div>"+
+    '<div class="ops"><button class="primary" id="dcClose">完成</button></div>',
+    true);
+  box.querySelector("#dcClose").onclick=closeModal;
+  box.querySelectorAll("[data-dctab]").forEach(b=>b.onclick=()=>{
+    dcState.tab=b.dataset.dctab;openDataCenter({tab:dcState.tab});});
+  const body=box.querySelector("#dcBody");
+  if(dcState.tab==="export")await renderDcExport(body);
+  else if(dcState.tab==="import")await renderDcImport(body);
+  else renderDcBackup(body);
+}
+async function renderDcExport(body){
+  const allSections=await currentSections("full",[]);
+  const profile=dcState.profile;
+  const checked=profileSections(profile,dcState.custom);
+  body.innerHTML=
+    '<div class="profileRow">'+Object.keys(EXPORT_PROFILES).map(p=>
+      '<button data-dcprofile="'+p+'" class="'+(profile===p?"on":"")+
+      '" title="'+esc(EXPORT_PROFILES[p].desc)+'">'+
+      EXPORT_PROFILES[p].label+"</button>").join("")+"</div>"+
+    '<div class="small">'+esc(EXPORT_PROFILES[profile].desc)+
+    (profile==="share"?"。⚠ 路徑仍會包含你的資料夾位置，分享前請確認。":"")+
+    (profile==="custom"?"。勾選要匯出的區塊：":"")+"</div>"+
+    '<div class="dcGrid">'+sectionCountsHtml(allSections,checked)+"</div>"+
+    '<div class="ops"><button id="dcCopyJson">📋 複製 JSON</button>'+
+    '<button class="primary" id="dcExportGo">⬆ 匯出到 exports 資料夾</button></div>';
+  body.querySelectorAll("[data-dcprofile]").forEach(b=>b.onclick=()=>{
+    dcState.profile=b.dataset.dcprofile;renderDcExport(body);});
+  body.querySelectorAll("[data-dcsec]").forEach(el=>el.onchange=()=>{
+    dcState.profile="custom";
+    dcState.custom=[...body.querySelectorAll("[data-dcsec]:checked")]
+      .map(x=>x.dataset.dcsec);
+    renderDcExport(body);
+  });
+  const buildContent=async()=>{
+    const sections=await currentSections(dcState.profile,dcState.custom);
+    const envelope=buildUnifiedEnvelope(sections,
+      {profile:dcState.profile,appVersion:INFO.version});
+    return {sections:sections,content:JSON.stringify(envelope,null,2)};
+  };
+  body.querySelector("#dcCopyJson").onclick=async()=>{
+    const {content}=await buildContent();
+    if(content.length>200000){
+      const ok=await confirmModal("JSON 很大",
+        "內容約 "+fmtSize(content.length)+
+        "，複製到剪貼簿可能很慢。仍要複製嗎？","仍要複製");
+      if(!ok)return;
+    }
+    await copyPathText([content]);
+    toast("📋 已複製統一備份 JSON（"+fmtSize(content.length)+"）");
+  };
+  body.querySelector("#dcExportGo").onclick=async()=>{
+    const {content}=await buildContent();
+    const label=EXPORT_PROFILES[dcState.profile].label;
+    const res=JSON.parse(await fsExport("datacenter",content,
+      "檔棧-"+label+".filestack"));
+    if(!res.ok){toast(res.error,true);return;}
+    toast("⬆ 已匯出"+label+"："+res.path);
+    closeModal();
+    const done=openModal("<h2>⬆ 已匯出"+esc(label)+"</h2>"+
+      '<input type="text" readonly value="'+esc(res.path)+'">'+
+      '<div class="ops"><button id="dcReveal">🔎 在檔案總管中顯示</button>'+
+      '<button class="primary" id="dcDone">完成</button></div>');
+    done.querySelector("#dcReveal").onclick=async()=>{
+      const r=JSON.parse(await fsReveal(res.path));
+      if(!r.ok)toast(r.error,true);};
+    done.querySelector("#dcDone").onclick=closeModal;
+  };
+}
+async function renderDcImport(body){
+  body.innerHTML=
+    '<div class="small">支援統一格式 v2（.filestack.json）、舊版各子系統匯出、'+
+    "舊版完整備份，程式會自動辨識。套用前會先快照目前狀態，可一鍵復原。</div>"+
+    '<label class="flabel">① 貼上 JSON</label>'+
+    '<textarea id="dcImpText" placeholder=\'{"app":"FileStack","formatVersion":2,...}\'></textarea>'+
+    '<label class="flabel">② 從 exports 資料夾選擇</label>'+
+    '<select id="dcImpExports" style="width:100%"><option value="">（載入中…）</option></select>'+
+    '<label class="flabel">③ 或輸入檔案完整路徑</label>'+
+    '<input type="text" id="dcImpPath" placeholder="D:\\...\\檔棧-完整備份-....filestack.json">'+
+    '<div class="ops"><button id="dcImpParse" class="primary">解析並預覽</button></div>'+
+    '<div id="dcImpPreview"></div>';
+  try{
+    const res=JSON.parse(await fsListExports());
+    body.querySelector("#dcImpExports").innerHTML=
+      '<option value="">（不使用）</option>'+
+      (res.exports||[]).map(f=>'<option value="'+esc(f.path)+'">'+
+        esc(f.name)+"（"+fmtSize(f.size)+"）</option>").join("");
+  }catch(e){/* optional */}
+  body.querySelector("#dcImpParse").onclick=async()=>{
+    let text=body.querySelector("#dcImpText").value.trim();
+    const expPath=body.querySelector("#dcImpExports").value;
+    const filePath=body.querySelector("#dcImpPath").value.trim();
+    try{
+      if(!text&&(expPath||filePath)){
+        const r=JSON.parse(await fsReadFile(filePath||expPath));
+        if(!r.ok)throw new Error(r.error);
+        text=r.content;
+      }
+      if(!text)throw new Error("請貼上 JSON，或選擇／輸入檔案");
+      const parsed=parseImportData(JSON.parse(text));
+      if(!parsed.ok)throw new Error(parsed.error);
+      dcState.importParsed=parsed;
+      dcState.importModes={};
+      renderDcImportPreview(body,parsed);
+    }catch(err){toast("解析失敗："+err.message,true);}
+  };
+}
+function renderDcImportPreview(body,parsed){
+  const box=body.querySelector("#dcImpPreview");
+  const sections=parsed.sections||{};
+  const ids=Object.keys(sections);
+  const conflicts=importConflicts(S,sections);
+  const formatLabel={v2:"統一格式 v2",legacy:"舊版子系統匯出",
+    "legacy-backup":"舊版完整備份"}[parsed.format]||parsed.format;
+  let h='<div class="okBox">辨識為<b>'+esc(formatLabel)+"</b>"+
+    (parsed.exportedAt?" · 匯出時間 "+esc(parsed.exportedAt):"")+
+    (parsed.appVersion?" · 來源版本 v"+esc(parsed.appVersion):"")+"</div>";
+  if(conflicts.length)
+    h+='<div class="warnBox">⚠ 注意：<br>'+
+      conflicts.map(esc).join("<br>")+"</div>";
+  h+='<div class="dcGrid">'+ids.map(id=>{
+    const label=(DATA_SECTIONS.find(s=>s[0]===id)||[id,id])[1];
+    const mode=dcState.importModes[id]||"merge";
+    return '<div class="dcSection"><span><b>'+label+'</b><br>'+
+      '<span class="cnt">'+sectionItemCount(id,sections[id])+" 項</span><br>"+
+      '<select data-dcmode="'+id+'">'+
+      '<option value="merge"'+(mode==="merge"?" selected":"")+">合併</option>"+
+      '<option value="replace"'+(mode==="replace"?" selected":"")+">取代</option>"+
+      '<option value="skip"'+(mode==="skip"?" selected":"")+">略過</option>"+
+      "</select></span></div>";
+  }).join("")+"</div>";
+  if(sections.vaultEncrypted&&sections.vaultEncrypted.base64)
+    h+='<label class="flabel">🔐 保險箱主密碼（驗證加密區塊，錯誤不會更動目前保險箱）</label>'+
+      '<input type="password" id="dcVaultPw" autocomplete="current-password">';
+  h+='<div class="ops"><button class="primary" id="dcImpApply">'+
+    "⬇ 套用匯入（先自動快照）</button></div>";
+  box.innerHTML=h;
+  box.querySelectorAll("[data-dcmode]").forEach(sel=>sel.onchange=()=>{
+    dcState.importModes[sel.dataset.dcmode]=sel.value;});
+  box.querySelector("#dcImpApply").onclick=async()=>{
+    const vaultPwEl=box.querySelector("#dcVaultPw");
+    await applyUnifiedImport(parsed,dcState.importModes,
+      vaultPwEl?vaultPwEl.value:"");
+  };
+}
+async function snapshotBeforeImport(){
+  const path=joinPath(INFO.dataDir,"pre-import-snapshot.json");
+  const r=JSON.parse(await fsWriteTextFile(path,JSON.stringify(S)));
+  return r.ok?path:null;
+}
+async function undoImport(){
+  const path=joinPath(INFO.dataDir,"pre-import-snapshot.json");
+  const r=JSON.parse(await fsReadFile(path));
+  if(!r.ok){toast("找不到匯入前快照",true);return;}
+  const ok=await confirmModal("復原匯入前狀態？",
+    "將回到上次匯入前的全部設定（工作區、書籤、規則等）。"+
+    "保險箱若已匯入取代，會保留匯入後的版本（舊版在 .pre-import）。",
+    "復原");
+  if(!ok)return;
+  S=migrate(JSON.parse(r.content));
+  entryCache.clear();focusedPane="a";
+  applySettingsToBackend();
+  scheduleSave();renderAll();refreshPanes();
+  toast("↩ 已復原匯入前狀態");
+}
+async function applyUnifiedImport(parsed,modes,vaultPassword){
+  const sections=parsed.sections||{};
+  const snapPath=await snapshotBeforeImport();
+  try{
+    // Vault first: if password verification fails, nothing else changes.
+    let vaultContent=null;
+    if(sections.vaultEncrypted&&sections.vaultEncrypted.base64&&
+       (modes.vaultEncrypted||"merge")!=="skip"){
+      if(!vaultPassword)throw new Error("含加密保險箱區塊，請輸入主密碼");
+      const r=JSON.parse(await fsVaultImportBlob(
+        sections.vaultEncrypted.base64,vaultPassword));
+      if(!r.ok)throw new Error(r.error);
+      vaultContent=r.content;
+    }
+    for(const id of Object.keys(sections)){
+      const mode=modes[id]||"merge";
+      if(mode==="skip"||id==="vaultEncrypted")continue;
+      applySectionImport(id,sections[id],mode);
+    }
+    if(vaultContent!=null){
+      try{VAULT.entries=JSON.parse(vaultContent).entries||[];}
+      catch(e){VAULT.entries=[];}
+      VAULT.master=vaultPassword;VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
+      VAULT.exists=true;onboardingEnv.vaultExists=true;
+    }
+    S=migrate(S);
+    S.dataCenter.lastImportAt=Date.now();
+    entryCache.clear();
+    applySettingsToBackend();
+    scheduleSave();renderAll();refreshPanes();
+    closeModal();
+    const done=openModal("<h2>⬇ 匯入完成</h2>"+
+      '<div class="sub">已套用匯入內容。'+
+      (snapPath?"匯入前狀態已快照，後悔可以一鍵復原。":"")+"</div>"+
+      '<div class="ops">'+(snapPath?
+        '<button id="dcUndoImport">↩ 復原匯入前狀態</button>':"")+
+      '<button class="primary" id="dcImpDone">完成</button></div>');
+    const undoBtn=done.querySelector("#dcUndoImport");
+    if(undoBtn)undoBtn.onclick=async()=>{closeModal();await undoImport();};
+    done.querySelector("#dcImpDone").onclick=closeModal;
+  }catch(err){
+    toast("匯入失敗："+err.message+"（目前設定未更動）",true);
+  }
+}
+function applySectionImport(id,data,mode){
+  const replace=mode==="replace";
+  switch(id){
+    case "workspaces":{
+      const list=(data.workspaces||[]).map(w=>reIdWorkspace(clone(w)));
+      if(!list.length)break;
+      if(replace){S.workspaces=list;S.activeWorkspaceId=list[0].id;}
+      else{
+        const names=new Set(S.workspaces.map(w=>w.name));
+        for(const w of list){
+          if(names.has(w.name))w.name=w.name+"（匯入）";
+          S.workspaces.push(w);
+        }
+      }
+      break;}
+    case "bookmarks":
+      applyImport("bookmarks",data,mode);break;
+    case "quickLocations":
+      applyImport("quickLocations",data,mode);break;
+    case "classificationRules":
+      applyImport("classifyRules",
+        {rules:data.rules||[],settings:data.classifySettings},mode);
+      break;
+    case "settings":
+      S.settings=Object.assign(defaultSettings(),data.settings||{});
+      break;
+    case "onboarding":
+      S.onboarding=normalizeOnboarding(data.onboarding);
+      S.onboarding.welcomeSeen=true;S.onboarding.whatsNewSeen=true;
+      break;
+    case "futureNotes":{
+      const incoming=data.notes||[];
+      if(replace)S.context.notes=clone(incoming);
+      else{
+        const keys=new Set(S.context.notes.map(n=>n.path+"|"+n.text));
+        for(const n of incoming)
+          if(!keys.has(n.path+"|"+n.text)){
+            const nn=clone(n);nn.id=uid();S.context.notes.push(nn);
+          }
+      }
+      break;}
+    case "versionStatus":
+      if(replace){
+        S.context.versionStatus=clone(data.versionStatus||{});
+        S.context.versionRules=clone(data.versionRules||{});
+      }else{
+        Object.assign(S.context.versionStatus,data.versionStatus||{});
+        Object.assign(S.context.versionRules,data.versionRules||{});
+      }
+      break;
+    case "tempTTL":{
+      const incoming=data.ttl||[];
+      if(replace)S.classify.ttl=clone(incoming);
+      else{
+        const paths=new Set(S.classify.ttl.map(r=>r.path));
+        for(const r of incoming)
+          if(!paths.has(r.path))S.classify.ttl.push(clone(r));
+      }
+      break;}
+    case "interruptStack":
+      if(replace)S.context.interruptStack=clone(data.interruptStack||[]);
+      else S.context.interruptStack=
+        S.context.interruptStack.concat(clone(data.interruptStack||[]));
+      break;
+    case "companionHistory":
+      if(replace)S.context.openEvents=clone(data.openEvents||[]);
+      else S.context.openEvents=pruneOpenEvents(
+        S.context.openEvents.concat(data.openEvents||[]),Date.now());
+      if(data.companionEnabled!==undefined)
+        S.context.companionEnabled=!!data.companionEnabled;
+      break;
+    case "warehouseConfig":
+      if(data.warehouseRoot){
+        S.classify.warehouseRoot=data.warehouseRoot;
+        S.classify.warehouseReady=!!data.warehouseReady;
+      }
+      break;
+  }
+}
+function renderDcBackup(body){
+  const dc=S.dataCenter;
+  body.innerHTML=
+    '<label class="row"><input type="checkbox" id="dcAutoBackup" '+
+    (dc.autoBackup?"checked":"")+"> 自動備份（啟動時若超過 24 小時，"+
+    "備份到倉庫 06_封存/檔棧備份，保留最近 10 份）</label>"+
+    '<div class="small">上次自動備份：'+
+    (dc.lastAutoBackupAt?fmtDate(dc.lastAutoBackupAt):"尚未")+
+    "<br>倉庫："+(S.classify.warehouseReady?esc(S.classify.warehouseRoot):
+      "尚未設定（自動備份需要倉庫）")+
+    "<br>下班儀式的備份與自動備份共用同一位置與格式，同一天不會重複。</div>"+
+    '<div class="ops" style="justify-content:flex-start">'+
+    '<button id="dcBackupNow">🕘 立刻備份一次</button>'+
+    '<button id="dcUndoImport2">↩ 復原匯入前快照</button></div>';
+  body.querySelector("#dcAutoBackup").onchange=e=>{
+    dc.autoBackup=e.target.checked;scheduleSave();};
+  body.querySelector("#dcBackupNow").onclick=async()=>{
+    const ok=await runAutoBackup(true);
+    if(ok)renderDcBackup(body);
+  };
+  body.querySelector("#dcUndoImport2").onclick=undoImport;
+}
+async function runAutoBackup(manual){
+  if(!S.classify.warehouseReady){
+    if(manual)toast("先設定 D 槽倉庫，自動備份才有地方放",true);
+    return false;
+  }
+  try{
+    const sections=await currentSections("full",[]);
+    const envelope=buildUnifiedEnvelope(sections,
+      {profile:"full",appVersion:INFO.version});
+    const dir=joinPath(S.classify.warehouseRoot,"06_封存","檔棧備份");
+    const r=JSON.parse(await fsBackupRotate(JSON.stringify({
+      dir:dir,content:JSON.stringify(envelope,null,2),
+      keep:10,skipIfToday:!manual})));
+    if(!r.ok)throw new Error(r.error);
+    S.dataCenter.lastAutoBackupAt=Date.now();
+    scheduleSave();
+    if(manual)toast(r.skipped?"今天已有備份："+r.path:
+      "🕘 已備份："+r.path);
+    return true;
+  }catch(e){
+    toast("自動備份失敗："+e.message,true);
+    return false;
+  }
+}
+async function maybeAutoBackupOnLaunch(){
+  if(autoBackupDue(S.dataCenter.lastAutoBackupAt,Date.now(),
+      S.dataCenter.autoBackup))
+    await runAutoBackup(false);
+}
+
 /* ================= KEYBOARD ================= */
 function isTyping(e){
   const t=e.target;
@@ -6356,6 +7665,7 @@ document.addEventListener("keydown",e=>{
   }
   if(ctrl&&e.shiftKey&&lower==="b"){e.preventDefault();openBoard();return;}
   if(ctrl&&e.shiftKey&&lower==="j"){e.preventDefault();openClassify("health");return;}
+  if(ctrl&&e.shiftKey&&lower==="e"){e.preventDefault();openDataCenter({});return;}
   if(ctrl&&e.shiftKey&&lower==="x"){e.preventDefault();startInterrupt();return;}
   if(ctrl&&e.shiftKey&&lower==="q"){e.preventDefault();openShutdown();return;}
   if(ctrl&&e.shiftKey&&lower==="i"){e.preventDefault();openClassify("triage");return;}
@@ -6560,6 +7870,8 @@ window.addEventListener("beforeunload",()=>{saveNow();});
   scheduleSave();
   checkDesktopGuard(true);
   autoRecycleExpiredOnLaunch();
+  maybeEvapOnLaunch();
+  maybeAutoBackupOnLaunch();
   if(restored&&introDecision==="none")
     toast("✓ 已回復上次的工作狀態");
   renderInterruptBanner();
