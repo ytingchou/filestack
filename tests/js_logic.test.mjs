@@ -12,9 +12,9 @@ const m = html.match(/\/\/ ==PURE-BEGIN==([\s\S]*?)\/\/ ==PURE-END==/);
 assert(m, "PURE section markers not found");
 const pure = new Function(
   m[1] +
-    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText,defaultOnboarding,normalizeOnboarding,onboardingDecision,TOUR_STEPS,CHECKLIST_ITEMS,checklistStatus,defaultContextState,normalizeContextState,sanitizeFolderTitle,interruptFolderName,elapsedLabel,dateKey,shouldShowMorning,noteVisible,noteTriggerLabel,pruneOpenEvents,companionScores,logLevelOf,logTimestampOf,normalizeLogMessage,isLogLike,parseLogText,compareLogCategories,redactText,parseVersionName,formatDateToken,bumpVersionToken,weeklyRelayDate,nextVersionName,groupVersionChains,versionBadgeMap,learnVersionRule};"
+    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText,defaultOnboarding,normalizeOnboarding,onboardingDecision,TOUR_STEPS,CHECKLIST_ITEMS,checklistStatus,defaultContextState,normalizeContextState,sanitizeFolderTitle,interruptFolderName,elapsedLabel,dateKey,shouldShowMorning,noteVisible,noteTriggerLabel,pruneOpenEvents,companionScores,logLevelOf,logTimestampOf,normalizeLogMessage,isLogLike,parseLogText,compareLogCategories,redactText,parseVersionName,formatDateToken,bumpVersionToken,weeklyRelayDate,nextVersionName,groupVersionChains,versionBadgeMap,learnVersionRule,TERMINAL_SHELLS,normalizeTerminalShell,terminalShellLabel,psCdCommand};"
 )();
-const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath, defaultOnboarding, normalizeOnboarding, onboardingDecision, TOUR_STEPS, CHECKLIST_ITEMS, checklistStatus, defaultContextState, normalizeContextState, sanitizeFolderTitle, interruptFolderName, elapsedLabel, dateKey, shouldShowMorning, noteVisible, noteTriggerLabel, pruneOpenEvents, companionScores, logLevelOf, logTimestampOf, normalizeLogMessage, isLogLike, parseLogText, compareLogCategories, redactText, parseVersionName, formatDateToken, bumpVersionToken, weeklyRelayDate, nextVersionName, groupVersionChains, versionBadgeMap, learnVersionRule } = pure;
+const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath, defaultOnboarding, normalizeOnboarding, onboardingDecision, TOUR_STEPS, CHECKLIST_ITEMS, checklistStatus, defaultContextState, normalizeContextState, sanitizeFolderTitle, interruptFolderName, elapsedLabel, dateKey, shouldShowMorning, noteVisible, noteTriggerLabel, pruneOpenEvents, companionScores, logLevelOf, logTimestampOf, normalizeLogMessage, isLogLike, parseLogText, compareLogCategories, redactText, parseVersionName, formatDateToken, bumpVersionToken, weeklyRelayDate, nextVersionName, groupVersionChains, versionBadgeMap, learnVersionRule, TERMINAL_SHELLS, normalizeTerminalShell, terminalShellLabel, psCdCommand } = pure;
 
 // fmtSize
 assert.equal(fmtSize(0), "0 B");
@@ -452,5 +452,19 @@ assert.equal(badges["D:\\a_v1"].isLatest, false);
 const rule = learnVersionRule("簡報_20261210_v2.pptx", "簡報-2026-12-13-v3.pptx");
 assert.equal(rule.dateFormat, "YYYY-MM-DD");
 assert.equal(rule.separator, "-");
+
+// quick terminal (v0.3.1): shell preference + cd command escaping
+assert.deepEqual(TERMINAL_SHELLS.map((x) => x[0]),
+  ["auto", "pwsh", "powershell", "wt", "cmd"]);
+assert.equal(normalizeTerminalShell("pwsh"), "pwsh");
+assert.equal(normalizeTerminalShell("wt"), "wt");
+assert.equal(normalizeTerminalShell(undefined), "auto");
+assert.equal(normalizeTerminalShell("bash"), "auto");
+assert(terminalShellLabel("auto").includes("PowerShell 7"));
+assert.equal(psCdCommand("C:\\Users\\yuting"), "cd 'C:\\Users\\yuting'");
+assert.equal(psCdCommand("D:\\My Documents\\專案 & 備份 [v2]"),
+  "cd 'D:\\My Documents\\專案 & 備份 [v2]'");
+assert.equal(psCdCommand("C:\\it's here"), "cd 'C:\\it''s here'");
+assert.equal(psCdCommand("D:\\$money`tick;rm"), "cd 'D:\\$money`tick;rm'");
 
 console.log("js_logic.test.mjs: all assertions passed");

@@ -437,6 +437,7 @@ body.light #interruptBanner{background:#fff1de;color:#7a4d00}
   <div class="sep"></div>
   <button id="tbBookmark" title="把目前資料夾加入書籤（Ctrl+D）">⭐ 書籤</button>
   <button id="tbQuick" title="把目前資料夾加入快速位置">⚡ 快速位置</button>
+  <button id="tbTerminal" title="在此開啟 PowerShell（Ctrl+`；Shift+點擊＝系統管理員）">⌨ PowerShell</button>
   <div class="sep"></div>
   <button id="tbView" title="切換清單／格狀檢視">▦ 檢視</button>
   <label class="lbl">排序</label>
@@ -1506,6 +1507,26 @@ function warehouseReadmeText(root){
     "桌面保持在 25 個項目以內；超過就開檔棧「分類收件匣」清一輪。",
   ].join("\r\n");
 }
+/* ---- 快速開啟 PowerShell（v0.3.1）---- */
+const TERMINAL_SHELLS=[
+  ["auto","自動（優先 PowerShell 7，找不到用 Windows PowerShell）"],
+  ["pwsh","PowerShell 7（pwsh）"],
+  ["powershell","Windows PowerShell 5.1"],
+  ["wt","Windows Terminal（新分頁）"],
+  ["cmd","命令提示字元（cmd）"],
+];
+function normalizeTerminalShell(s){
+  return TERMINAL_SHELLS.some(x=>x[0]===s)?s:"auto";
+}
+function terminalShellLabel(s){
+  const hit=TERMINAL_SHELLS.find(x=>x[0]===normalizeTerminalShell(s));
+  return hit?hit[1]:"自動";
+}
+// PowerShell single-quoted cd command: '' escapes a quote; $, `, &, ;
+// and brackets stay literal inside single quotes.
+function psCdCommand(path){
+  return "cd '"+String(path||"").replace(/'/g,"''")+"'";
+}
 // ==PURE-END==
 
 /* ================= STATE ================= */
@@ -1527,7 +1548,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function defaultSettings(){
   return {theme:"dark",showHidden:false,preview:true,sidebar:true,
     confirmDelete:true,defaultView:"list",defaultSort:"name",
-    autostart:false,closeToTray:false};
+    autostart:false,closeToTray:false,terminalShell:"auto"};
 }
 function newTab(path,opts){
   opts=opts||{};
@@ -2428,6 +2449,46 @@ async function copyPathText(paths){
   const res=JSON.parse(await fsClipboard(paths.join("\r\n")));
   toast(res.ok?"📋 已複製路徑到剪貼簿":res.error,!res.ok);
 }
+/* ================= QUICK TERMINAL (v0.3.1) =================
+   Ctrl+` opens the preferred shell in the focused pane's folder
+   (Ctrl+Shift+` = administrator). Backend sets the process working
+   directory, so folder names with spaces/Chinese/&/[] are safe. */
+async function openTerminalAt(path,admin){
+  if(!path||path==="::pc"){toast("請先進入一個資料夾，再開啟 PowerShell",true);return;}
+  let res;
+  try{
+    res=JSON.parse(await fsOpenTerminal(path,
+      normalizeTerminalShell(S.settings.terminalShell),!!admin));
+  }catch(e){toast("開啟終端機失敗："+e,true);return;}
+  if(res.ok){
+    toast("⌨ 已在 "+res.shellLabel+(admin?"（系統管理員）":"")+
+      " 開啟："+res.dir+(res.fallback&&res.note?"（"+res.note+"）":""));
+  }else if(res.cancelled){
+    toast("已取消系統管理員授權，沒有開啟終端機");
+  }else{
+    toast(res.error||"開啟終端機失敗",true);
+  }
+}
+function openTerminalHere(admin){
+  const t=focusedTab();
+  openTerminalAt(t?t.path:"",admin);
+}
+async function copyCdCommand(path){
+  if(!path||path==="::pc"){toast("請先進入一個資料夾",true);return;}
+  const res=JSON.parse(await fsClipboard(psCdCommand(path)));
+  toast(res.ok?"📋 已複製 cd 指令，貼到 PowerShell 即可前往":res.error,!res.ok);
+}
+// Shared context-menu entries. `dir` is the folder to open in (callers
+// pass a file's parent folder); the backend also resolves files itself.
+function terminalMenuItems(dir){
+  return [
+    {icon:"⌨",label:"在此開啟 PowerShell",hk:"Ctrl+`",
+      onClick:()=>openTerminalAt(dir,false)},
+    {icon:"🛡",label:"以系統管理員開啟 PowerShell",hk:"Ctrl+Shift+`",
+      onClick:()=>openTerminalAt(dir,true)},
+    {icon:"📋",label:"複製 cd 指令",onClick:()=>copyCdCommand(dir)},
+  ];
+}
 async function copyToOtherPane(mode){
   const ws=curWs();
   if(!ws.split.on){toast("先開啟雙窗格（Ctrl+\\）",true);return;}
@@ -2455,6 +2516,10 @@ function entryCtx(e,pane,tab){
   }else if(one){
     items.push({icon:"↗",label:"用預設程式開啟",hk:"Enter",onClick:()=>openEntry(pane,tab,one)});
     items.push({icon:"📂",label:"開啟所在資料夾（新分頁）",onClick:()=>addTab(parentOf(one.path))});
+  }
+  if(one){
+    items.push({sep:true});
+    items.push(...terminalMenuItems(one.isDir?one.path:parentOf(one.path)));
   }
   if(sel.length){
     items.push({sep:true});
@@ -2509,6 +2574,8 @@ function paneCtx(e,pane,tab){
       onClick:async()=>{const r=JSON.parse(await fsOpen(tab.path));
         if(!r.ok)toast(r.error,true);}},
     {icon:"📋",label:"複製此資料夾路徑",onClick:()=>copyPathText([tab.path])},
+    {sep:true},
+    ...terminalMenuItems(tab.path),
   ]);
 }
 function tabCtx(e,ws,tab){
@@ -2522,6 +2589,8 @@ function tabCtx(e,ws,tab){
       ws.activeTabId=t.id;scheduleSave();loadTab(t,true);}},
     {icon:"◫",label:"在右側窗格顯示",onClick:()=>{
       ws.split={on:true,tabId:tab.id};scheduleSave();renderAll();}},
+    {sep:true},
+    ...terminalMenuItems(tab.path),
     {sep:true},
   ];
   if(g){
@@ -2594,6 +2663,8 @@ function workspaceCtx(e,ws){
       toast("已複製工作區「"+c.name+"」");}},
     {icon:"🗂️",label:"從目前分頁建立新工作區",onClick:()=>addWorkspace(true)},
     {sep:true},
+    ...terminalMenuItems((ws.tabs.find(t=>t.id===ws.activeTabId)||{}).path||""),
+    {sep:true},
     {icon:"⬆",label:"匯出此工作區",onClick:()=>exportKind("workspace",ws.id)},
     {icon:"⬆",label:"匯出全部工作區",onClick:()=>exportKind("workspaces")},
     {icon:"⬇",label:"匯入工作區…",onClick:()=>importKind("workspace")},
@@ -2618,6 +2689,8 @@ function bookmarkCtx(e,b){
       if(n){b.name=n;scheduleSave();renderSidebar();}}},
     {icon:"📋",label:"複製路徑",onClick:()=>copyPathText([b.path])},
     {sep:true},
+    ...terminalMenuItems(b.path),
+    {sep:true},
     {icon:"🗑",label:"刪除書籤",danger:true,onClick:()=>{
       S.bookmarks=S.bookmarks.filter(x=>x.id!==b.id);
       scheduleSave();renderSidebar();toast("已刪除書籤「"+b.name+"」");}},
@@ -2629,6 +2702,8 @@ function quickCtx(e,q){
     {icon:"🗂️",label:"在新分頁開啟",onClick:()=>addTab(q.path)},
     {icon:"✏️",label:"編輯（名稱／路徑／快捷鍵）",onClick:()=>editQuick(q)},
     {icon:"📋",label:"複製路徑",onClick:()=>copyPathText([q.path])},
+    {sep:true},
+    ...terminalMenuItems(q.path),
     {sep:true},
     {icon:"🗑",label:"刪除快速位置",danger:true,onClick:()=>{
       S.quickLocations=S.quickLocations.filter(x=>x.id!==q.id);
@@ -2872,6 +2947,10 @@ function paletteCandidates(){
     ["⭐","書籤管理","","指令",bookmarkManager],
     ["⚡","快速位置管理","","指令",quickManager],
     ["◫","切換雙窗格","Ctrl+\\","指令",toggleSplit],
+    ["⌨","在此開啟 PowerShell","目前資料夾 · Ctrl+`","終端機",()=>openTerminalHere(false)],
+    ["🛡","以系統管理員開啟 PowerShell","目前資料夾 · Ctrl+Shift+`","終端機",()=>openTerminalHere(true)],
+    ["📋","複製 cd 指令","貼到既有 PowerShell 前往目前資料夾","終端機",()=>{
+      const t=focusedTab();copyCdCommand(t?t.path:"");}],
     ["🗂️","新增分頁","Ctrl+T","指令",()=>addTab(focusedTab()?focusedTab().path:INFO.home)],
     ["🏠","新增工作區","","指令",()=>addWorkspace(false)],
     ["🩺","桌面健檢","Ctrl+Shift+J","分類",()=>openClassify("health")],
@@ -6059,6 +6138,15 @@ function openSettings(){
     '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
     '<button id="setClearEvents">清除同伴歷史（'+S.context.openEvents.length+' 筆）</button>'+
     '<button id="setNotes">💬 留言總覽（'+S.context.notes.length+' 則）</button></div>'+
+    '<hr class="sep"><h3 style="margin:4px 0">⌨ 快速開啟 PowerShell</h3>'+
+    '<label class="row">終端機偏好 <select id="setTerminalShell">'+
+      TERMINAL_SHELLS.map(x=>'<option value="'+x[0]+'"'+
+        (normalizeTerminalShell(st.terminalShell)===x[0]?" selected":"")+
+        ">"+x[1]+"</option>").join("")+
+      '</select></label>'+
+    '<div class="small">Ctrl+` 在目前資料夾開啟（Ctrl+Shift+` 系統管理員，'+
+    '會跳 UAC 確認）；工具列與右鍵選單也有入口。選的 shell 找不到時會'+
+    '自動改用下一個並提示。</div>'+
     '<hr class="sep"><h3 style="margin:4px 0">匯出 / 匯入</h3>'+
     '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
     '<button data-exp="tabGroups">⬆ 分頁群組</button>'+
@@ -6109,6 +6197,7 @@ function openSettings(){
   bind("#setVaultLock",el=>cs.vaultAutoLockMin=Math.max(1,Number(el.value)||5));
   bind("#setView",el=>st.defaultView=el.value);
   bind("#setSort",el=>st.defaultSort=el.value);
+  bind("#setTerminalShell",el=>st.terminalShell=normalizeTerminalShell(el.value));
   box.querySelectorAll("[data-exp]").forEach(b=>b.onclick=()=>exportKind(b.dataset.exp));
   box.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>importKind(b.dataset.imp));
   bind("#setCompanion",el=>S.context.companionEnabled=el.checked);
@@ -6179,6 +6268,12 @@ const SHORTCUTS=[
     ["右鍵 → 💬 留言給未來的我","給檔案留言，下次打開／到期／被修改時浮現"],
     ["預覽窗格 🔍 Log 透鏡","錯誤時間線、歸納、比較與一鍵脫敏（.log）"],
     ["右鍵 → 🔁 複製為新版本","自動加日期/版本號複製簡報（weekly 用「複製為本週會議」）"]]],
+  ["終端機（v0.3.1）",[
+    ["Ctrl+`","在此開啟 PowerShell（焦點窗格的目前資料夾；shell 可在設定選）"],
+    ["Ctrl+Shift+`","以系統管理員開啟 PowerShell（UAC 確認）"],
+    ["工具列 ⌨ PowerShell","在此開啟（Shift+點擊＝系統管理員）"],
+    ["右鍵 → ⌨ 在此開啟 PowerShell","資料夾／檔案所在資料夾／空白處／書籤／快速位置／分頁皆可"],
+    ["右鍵 → 📋 複製 cd 指令","複製 cd '路徑'，貼到既有 PowerShell 前往該資料夾"]]],
   ["新手引導（v0.3）",[
     ["頂部「🌱 引導」","重看新手導覽、開始使用清單、三區系統說明"],
     ["← / → / Enter（導覽中）","上一步／下一步"],
@@ -6250,6 +6345,11 @@ document.addEventListener("keydown",e=>{
     if(q.hotkey&&hotkeyMatches(parseHotkey(q.hotkey),e)){
       e.preventDefault();navigateFocused(q.path);return;
     }
+  }
+  // Ctrl+` quick terminal (VSCode-style); Shift = administrator.
+  // e.code is layout-independent (Ctrl+Shift+` types "~" on US layouts).
+  if(ctrl&&!e.altKey&&e.code==="Backquote"&&!modalOpen&&!boardOpen){
+    e.preventDefault();openTerminalHere(e.shiftKey);return;
   }
   if(ctrl&&!e.altKey&&(lower==="p"&&!e.shiftKey||lower==="k")){
     e.preventDefault();openPalette();return;
@@ -6401,6 +6501,7 @@ $("tbPaste").onclick=pasteClipboard;
 $("tbDelete").onclick=deleteSelected;
 $("tbBookmark").onclick=()=>{const t=focusedTab();if(t)addBookmark(t.path);};
 $("tbQuick").onclick=()=>{const t=focusedTab();if(t)addQuick(t.path);};
+$("tbTerminal").onclick=e=>openTerminalHere(e.shiftKey);
 $("tbView").onclick=()=>{
   const t=focusedTab();if(!t)return;
   t.view=t.view==="grid"?"list":"grid";
@@ -6431,7 +6532,7 @@ window.addEventListener("beforeunload",()=>{saveNow();});
 (async function init(){
   try{INFO=JSON.parse(await fsInfo());}
   catch(e){INFO={home:"C:\\",documents:"C:\\",downloads:"C:\\",desktop:"C:\\",
-    dataDir:"",exePath:"",version:"0.3.0",drives:[],hotkeyOK:false};}
+    dataDir:"",exePath:"",version:"0.3.1",drives:[],hotkeyOK:false};}
   let restored=false,existingWithoutOnboarding=false;
   try{
     const raw=await fsLoad();

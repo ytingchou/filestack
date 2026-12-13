@@ -19,7 +19,7 @@ import (
 var indexHTML string
 
 const windowTitle = "檔棧 FileStack"
-const version = "0.3.0"
+const version = "0.3.1"
 
 func main() {
 	if checkSingleInstance() {
@@ -159,6 +159,9 @@ func main() {
 			procShowWindow.Call(mainHWND, swHide)
 		}
 		return "ok", nil
+	})
+	_ = w.Bind("fsOpenTerminal", func(path, shell string, admin bool) (string, error) {
+		return openTerminalOp(path, shell, admin), nil
 	})
 	_ = w.Bind("fsQuit", func() (string, error) {
 		if onQuit != nil {
