@@ -423,6 +423,49 @@ body.light #interruptBanner{background:#fff1de;color:#7a4d00}
 .sev.high{background:color-mix(in srgb,var(--danger) 25%,transparent);color:var(--danger)}
 .sev.mid{background:color-mix(in srgb,var(--warn) 25%,transparent);color:var(--warn)}
 .sev.low{background:var(--panel3);color:var(--muted)}
+
+/* ---------- v0.5 情境教練 ---------- */
+#coachCard{position:fixed;right:18px;bottom:46px;width:360px;max-width:92vw;
+  background:var(--panel);border:1px solid var(--accent2);border-radius:15px;
+  box-shadow:var(--shadow);padding:15px 17px;z-index:320;display:none;
+  animation:pop .16s ease;line-height:1.65}
+#coachCard.show{display:block}
+#coachCard.err{border-color:var(--warn)}
+#coachCard .ccHead{display:flex;gap:9px;align-items:flex-start}
+#coachCard .ccIcon{font-size:21px;line-height:1.3}
+#coachCard .ccTitle{font-weight:800;font-size:15px;flex:1}
+#coachCard .ccWhy{color:var(--accent2);font-size:12.5px;margin:5px 0 2px}
+#coachCard.err .ccWhy{color:var(--warn)}
+#coachCard .ccBody{color:var(--muted);font-size:13px}
+#coachCard .ccSteps{margin:6px 0 0;padding-left:19px;color:var(--muted);
+  font-size:13px}
+#coachCard .ccOps{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#coachCard .ccOps button{padding:4px 10px;font-size:12.5px}
+#coachCard .ccFoot{color:var(--muted);font-size:11.5px;margin-top:9px;
+  display:flex;gap:8px;align-items:center}
+#coachCard .ccFoot button{border:none;background:none;color:var(--muted);
+  padding:0;font-size:11.5px;text-decoration:underline}
+#coachCard .ccFoot button:hover{color:var(--text)}
+.coachStrip{border:1px solid var(--accent2);
+  background:color-mix(in srgb,var(--accent2) 10%,var(--panel));
+  border-radius:12px;padding:11px 15px;margin:0 0 14px;line-height:1.7}
+.coachStrip .csHead{display:flex;gap:8px;align-items:center;font-weight:800}
+.coachStrip .csHead .grow{flex:1}
+.coachStrip ol{margin:5px 0 2px;padding-left:21px;color:var(--muted);
+  font-size:13px}
+.coachStrip.pulse{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 45%,transparent)}
+.helpFeat{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);
+  border-radius:11px;padding:10px 13px;margin:7px 0;background:var(--panel2)}
+.helpFeat .hfMain{flex:1;min-width:0}
+.helpFeat .hfTitle{font-weight:750}
+.helpFeat .hfValue{color:var(--muted);font-size:12.5px;line-height:1.6}
+.masteryTag{font-size:11px;font-weight:800;border-radius:9px;padding:1px 8px;
+  white-space:nowrap}
+.masteryTag.mastered{background:color-mix(in srgb,var(--accent2) 25%,transparent);
+  color:var(--accent2)}
+.masteryTag.used{background:color-mix(in srgb,var(--accent) 25%,transparent);
+  color:var(--accent)}
+.masteryTag.unused{background:var(--panel3);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -436,6 +479,7 @@ body.light #interruptBanner{background:#fff1de;color:#7a4d00}
   <button id="btnInterrupt" title="插單模式：封存目前工作、開插單資料夾（Ctrl+Shift+X）">🚨 插單</button>
   <button id="btnShutdown" title="下班儀式：快照工作檯、鎖保險箱、備份（Ctrl+Shift+Q）">🌙 下班</button>
   <button id="btnHelp" title="新手引導：重看導覽、開始使用清單、三區系統說明">🌱 引導</button>
+  <button id="btnCoach" title="我卡住了：描述想做的事，情境教練帶你去（F1）">🆘 卡住了</button>
   <button id="btnShortcuts" class="iconBtn" title="全部快捷鍵（Ctrl+/ 或 ?）">⌨</button>
   <button id="btnSettings" class="iconBtn" title="設定、匯出匯入、備份">⚙</button>
 </header>
@@ -488,6 +532,7 @@ body.light #interruptBanner{background:#fff1de;color:#7a4d00}
 </footer>
 
 <div id="ctxMenu"></div>
+<div id="coachCard" role="status"></div>
 <div id="toast"></div>
 <div class="overlay" id="modalOverlay"><div class="dialog" id="modalBox"></div></div>
 <div class="overlay" id="paletteOverlay"><div id="palette">
@@ -1032,6 +1077,8 @@ const TOUR_STEPS=[
    body:"左右兩個資料夾並排，各自獨立導航。Ctrl+Shift+C／M 把選取檔案複製或移動到另一側，整理檔案快很多。"},
   {id:"context",target:"#btnInterrupt",title:"🚨 插單與下班（Ctrl+Shift+X／Q）",
    body:"被打斷時按 Ctrl+Shift+X 封存目前工作、開插單資料夾，結案自動歸檔並原樣回來；下班按 🌙 做儀式，隔天開工簡報接住你。"},
+  {id:"coach",target:"#btnCoach",title:"🆘 卡住了就按 F1（情境教練）",
+   body:"不用背功能：按 F1 用一句話描述想做的事，教練帶你過去。教練提示只在你卡住或做法低效時出現，不會在開機時跳 tips；用熟的功能就不再提醒。"},
   {id:"shortcuts",target:"#btnShortcuts",title:"⌨ 快捷鍵與引導（?）",
    body:"按 ? 看全部快捷鍵。頂部的「🌱 引導」隨時可以重看這個導覽、打開開始使用清單，或複習三區系統。"},
 ];
@@ -1716,6 +1763,7 @@ const DATA_SECTIONS=[
   ["companionHistory","👥 檔案同伴歷史"],
   ["warehouseConfig","🏭 倉庫設定"],
   ["vaultEncrypted","🔐 保險箱（加密區塊）"],
+  ["coachStats","🧭 情境教練統計（本機行為計數）"],
 ];
 const EXPORT_PROFILES={
   full:{label:"完整備份",desc:"全部區塊（保險箱只含加密區塊）",
@@ -1755,6 +1803,7 @@ function buildSectionsFromState(st,opts){
     interruptStack:{interruptStack:cloneO((st.context||{}).interruptStack||[])},
     companionHistory:{openEvents:cloneO((st.context||{}).openEvents||[]),
       companionEnabled:!!(st.context||{}).companionEnabled},
+    coachStats:{coach:cloneO(st.coach||{})},
     warehouseConfig:{warehouseRoot:(st.classify||{}).warehouseRoot||"",
       warehouseReady:!!(st.classify||{}).warehouseReady,
       folders:opts.warehouseFolders||null},
@@ -1779,6 +1828,7 @@ function sectionItemCount(id,data){
     case "companionHistory":return (data.openEvents||[]).length;
     case "versionStatus":return Object.keys(data.versionStatus||{}).length;
     case "vaultEncrypted":return data.base64?1:0;
+    case "coachStats":return Object.keys((data.coach||{}).featureUse||{}).length;
     default:return 1;
   }
 }
@@ -1956,6 +2006,520 @@ function handoverMarkdown(d){
   lines.push("由檔棧 FileStack 產生。憑證密碼與 log 內容不會出現在交接包裡。");
   return lines.join("\n")+"\n";
 }
+/* ---- v0.5 情境教練：不用開機 tips，改在「卡住或低效的那一刻」
+   出現。智慧是本機行為觀察（計數與時間戳），不是雲端 AI、完全不連網。
+   統計只存計數／時間／雜湊鍵，不存檔案內容；路徑只存資料夾類型分類。 ---- */
+const FEATURE_CATALOG=[
+ {id:"triage",icon:"📥",title:"分類收件匣",shortcut:"Ctrl+Shift+I",
+  value:"桌面每一項都有建議歸宿，Enter 逐項清、預覽確認、可 undo",
+  keywords:"分類 整理桌面 桌面太亂 搬檔案 搬到D槽 D槽 歸檔 收件匣 清桌面 檔案放哪 放哪裡 整理檔案 triage"},
+ {id:"health",icon:"🩺",title:"桌面健檢",shortcut:"Ctrl+Shift+J",
+  value:"桌面健康分數、分類統計、重複檔與明文憑證警告一眼看完",
+  keywords:"健檢 健康分數 桌面幾分 重複檔案 重複檔 桌面狀態 health"},
+ {id:"warehouse",icon:"🏭",title:"D槽倉庫",shortcut:"",
+  value:"會議記錄、暫存、Logs、封存、大檔的標準歸宿，一鍵建立",
+  keywords:"倉庫 D槽 建立資料夾 標準結構 歸宿 warehouse"},
+ {id:"vault",icon:"🔐",title:"憑證保險箱",shortcut:"Ctrl+Shift+V",
+  value:"帳號密碼的加密家（主密碼＋AES-256），不用再明文放桌面",
+  keywords:"密碼 帳號 憑證 credentials 放哪 保險箱 主密碼 登入 vault password"},
+ {id:"vaultHealth",icon:"🩺",title:"憑證健康",shortcut:"",
+  value:"解鎖後本機分析弱密碼、重複使用、太久沒換的密碼",
+  keywords:"密碼健康 弱密碼 重複密碼 換密碼 輪換 密碼太舊"},
+ {id:"palette",icon:"⌘",title:"快速跳轉 Ctrl+P",shortcut:"Ctrl+P",
+  value:"模糊搜尋書籤、快速位置、分頁、工作區，輸入路徑直接前往",
+  keywords:"跳轉 快速開啟 找資料夾 搜尋位置 palette 跳到 前往"},
+ {id:"bookmark",icon:"⭐",title:"書籤",shortcut:"Ctrl+D",
+  value:"常用資料夾一鍵加入側邊欄，群組分類管理",
+  keywords:"書籤 常用資料夾 收藏 bookmark 加入常用"},
+ {id:"quick",icon:"⚡",title:"快速位置",shortcut:"自訂快捷鍵",
+  value:"給常用位置專屬快捷鍵，任何時候一鍵到達",
+  keywords:"快速位置 快捷鍵到達 常用位置 quick location 熱鍵"},
+ {id:"tabGroups",icon:"🎨",title:"分頁群組",shortcut:"",
+  value:"像 Chrome 一樣把分頁分組、上色、收合，專案一目了然",
+  keywords:"分頁群組 分組 分頁太多 tab group 顏色 收合"},
+ {id:"workspace",icon:"🗂️",title:"工作區",shortcut:"Alt+1…9",
+  value:"每個專案一套分頁與版面，切換即回復離開時的狀態",
+  keywords:"工作區 專案切換 workspace 脈絡 切換專案"},
+ {id:"board",icon:"▦",title:"工作板",shortcut:"Ctrl+Shift+B",
+  value:"白板式總覽所有工作區、群組、書籤與快速位置",
+  keywords:"工作板 白板 總覽 board"},
+ {id:"dualPane",icon:"◫",title:"雙窗格",shortcut:"Ctrl+\\",
+  value:"左右兩個資料夾並排，Ctrl+Shift+C／M 直接複製移動到另一側",
+  keywords:"雙窗格 左右 並排 複製到另一邊 移動檔案 split pane"},
+ {id:"versionRelay",icon:"🔁",title:"版本接力",shortcut:"右鍵 → 複製為新版本",
+  value:"簡報自動加日期/版本號複製，版本鏈、review 輪次、舊版收納",
+  keywords:"簡報 新版本 版本 複製簡報 weekly 會議簡報 ppt 改版 v2 final 版本鏈 relay"},
+ {id:"interrupt",icon:"🚨",title:"插單模式",shortcut:"Ctrl+Shift+X",
+  value:"被打斷先封存目前工作、開插單資料夾，結案自動歸檔並原樣回來",
+  keywords:"插單 老闆交辦 被打斷 緊急 中斷 回不去 interrupt 臨時任務"},
+ {id:"shutdown",icon:"🌙",title:"下班儀式／開工簡報",shortcut:"Ctrl+Shift+Q",
+  value:"下班快照工作檯、鎖保險箱、備份；隔天簡報接住你停在哪",
+  keywords:"下班 開工 明天第一件事 快照 shutdown morning 簡報接續"},
+ {id:"notes",icon:"💬",title:"給未來的留言",shortcut:"右鍵 → 留言",
+  value:"對檔案留一句話，下次打開、到期或被修改時自動浮現",
+  keywords:"留言 備註 提醒自己 未來 note 這個版本不要用"},
+ {id:"companion",icon:"👥",title:"檔案同伴",shortcut:"預覽窗格",
+  value:"依本機開啟紀錄，提示常一起用的檔案，一鍵開啟",
+  keywords:"同伴 常一起用 相關檔案 companion"},
+ {id:"logLens",icon:"🔍",title:"Log 透鏡",shortcut:"預覽窗格",
+  value:"錯誤時間線、重複訊息歸納、兩份 log 比較、一鍵脫敏",
+  keywords:"log 錯誤 分析 除錯 error 脫敏 遮罩 敏感資訊"},
+ {id:"terminal",icon:"⌨",title:"快速 PowerShell",shortcut:"Ctrl+`",
+  value:"在目前資料夾直接開 PowerShell，或複製 cd 指令貼過去",
+  keywords:"powershell 終端機 terminal cd 指令 命令列 shell"},
+ {id:"datacenter",icon:"🗄️",title:"資料中心",shortcut:"Ctrl+Shift+E",
+  value:"統一匯出／匯入／自動備份，換電腦搬家包與分享設定",
+  keywords:"備份 匯出 匯入 換電腦 搬家 還原 backup export import"},
+ {id:"evaporation",icon:"🌫",title:"桌面蒸發",shortcut:"",
+  value:"桌面檔案隨年齡淡化，到期清單一鍵沉入倉庫，可釘選豁免",
+  keywords:"蒸發 暫存到期 沉入倉庫 桌面太舊 evaporation"},
+ {id:"handover",icon:"📦",title:"交接包",shortcut:"右鍵 → 產生交接包",
+  value:"一鍵產生交接說明、關鍵檔案與最新版本索引（不含密碼）",
+  keywords:"交接 handover 交給同事 專案移交"},
+ {id:"smart",icon:"🧠",title:"智慧分類",shortcut:"",
+  value:"跨桌面、Documents、倉庫的智慧集合：會議、暫存、Logs、大檔",
+  keywords:"智慧分類 集合 大檔案 最近檔案 smart"},
+ {id:"preview",icon:"👁",title:"Markdown 預覽",shortcut:"Ctrl+Shift+P",
+  value:"點選檔案即時預覽，Markdown 自動渲染",
+  keywords:"預覽 markdown md 渲染 preview"},
+ {id:"help",icon:"🆘",title:"我卡住了（情境教練）",shortcut:"F1",
+  value:"用一句話描述想做的事，教練帶你到對的功能；也能看熟練地圖",
+  keywords:"卡住 幫助 help 不知道怎麼 怎麼辦 教練 tips 提示"},
+ {id:"shortcuts",icon:"⌨",title:"全部快捷鍵",shortcut:"? 或 Ctrl+/",
+  value:"所有快捷鍵一頁看完，可關鍵字篩選",
+  keywords:"快捷鍵 熱鍵清單 shortcut key"},
+ {id:"tour",icon:"🧭",title:"新手導覽／開始使用清單",shortcut:"頂部 🌱 引導",
+  value:"聚光燈導覽與六項設定清單，隨時可重看",
+  keywords:"導覽 新手 教學 清單 tour onboarding"},
+];
+const featureById=id=>FEATURE_CATALOG.find(f=>f.id===id)||null;
+/* Tip catalog: priority higher = shown first when several trigger.
+   cooldownDays overrides the default 3-day dismiss cooldown. */
+const TIP_CATALOG=[
+ {id:"plaintextCredential",feature:"vault",priority:100,icon:"🔐",
+  title:"桌面有明文憑證檔，先搬進保險箱",
+  body:"明文帳密放桌面，任何能碰到這台電腦的人都看得到。分類收件匣可以把它匯入加密保險箱，驗證可解密後再處理原檔。",
+  action:"帶我去匯入"},
+ {id:"triageManual",feature:"triage",priority:80,icon:"📥",
+  title:"手動搬去倉庫，不如用分類收件匣一次清",
+  body:"收件匣會逐項給建議分類、目的地與理由，Enter 接受、預覽確認後才執行，每批都能 undo——比一個一個拖快很多。",
+  action:"開啟分類收件匣"},
+ {id:"manualVersion",feature:"versionRelay",priority:78,icon:"🔁",
+  title:"複製再改名做新版？版本接力一步完成",
+  body:"右鍵「複製為新版本」自動把日期改今天、版本號 +1，保留你的命名格式；weekly 簡報用「複製為本週會議」。",
+  action:"看版本接力怎麼用"},
+ {id:"interruptPattern",feature:"interrupt",priority:76,icon:"🚨",
+  title:"看起來像被插單了——先封存現場",
+  body:"Ctrl+Shift+X 會封存目前工作區與分頁、開插單資料夾；結案自動歸檔並原樣回到被打斷的地方，不用靠記憶接續。",
+  action:"開啟插單模式"},
+ {id:"copyPathTerminal",feature:"terminal",priority:70,icon:"⌨",
+  title:"常複製路徑？Ctrl+` 直接在這裡開 PowerShell",
+  body:"不用複製路徑再 cd：Ctrl+` 在目前資料夾開 PowerShell（Shift＝系統管理員），右鍵也有「複製 cd 指令」。",
+  action:"現在開 PowerShell"},
+ {id:"frequentFolder",feature:"bookmark",masteryFeatures:["bookmark","quick"],
+  priority:68,icon:"⭐",title:"這個資料夾你常來，收進書籤或快速位置",
+  body:"書籤（Ctrl+D）放側邊欄；快速位置還能綁專屬快捷鍵。之後 Ctrl+P 或一鍵就到，不用一層層點。",
+  action:"加入書籤"},
+ {id:"dualPaneSwitch",feature:"dualPane",priority:66,icon:"◫",
+  title:"在兩個分頁間來回搬檔案？試試雙窗格",
+  body:"Ctrl+\\ 左右並排兩個資料夾，選取後 Ctrl+Shift+C／M 直接複製或移動到另一側，不用切分頁。",
+  action:"開啟雙窗格"},
+ {id:"manyTabsNoGroups",feature:"tabGroups",priority:64,icon:"🎨",
+  title:"分頁很多了，分組上色會清楚很多",
+  body:"右鍵分頁「加入新群組」，像 Chrome 一樣命名、上色、收合；不同專案的分頁一眼分開。",
+  action:"幫目前分頁建群組"},
+ {id:"desktopHealth",feature:"health",priority:62,icon:"🩺",
+  title:"桌面累積不少了，看一次健檢",
+  body:"健檢給健康分數與分類統計，告訴你哪一類最多、哪些是重複檔或明文憑證，清起來有方向。",
+  action:"開啟桌面健檢"},
+ {id:"evaporationDue",feature:"evaporation",priority:60,icon:"🌫",
+  title:"有桌面項目到期了，可以沉入倉庫",
+  body:"桌面蒸發把到期項目列成清單，預覽確認後一鍵沉入倉庫（可 undo）；重要的可以釘在桌面豁免。",
+  action:"看待蒸發清單"},
+ {id:"logLens",feature:"logLens",priority:58,icon:"🔍",
+  title:"這份 log 用 Log 透鏡看比較快",
+  body:"透鏡會歸納重複錯誤、畫錯誤時間線，還能比較兩份 log 與一鍵脫敏，不用在原文裡大海撈針。",
+  action:"開啟 Log 透鏡"},
+ {id:"frequentFileNotes",feature:"notes",masteryFeatures:["notes","companion"],
+  priority:56,icon:"💬",title:"這個檔案你常開，留一句話給未來的自己",
+  body:"右鍵「留言給未來的我」：下次打開、到期或被修改時自動浮現；預覽窗格也會顯示常一起用的檔案同伴。",
+  action:"幫這個檔案留言"},
+ {id:"paletteAbandon",feature:"palette",priority:54,icon:"⌘",
+  title:"Ctrl+P 可以這樣用",
+  body:"不用打完整名稱：模糊搜尋打幾個字就好，也能搜指令（例如打「健檢」「插單」）或直接貼上路徑前往。",
+  action:"打開 Ctrl+P 試試"},
+ {id:"paletteRepeat",feature:"palette",priority:52,icon:"⌘",
+  title:"常跳同一個地方？給它專屬快捷鍵",
+  body:"把常用位置加入快速位置並錄製專屬快捷鍵，之後不用開 Ctrl+P 打字，一鍵到達。",
+  action:"管理快速位置"},
+ {id:"filterRepeat",feature:"palette",priority:50,icon:"🔎",
+  title:"常在同一個資料夾篩選？Ctrl+P 跨資料夾找更快",
+  body:"篩選只看目前資料夾；Ctrl+P 能搜書籤、快速位置、分頁與最近位置，找檔案不用先記得它在哪。",
+  action:"打開 Ctrl+P"},
+ {id:"meetingRename",feature:"triage",priority:48,icon:"📝",
+  title:"會議記錄改名有命名助手",
+  body:"分類收件匣會建議把會議記錄改成 YYYY-MM-DD_會議_主題，日期在前、排序即時間軸，不用手打。",
+  action:"開啟分類收件匣"},
+ {id:"duplicatesUnacted",feature:"duplicateHandling",priority:46,icon:"🧹",
+  title:"健檢發現的重複檔還沒處理",
+  body:"重複檔在健檢裡有清單，建議回收桌面那份、保留倉庫或 Documents 的版本，釋放桌面也避免改錯版。",
+  action:"看重複檔清單"},
+ {id:"vaultHealthCheck",feature:"vaultHealth",priority:44,icon:"🩺",
+  title:"保險箱用一陣子了，檢查一次憑證健康",
+  body:"解鎖後在本機分析弱密碼、重複使用與太久沒換的密碼，給健康分數與處理清單；細節只在解鎖後顯示。",
+  action:"開啟保險箱"},
+ {id:"backupNever",feature:"backupExport",priority:42,icon:"🗄️",
+  title:"還沒匯出過備份，資料中心一鍵搞定",
+  body:"完整備份含工作區、書籤、規則與加密保險箱區塊；也能開自動備份到 D 槽倉庫，換電腦不怕。",
+  action:"開啟資料中心"},
+ {id:"undoScope",feature:"undoJournal",priority:40,icon:"↩",
+  title:"undo 的範圍，你知道嗎？",
+  body:"分類移動、蒸發沉入都有 undo journal（最近 20 批）；一般複製移動沒有，所以檔棧刪檔案一律進資源回收筒。",
+  action:"看分類管理"},
+ {id:"ctxAbandonHelp",feature:"help",priority:38,icon:"🆘",
+  title:"找不到想要的功能？按 F1 描述你要做的事",
+  body:"「我卡住了」面板可以用中文描述意圖（例如「簡報新版本」），教練會帶你到對的功能，還有熟練地圖。",
+  action:"開啟我卡住了"},
+ {id:"screenIdleGuide",feature:"help",priority:36,icon:"🧭",
+  title:"這個畫面先看這三件事",
+  body:"停在這個畫面一陣子了——下面是這個畫面最重要的三個操作，看完就可以關掉，不會再出現。",
+  action:"知道了"},
+ {id:"shutdownEvening",feature:"shutdown",priority:34,cooldownDays:30,icon:"🌙",
+  title:"晚上了，下班儀式幫你收尾",
+  body:"Ctrl+Shift+Q 快照工作檯、鎖保險箱、備份到倉庫，並記下明天第一件事；隔天開工簡報原樣接住你。",
+  action:"開啟下班儀式"},
+];
+const tipById=id=>TIP_CATALOG.find(t=>t.id===id)||null;
+const COACH_INTENSITY={off:0,quiet:0,normal:1,coach:3};
+function defaultCoach(){
+  return {intensity:"normal",firstUseAt:0,featureUse:{},tipState:{},
+    events:{},folderVisits:{},fileOpenDays:{},filterUse:{},
+    paletteQueries:{},flags:{},guidesSeen:{},idleGuidesSeen:{}};
+}
+function normalizeCoach(raw){
+  const d=defaultCoach(),o=Object.assign({},d,raw||{});
+  if(!["off","quiet","normal","coach"].includes(o.intensity))
+    o.intensity="normal";
+  for(const k of ["featureUse","tipState","events","folderVisits",
+    "fileOpenDays","filterUse","paletteQueries","flags","guidesSeen",
+    "idleGuidesSeen"])
+    if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={};
+  o.firstUseAt=Number(o.firstUseAt)||0;
+  return o;
+}
+/* Stable non-reversible-ish key for paths/queries: stats never store
+   the raw path or query text, only this hash + folder-type class. */
+function coachHashKey(s){
+  let h=0x811c9dc5;const str=String(s||"").toLowerCase();
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);
+    h=Math.imul(h,0x01000193)>>>0;}
+  return "h"+h.toString(36);
+}
+function coachCountWithin(arr,now,days){
+  if(!Array.isArray(arr))return 0;
+  const cut=(now||Date.now())-days*86400000;
+  return arr.filter(t=>t>=cut).length;
+}
+function coachMastered(stats,featureId){
+  return ((stats.featureUse||{})[featureId]||0)>=3;
+}
+function coachMasteryLevel(stats,featureId){
+  const n=(stats.featureUse||{})[featureId]||0;
+  return n>=3?"mastered":n>=1?"used":"unused";
+}
+/* Trigger evaluation: returns {met, why}. ctx carries live UI context
+   (tab counts, desktop state, current folder…) that stats must not store. */
+function tipTrigger(tipId,stats,ctx,now){
+  ctx=ctx||{};now=now||Date.now();
+  const ev=stats.events||{},flags=stats.flags||{};
+  const within=(name,days)=>coachCountWithin(ev[name],now,days);
+  switch(tipId){
+    case "plaintextCredential":
+      return {met:(ctx.plaintextCredential||0)>0,
+        why:"因為桌面偵測到 "+(ctx.plaintextCredential||0)+
+          " 個疑似明文憑證檔"};
+    case "triageManual": {
+      const n=within("manualWarehouse",7);
+      return {met:n>=3,why:"因為你最近 7 天手動搬了 "+n+
+        " 次檔案到倉庫，還沒用過分類收件匣批量處理"};}
+    case "manualVersion": {
+      const n=within("manualVersion",30);
+      return {met:n>=1,why:"因為你剛剛複製檔案又手動改成新版本名稱"};}
+    case "interruptPattern":
+      return {met:(ctx.workspaceSwitchesRecent||0)>=3&&
+        !!ctx.newDesktopFolder,
+        why:"因為你短時間內切換了多次工作區，又在桌面開了新資料夾"};
+    case "copyPathTerminal": {
+      const n=within("copyPath",7);
+      return {met:n>=3,why:"因為你最近 7 天複製了 "+n+" 次路徑"};}
+    case "frequentFolder": {
+      const rec=ctx.folderKey?(stats.folderVisits||{})[ctx.folderKey]:null;
+      const n=rec?rec.count:0;
+      return {met:n>=5&&!ctx.hasBookmarkOrQuick,
+        why:"因為「"+(ctx.folderName||"這個資料夾")+"」你已經來了 "+n+
+          " 次，還沒有書籤或快速位置"};}
+    case "dualPaneSwitch":
+      return {met:(ctx.tabSwitchPairs||0)>=6&&!ctx.splitOn,
+        why:"因為你剛剛在兩個分頁之間來回切換了很多次"};
+    case "manyTabsNoGroups":
+      return {met:(ctx.tabCount||0)>8&&(ctx.groupCount||0)===0,
+        why:"因為這個工作區已經有 "+(ctx.tabCount||0)+
+          " 個分頁，還沒有分組"};
+    case "desktopHealth": {
+      const recent=flags.healthLastAt&&
+        now-flags.healthLastAt<7*86400000;
+      return {met:((ctx.desktopCount||0)>25||
+        (ctx.desktopOldestDays||0)>30)&&!recent,
+        why:"因為桌面有 "+(ctx.desktopCount||0)+" 個項目"+
+          ((ctx.desktopOldestDays||0)>30
+            ?"，最舊的放了 "+ctx.desktopOldestDays+" 天":"")+
+          "，最近一週沒看過健檢"};}
+    case "evaporationDue":
+      return {met:(ctx.evapDue||0)>0,
+        why:"因為有 "+(ctx.evapDue||0)+" 個桌面項目已經到期"};
+    case "logLens":
+      return {met:(ctx.logPreviewCount||0)>=3||
+        ((ctx.logPreviewCount||0)>=1&&(ctx.logSize||0)>1048576),
+        why:"因為你反覆預覽這份 log"+
+          ((ctx.logSize||0)>1048576?"，而且它超過 1 MB":"")};
+    case "frequentFileNotes": {
+      const rec=ctx.fileKey?(stats.fileOpenDays||{})[ctx.fileKey]:null;
+      const n=rec?(rec.days||[]).length:0;
+      return {met:n>=5,why:"因為這個檔案你已經在 "+n+
+        " 個不同的日子打開過"};}
+    case "paletteAbandon": {
+      const n=within("paletteAbandon",7);
+      return {met:n>=3||(ctx.paletteAbandonSession||0)>=3,
+        why:"因為你最近幾次打開 Ctrl+P 又沒有選就關掉了"};}
+    case "paletteRepeat": {
+      const rec=ctx.paletteQueryKey?
+        (stats.paletteQueries||{})[ctx.paletteQueryKey]:null;
+      return {met:!!rec&&rec.count>=3,
+        why:"因為你已經用同一個關鍵字跳轉 "+(rec?rec.count:0)+" 次了"};}
+    case "filterRepeat": {
+      const rec=ctx.folderKey?(stats.filterUse||{})[ctx.folderKey]:null;
+      return {met:!!rec&&rec.count>=4,
+        why:"因為你在這個資料夾篩選了 "+(rec?rec.count:0)+" 次"};}
+    case "meetingRename": {
+      const n=within("meetingRename",30);
+      return {met:n>=1,why:"因為你剛剛手動改了一個會議記錄的檔名"};}
+    case "duplicatesUnacted":
+      return {met:(ctx.duplicateCount||0)>0&&
+        !!flags.duplicatesSeenAt&&
+        now-flags.duplicatesSeenAt>86400000,
+        why:"因為健檢發現 "+(ctx.duplicateCount||0)+
+          " 組重複檔，已經放了一天還沒處理"};
+    case "vaultHealthCheck": {
+      const setup=flags.vaultSetupAt||0;
+      return {met:setup>0&&now-setup>30*86400000&&
+        !coachMastered(stats,"vaultHealth")&&
+        ((stats.featureUse||{}).vaultHealth||0)===0,
+        why:"因為保險箱建立超過 30 天了，還沒檢查過憑證健康"};}
+    case "backupNever":
+      return {met:stats.firstUseAt>0&&
+        now-stats.firstUseAt>14*86400000&&!flags.lastExportAt,
+        why:"因為你使用檔棧超過 14 天了，還沒匯出過備份"};
+    case "undoScope": {
+      const n=within("undoUsed",30);
+      return {met:n>=1,why:"因為你剛剛用了一次 undo"};}
+    case "ctxAbandonHelp":
+      return {met:(ctx.ctxAbandonSession||0)>=3,
+        why:"因為你這次已經幾次打開右鍵選單又沒選就關掉了"};
+    case "screenIdleGuide":
+      return {met:!!ctx.screenIdleGuide,
+        why:"因為你在「"+(ctx.screenIdleGuide||"這個畫面")+
+          "」停留了一陣子"};
+    case "shutdownEvening":
+      return {met:(ctx.hour!=null?ctx.hour:new Date(now).getHours())>=18&&
+        (ctx.sessionMs||0)>2*3600000,
+        why:"因為現在已經晚上了，你這次也用了兩個多小時"};
+    default:return {met:false,why:""};
+  }
+}
+function tipWhyText(tipId,stats,ctx,now){
+  const t=tipTrigger(tipId,stats,ctx,now);
+  return t.why||"因為教練注意到一個可以更省力的做法";
+}
+/* Full gate: intensity, session cap, mastery, opt-out, snooze,
+   dismiss cooldown, then the trigger itself. Error-context help does
+   NOT go through here (immediate, not counted against the cap). */
+function tipShouldFire(tipId,stats,ctx,now){
+  ctx=ctx||{};now=now||Date.now();
+  const tip=tipById(tipId);
+  if(!tip)return {fire:false,reason:"unknown-tip"};
+  const intensity=stats.intensity||"normal";
+  if(intensity==="off")return {fire:false,reason:"off"};
+  if(intensity==="quiet")return {fire:false,reason:"quiet"};
+  const cap=COACH_INTENSITY[intensity]!=null?
+    COACH_INTENSITY[intensity]:1;
+  if((ctx.sessionTipsShown||0)>=cap)
+    return {fire:false,reason:"session-cap"};
+  const mastery=tip.masteryFeatures||[tip.feature];
+  if(mastery.some(f=>coachMastered(stats,f)))
+    return {fire:false,reason:"mastered"};
+  const st=(stats.tipState||{})[tipId]||{};
+  if(st.optOut)return {fire:false,reason:"opt-out"};
+  if(st.snoozeUntil&&now<st.snoozeUntil)
+    return {fire:false,reason:"snoozed"};
+  const cooldown=(tip.cooldownDays||3)*86400000;
+  if(st.dismissedAt&&now-st.dismissedAt<cooldown)
+    return {fire:false,reason:"cooldown"};
+  const trig=tipTrigger(tipId,stats,ctx,now);
+  if(!trig.met)return {fire:false,reason:"trigger-not-met"};
+  return {fire:true,reason:"triggered",why:trig.why};
+}
+/* Pick the highest-priority tip that may fire right now. */
+function coachPickTip(stats,ctx,now){
+  const sorted=TIP_CATALOG.slice()
+    .sort((a,b)=>b.priority-a.priority);
+  for(const tip of sorted){
+    const r=tipShouldFire(tip.id,stats,ctx,now);
+    if(r.fire)return {tip:tip,why:r.why};
+  }
+  return null;
+}
+/* Intent matching for 「我卡住了」: local keyword/synonym scoring,
+   no network, no cloud AI. Returns ranked [{feature,score}]. */
+function coachNormalizeQuery(q){
+  return String(q||"").toLowerCase()
+    .replace(/[\s，。、！？?.,!;；:：'"「」『』()（）]/g,"");
+}
+function matchIntent(query,limit){
+  const q=coachNormalizeQuery(query);
+  if(!q)return [];
+  const scored=[];
+  for(const f of FEATURE_CATALOG){
+    let score=0;
+    const words=f.keywords.split(/\s+/).filter(Boolean);
+    for(const w of words){
+      const nw=coachNormalizeQuery(w);
+      if(!nw)continue;
+      if(q.includes(nw))score+=10+nw.length*3;
+      else if(nw.length>=2&&nw.includes(q)&&q.length>=2)score+=6;
+    }
+    const title=coachNormalizeQuery(f.title);
+    if(q.includes(title)||title.includes(q))score+=14;
+    const fz=fuzzyScore(q,f.title+" "+f.keywords);
+    if(fz>0)score+=Math.min(fz,12);
+    if(score>0)scored.push({feature:f,score:score});
+  }
+  scored.sort((a,b)=>b.score-a.score);
+  return scored.slice(0,limit||5);
+}
+/* One next-feature recommendation with a reason, from usage patterns. */
+function nextSuggestedFeature(stats,ctx,now){
+  ctx=ctx||{};now=now||Date.now();
+  const ev=stats.events||{},flags=stats.flags||{};
+  const unused=id=>coachMasteryLevel(stats,id)==="unused";
+  if((ctx.plaintextCredential||0)>0&&unused("vault"))
+    return {feature:featureById("vault"),
+      reason:"桌面有明文憑證檔，先給帳密一個加密的家最重要"};
+  if(coachCountWithin(ev.manualWarehouse,now,7)>=2&&unused("triage"))
+    return {feature:featureById("triage"),
+      reason:"你常手動搬檔案到倉庫，收件匣可以批量建議歸宿"};
+  if((ctx.tabCount||0)>8&&(ctx.groupCount||0)===0&&unused("tabGroups"))
+    return {feature:featureById("tabGroups"),
+      reason:"目前工作區分頁很多，分組上色立刻清楚"};
+  if(coachCountWithin(ev.copyPath,now,7)>=2&&unused("terminal"))
+    return {feature:featureById("terminal"),
+      reason:"你常複製路徑，Ctrl+` 可以直接在目前資料夾開 PowerShell"};
+  if(!flags.lastExportAt&&stats.firstUseAt&&
+     now-stats.firstUseAt>7*86400000&&unused("datacenter"))
+    return {feature:featureById("datacenter"),
+      reason:"還沒匯出過備份，資料中心可以一鍵完整備份"};
+  const order=["triage","palette","interrupt","versionRelay","vault",
+    "dualPane","notes","datacenter","shutdown","handover"];
+  for(const id of order)
+    if(unused(id))return {feature:featureById(id),
+      reason:"這是還沒用過、但對你的工作型態很有幫助的功能"};
+  return null;
+}
+/* Error-context help: immediate concrete next step, not a tip. */
+function errorHelpFor(kind,detail){
+  const d=detail||{};
+  switch(kind){
+    case "pasteConflict":return {icon:"📋",title:"目的地已有同名項目",
+      steps:["「自動改名」最安全：兩份都保留，之後再決定留哪份",
+        "「略過同名」適合你確定目的地那份比較新",
+        "「覆寫」會取代目的地檔案，刪掉的是舊的那份，請確定再選"],
+      actionLabel:"",actionId:""};
+    case "importParse":return {icon:"⬇",title:"這份匯入檔讀不懂",
+      steps:["確認貼上的是檔棧匯出的 JSON（.filestack.json 或舊格式）",
+        "如果是從檔案複製，檢查有沒有漏掉開頭或結尾的大括號",
+        "保險箱備份（.fsvault）要在保險箱畫面匯入，不走資料中心貼上"],
+      actionLabel:"開啟資料中心",actionId:"datacenter"};
+    case "vaultLocked":return {icon:"🔐",title:"保險箱還沒解鎖",
+      steps:["先到憑證保險箱輸入主密碼解鎖",
+        "解鎖後回到剛才的畫面再執行一次",
+        "閒置太久會自動鎖定，這是保護帳密的設計"],
+      actionLabel:"去解鎖保險箱",actionId:"vault"};
+    case "renameInvalid":return {icon:"✏️",title:"這個名稱不能用",
+      steps:["檔名不能包含 \\ / : * ? \" < > | 這些字元",
+        "也不能是 CON、PRN、AUX、NUL 等 Windows 保留字",
+        "同資料夾已有同名項目時，換個名字或先處理舊的那份"],
+      actionLabel:"",actionId:""};
+    case "terminalMissing":return {icon:"⌨",title:"找不到要開的終端機",
+      steps:["到設定把終端機偏好改成「自動」，會依序找 PowerShell 7、Windows PowerShell、cmd",
+        "選 Windows Terminal 但沒安裝時，也會自動改用下一個並提示",
+        "以系統管理員開啟時取消 UAC 不是錯誤，再按一次即可"],
+      actionLabel:"開啟設定",actionId:"settings"};
+    case "warehouseUnset":return {icon:"🏭",title:"倉庫還沒設定",
+      steps:["先到「D槽倉庫」一鍵建立標準結構（建立前會列清單確認）",
+        "沒有 D 槽也沒關係，會改建在 Documents 底下並說明",
+        "倉庫建好後，分類、蒸發、自動備份才有歸宿"],
+      actionLabel:"去設定倉庫",actionId:"warehouse"};
+    default:return {icon:"🆘",title:"卡住了嗎？",
+      steps:["按 F1 用一句話描述你想做的事，教練帶你到對的功能",
+        "按 ? 看全部快捷鍵"],
+      actionLabel:"開啟我卡住了",actionId:"help"};
+  }
+}
+/* First-use micro-guides: 3 steps inside the screen, never modal. */
+const SCREEN_GUIDES={
+  triage:{title:"📥 分類收件匣，三步就好",steps:[
+    "每一項都有建議分類與目的地，Enter 接受、1–9 改分類、S 略過",
+    "全部選完按「預覽計畫」，確認清單後才真的移動檔案",
+    "每批都有 undo，搬錯了按 U 復原上一批"]},
+  vault:{title:"🔐 憑證保險箱，三步就好",steps:[
+    "主密碼是唯一鑰匙：不要與任何帳號共用，忘記無法復原",
+    "條目搜尋、複製密碼 30 秒自動清剪貼簿，閒置自動鎖定",
+    "桌面明文憑證檔用分類收件匣匯入，驗證後再處理原檔"]},
+  datacenter:{title:"🗄️ 資料中心，三步就好",steps:[
+    "完整備份含全部區塊；分享設定會自動去除留言與歷史",
+    "匯入先預覽數量與衝突，逐區選合併或取代",
+    "匯入前自動快照，匯錯一鍵復原；保險箱永遠只匯出加密區塊"]},
+  interrupt:{title:"🚨 插單模式，三步就好",steps:[
+    "輸入插單標題，檔棧封存目前工作並開插單資料夾",
+    "插單中再按 Ctrl+Shift+X 是巢狀插單，一層一層回來",
+    "結案自動歸檔到倉庫，並原樣回到被打斷的地方"]},
+};
+/* Cap stored maps/arrays so stats stay tiny forever. */
+function pruneCoachStats(stats,now){
+  now=now||Date.now();
+  const capMap=(obj,max)=>{
+    const keys=Object.keys(obj||{});
+    if(keys.length<=max)return obj;
+    keys.sort((a,b)=>((obj[b]&&obj[b].lastAt)||0)-
+      ((obj[a]&&obj[a].lastAt)||0));
+    const out={};
+    for(const k of keys.slice(0,max))out[k]=obj[k];
+    return out;
+  };
+  stats.folderVisits=capMap(stats.folderVisits,200);
+  stats.fileOpenDays=capMap(stats.fileOpenDays,200);
+  stats.filterUse=capMap(stats.filterUse,100);
+  stats.paletteQueries=capMap(stats.paletteQueries,100);
+  for(const k of Object.keys(stats.events||{})){
+    stats.events[k]=(stats.events[k]||[])
+      .filter(t=>now-t<90*86400000).slice(-100);
+    if(!stats.events[k].length)delete stats.events[k];
+  }
+  for(const k of Object.keys(stats.fileOpenDays||{})){
+    const rec=stats.fileOpenDays[k];
+    if(rec&&Array.isArray(rec.days))rec.days=rec.days.slice(-30);
+  }
+  return stats;
+}
 // ==PURE-END==
 
 /* ================= STATE ================= */
@@ -2012,7 +2576,8 @@ function seedState(){
     recents:[{path:INFO.home,ts:Date.now()}],
     closedTabs:[],classify:defaultClassify(),
     onboarding:defaultOnboarding(),context:defaultContextState(),
-    dataCenter:{autoBackup:true,lastAutoBackupAt:0,lastImportAt:0}
+    dataCenter:{autoBackup:true,lastAutoBackupAt:0,lastImportAt:0},
+    coach:defaultCoach()
   };
   function newTabSeed(path,opts){
     return {id:uid(),path:path,groupId:opts.groupId||null,pinned:!!opts.pinned,
@@ -2048,6 +2613,9 @@ function migrate(st){
   // v0.3 工作脈絡：interrupt stack / notes / companion events / shutdown
   // snapshot. Notes and events are local-only; no vault plaintext ever.
   st.context=normalizeContextState(st.context);
+  // v0.5 情境教練統計：只存計數/時間/雜湊鍵，本機 only。
+  st.coach=pruneCoachStats(normalizeCoach(st.coach),Date.now());
+  if(!st.coach.firstUseAt)st.coach.firstUseAt=Date.now();
   st.context.openEvents=pruneOpenEvents(st.context.openEvents,Date.now());
   st.version=2;
   for(const ws of st.workspaces){
@@ -2143,6 +2711,7 @@ function conflictModal(count,destName){
   return new Promise(res=>{
     const box=openModal("<h2>目的地已有同名項目</h2>"+
       '<div class="sub">「'+esc(destName)+'」裡已經有 '+count+' 個同名項目，要怎麼處理？</div>'+
+      errorHelpHtml("pasteConflict")+
       '<div class="ops" style="justify-content:flex-start">'+
       '<button id="cfSkip">略過同名</button>'+
       '<button id="cfRename" class="primary">自動改名（建議）</button>'+
@@ -2155,8 +2724,9 @@ function conflictModal(count,destName){
     box.querySelector("#cfCancel").onclick=()=>done(null);
   });
 }
-let ctxOpen=false;
+let ctxOpen=false,ctxActed=false;
 function showCtx(x,y,items){
+  ctxActed=false;
   const m=$("ctxMenu");m.innerHTML="";
   for(const it of items){
     if(it.sep){const d=document.createElement("div");d.className="ctxSep";m.appendChild(d);continue;}
@@ -2164,7 +2734,7 @@ function showCtx(x,y,items){
     d.className="ctxItem"+(it.danger?" danger":"")+(it.disabled?" disabled":"");
     d.innerHTML="<span>"+(it.icon||"")+"</span><span>"+esc(it.label)+"</span>"+
       (it.hk?'<span class="hk">'+esc(it.hk)+"</span>":"");
-    if(!it.disabled)d.onclick=()=>{hideCtx();it.onClick&&it.onClick();};
+    if(!it.disabled)d.onclick=()=>{ctxActed=true;hideCtx();it.onClick&&it.onClick();};
     m.appendChild(d);
   }
   m.style.display="block";ctxOpen=true;
@@ -2172,7 +2742,15 @@ function showCtx(x,y,items){
   m.style.left=Math.min(x,innerWidth-r.width-8)+"px";
   m.style.top=Math.min(y,innerHeight-r.height-8)+"px";
 }
-function hideCtx(){$("ctxMenu").style.display="none";ctxOpen=false;}
+function hideCtx(){
+  const wasOpen=ctxOpen;
+  $("ctxMenu").style.display="none";ctxOpen=false;
+  if(wasOpen&&!ctxActed&&S){
+    coachSession.ctxAbandon++;
+    if(coachSession.ctxAbandon>=3)
+      setTimeout(()=>maybeCoachTip("ctxAbandonHelp",{}),300);
+  }
+}
 document.addEventListener("mousedown",e=>{
   if(ctxOpen&&!$("ctxMenu").contains(e.target))hideCtx();
 });
@@ -2338,6 +2916,9 @@ function renderSidebar(){
   const noteN=S.context.notes.length;
   h+='<div class="sideItem" data-ctx="notes"><span>💬</span><span class="nm">給未來的留言</span>'+
      (noteN?'<span class="hk">'+noteN+' 則</span>':"")+'</div>';
+  h+='<div class="secTitle">🧭 情境教練</div>';
+  h+='<div class="sideItem" data-coach="help"><span>🆘</span><span class="nm">我卡住了</span>'+
+     '<span class="hk">F1</span></div>';
   h+='<div class="secTitle">🌱 新手引導</div>';
   h+='<div class="sideItem" data-help="tour"><span>🧭</span><span class="nm">重看新手導覽</span></div>';
   h+='<div class="sideItem" data-help="checklist"><span>✅</span><span class="nm">開始使用清單</span>'+
@@ -2345,6 +2926,9 @@ function renderSidebar(){
   h+='<div class="sideItem" data-help="zones"><span>🏠</span><span class="nm">三區系統說明</span></div>';
   sb.innerHTML=h;
   wireChecklist(sb);
+  sb.querySelectorAll("[data-coach]").forEach(el=>{
+    el.onclick=()=>openCoachHelp();
+  });
   sb.querySelectorAll("[data-help]").forEach(el=>{
     el.onclick=()=>{
       if(el.dataset.help==="tour")startTour(0);
@@ -2495,7 +3079,11 @@ function renderPane(pane){
   });
   crumbs.onclick=()=>{setFocusPane(pane);editAddress(pane,tab);};
   const filter=el.querySelector("[data-filter]");
-  filter.oninput=()=>{paneFilter[pane]=filter.value;renderPane(pane);
+  filter.oninput=()=>{paneFilter[pane]=filter.value;
+    if(filter.value.trim().length>=2&&!filter.dataset.coachCounted){
+      filter.dataset.coachCounted="1";coachFilterUsed(tab.path);}
+    if(!filter.value.trim())delete filter.dataset.coachCounted;
+    renderPane(pane);
     const f2=el.querySelector("[data-filter]");f2.focus();
     f2.setSelectionRange(f2.value.length,f2.value.length);updateStatus();};
   filter.onkeydown=e=>{
@@ -2626,6 +3214,7 @@ function navigateTab(tab,path){
   tab.histIdx=tab.history.length-1;
   paneFilter[tab===paneTab("b")?"b":"a"]="";
   touchRecent(path);scheduleSave();loadTab(tab,true);
+  coachFolderVisit(path);
 }
 function navigateFocused(path,newTabFlag){
   if(newTabFlag){addTab(path);return;}
@@ -2647,10 +3236,20 @@ function addTab(path,opts){
   }else ws.tabs.push(tab);
   if(!opts.background){ws.activeTabId=tab.id;focusedPane="a";}
   scheduleSave();loadTab(tab,true);
+  if(ws.tabs.length>8&&!ws.groups.length)
+    setTimeout(()=>maybeCoachTip("manyTabsNoGroups",{}),400);
   return tab;
 }
 function activateTab(id){
-  const ws=curWs();ws.activeTabId=id;focusedPane="a";
+  const ws=curWs();
+  if(ws.activeTabId!==id){
+    coachSession.tabSwitches.push({id:id,ts:Date.now()});
+    const recent=coachSession.tabSwitches
+      .filter(t=>Date.now()-t.ts<120000);
+    if(recent.length>=6&&new Set(recent.map(t=>t.id)).size<=2)
+      setTimeout(()=>maybeCoachTip("dualPaneSwitch",{}),400);
+  }
+  ws.activeTabId=id;focusedPane="a";
   const t0=tabById(ws,id),g0=t0?groupOf(ws,t0):null;
   if(g0)g0.collapsed=false;
   scheduleSave();
@@ -2690,6 +3289,8 @@ function reopenClosedTab(){
 }
 function switchWorkspace(id){
   if(S.activeWorkspaceId===id)return;
+  coachSession.wsSwitchTimes.push(Date.now());
+  coachUse("workspace");
   S.activeWorkspaceId=id;focusedPane="a";paneFilter.a="";paneFilter.b="";
   scheduleSave();
   const ws=curWs(),tab=tabById(ws,ws.activeTabId);
@@ -2777,7 +3378,7 @@ async function openEntry(pane,tab,entry){
   if(entry.isDir){navigateTab(tab,entry.path);return;}
   const res=JSON.parse(await fsOpen(entry.path));
   if(!res.ok)toast(res.error,true);
-  else recordOpen(entry);
+  else{recordOpen(entry);coachFileOpened(entry);}
 }
 function refreshPanes(){
   const ws=curWs();
@@ -2793,6 +3394,9 @@ async function newFolder(){
   const res=JSON.parse(await fsMkdir(tab.path,name));
   if(!res.ok){toast(res.error,true);return;}
   toast("已建立資料夾「"+name+"」");refreshPanes();
+  if(folderTypeOf(tab.path)==="desktop")
+    setTimeout(()=>maybeCoachTip("interruptPattern",
+      {newDesktopFolder:true}),400);
 }
 async function newFile(){
   const tab=focusedTab();if(!tab||tab.path==="::pc"){toast("請先進入一個資料夾",true);return;}
@@ -2810,10 +3414,22 @@ async function renameSelected(){
   const name=await promptModal("重新命名","原名稱："+entry.name,entry.name);
   if(!name||name===entry.name)return;
   const res=JSON.parse(await fsRename(entry.path,name));
-  if(!res.ok){toast(res.error,true);return;}
+  if(!res.ok){toast(res.error,true);
+    coachErrorHelp("renameInvalid",null,"因為「"+name+"」無法作為檔名");
+    return;}
   tab.selection=[res.path];scheduleSave();
   followNotesAfterMove([{src:entry.path,dst:res.path}]);
   toast("已改名為「"+name+"」");refreshPanes();
+  const pv=parseVersionName(name);
+  if(coachSession.lastDuplicate&&
+     Date.now()-coachSession.lastDuplicate.ts<300000&&
+     (pv.version||pv.date)){
+    coachEvent("manualVersion");
+    setTimeout(()=>maybeCoachTip("manualVersion",{entry:entry}),400);
+  }else if(/會議|meeting/i.test(entry.name+" "+name)){
+    coachEvent("meetingRename");
+    setTimeout(()=>maybeCoachTip("meetingRename",{}),400);
+  }
 }
 function copyCut(mode){
   const tab=focusedTab();if(!tab)return;
@@ -2850,6 +3466,10 @@ async function doCopyMove(sources,destDir,mode){
   else toast((mode==="move"?"已移動 ":"已複製 ")+done+" 個項目"+
     (skipped?"（略過 "+skipped+" 個同名）":"")+"到「"+pathBase(destDir)+"」");
   refreshPanes();
+  if(res.ok&&folderTypeOf(destDir)==="warehouse"){
+    coachEvent("manualWarehouse");
+    setTimeout(()=>maybeCoachTip("triageManual",{}),500);
+  }
   return res.ok;
 }
 async function pasteClipboard(){
@@ -2863,6 +3483,7 @@ async function duplicateSelected(){
   const tab=focusedTab();if(!tab)return;
   const sel=selectedEntries(focusedPane,tab);
   if(!sel.length){toast("沒有選取任何項目",true);return;}
+  coachSession.lastDuplicate={ts:Date.now(),entry:sel[0]};
   await doCopyMove(sel.map(e=>e.path),tab.path,"copy");
 }
 async function deleteSelected(){
@@ -2886,6 +3507,10 @@ async function deleteSelected(){
 async function copyPathText(paths){
   const res=JSON.parse(await fsClipboard(paths.join("\r\n")));
   toast(res.ok?"📋 已複製路徑到剪貼簿":res.error,!res.ok);
+  if(res.ok&&paths.length===1&&paths[0].length<400){
+    coachEvent("copyPath");
+    setTimeout(()=>maybeCoachTip("copyPathTerminal",{}),400);
+  }
 }
 /* ================= QUICK TERMINAL (v0.3.1) =================
    Ctrl+` opens the preferred shell in the focused pane's folder
@@ -2899,12 +3524,15 @@ async function openTerminalAt(path,admin){
       normalizeTerminalShell(S.settings.terminalShell),!!admin));
   }catch(e){toast("開啟終端機失敗："+e,true);return;}
   if(res.ok){
+    coachUse("terminal");
     toast("⌨ 已在 "+res.shellLabel+(admin?"（系統管理員）":"")+
       " 開啟："+res.dir+(res.fallback&&res.note?"（"+res.note+"）":""));
   }else if(res.cancelled){
     toast("已取消系統管理員授權，沒有開啟終端機");
   }else{
     toast(res.error||"開啟終端機失敗",true);
+    coachErrorHelp("terminalMissing",null,
+      "因為選定的終端機無法啟動");
   }
 }
 function openTerminalHere(admin){
@@ -2915,6 +3543,7 @@ async function copyCdCommand(path){
   if(!path||path==="::pc"){toast("請先進入一個資料夾",true);return;}
   const res=JSON.parse(await fsClipboard(psCdCommand(path)));
   toast(res.ok?"📋 已複製 cd 指令，貼到 PowerShell 即可前往":res.error,!res.ok);
+  if(res.ok)coachUse("terminal");
 }
 // Shared context-menu entries. `dir` is the folder to open in (callers
 // pass a file's parent folder); the backend also resolves files itself.
@@ -3181,6 +3810,7 @@ async function createGroupWithTab(ws,tab){
   const g={id:uid(),name:name,
     color:GROUP_COLORS[ws.groups.length%GROUP_COLORS.length],collapsed:false};
   ws.groups.push(g);tab.groupId=g.id;
+  coachUse("tabGroups");
   scheduleSave();renderTabs();
   toast("已建立群組「"+name+"」，右鍵群組標籤可改顏色");
 }
@@ -3229,6 +3859,7 @@ async function addBookmark(path,name){
   if(!n)return;
   const gid=S.bookmarkGroups.length?S.bookmarkGroups[0].id:null;
   S.bookmarks.push({id:uid(),name:n,path:path,groupId:gid});
+  coachUse("bookmark");
   scheduleSave();renderSidebar();toast("⭐ 已加入書籤「"+n+"」");
 }
 async function addQuick(path,name){
@@ -3237,6 +3868,7 @@ async function addQuick(path,name){
     name||pathBase(path));
   if(!n)return;
   S.quickLocations.push({id:uid(),name:n,path:path,hotkey:""});
+  coachUse("quick");
   scheduleSave();renderSidebar();toast("⚡ 已加入快速位置「"+n+"」");
 }
 function bookmarkManager(){
@@ -3394,6 +4026,7 @@ function paletteCandidates(){
     items.push({icon:"💾",name:d.name,sub:d.path,kind:"磁碟",
       action:()=>navigateFocused(d.path)});
   const cmds=[
+    ["🆘","我卡住了","描述想做的事，情境教練帶你去 · F1","教練",()=>openCoachHelp()],
     ["▦","開啟工作板","白板式總覽","指令",openBoard],
     ["⌨","全部快捷鍵說明","Ctrl+/","指令",openShortcuts],
     ["⚙","設定與備份","","指令",openSettings],
@@ -3439,12 +4072,24 @@ function paletteCandidates(){
   return items;
 }
 function openPalette(){
+  coachSession.paletteOpen=true;coachSession.paletteSelected=false;
   $("paletteOverlay").classList.add("show");
   const input=$("paletteInput");input.value="";
   renderPalette("");
   setTimeout(()=>input.focus(),30);
 }
-function closePalette(){$("paletteOverlay").classList.remove("show");}
+function closePalette(){
+  const wasOpen=$("paletteOverlay").classList.contains("show");
+  $("paletteOverlay").classList.remove("show");
+  if(wasOpen&&coachSession.paletteOpen&&
+     !coachSession.paletteSelected&&S){
+    coachSession.paletteAbandon++;
+    coachEvent("paletteAbandon");
+    if(coachSession.paletteAbandon>=3)
+      setTimeout(()=>maybeCoachTip("paletteAbandon",{}),300);
+  }
+  coachSession.paletteOpen=false;
+}
 function renderPalette(query){
   const all=paletteCandidates();
   let scored=all.map(it=>({it:it,score:Math.max(
@@ -3469,6 +4114,7 @@ function renderPalette(query){
     '<span class="pKind">'+esc(it.kind)+"</span></div>").join("");
   list.querySelectorAll("[data-pal]").forEach(el=>{
     el.onclick=()=>{const it=palItems[Number(el.dataset.pal)];
+      coachPaletteSelect($("paletteInput").value);
       closePalette();markOnboardingFlag("paletteUsed");it.action();};
     el.onmouseenter=()=>{palSel=Number(el.dataset.pal);highlightPalette();};
   });
@@ -3487,7 +4133,8 @@ $("paletteInput").addEventListener("keydown",e=>{
     palSel=Math.max(palSel-1,0);highlightPalette();}
   else if(e.key==="Enter"){e.preventDefault();
     const it=palItems[palSel];
-    if(it){closePalette();markOnboardingFlag("paletteUsed");it.action();}}
+    if(it){coachPaletteSelect($("paletteInput").value);
+      closePalette();markOnboardingFlag("paletteUsed");it.action();}}
   else if(e.key==="Escape"){e.stopPropagation();closePalette();}
   e.stopPropagation();
 });
@@ -3496,6 +4143,7 @@ $("paletteOverlay").addEventListener("mousedown",e=>{
 
 /* ================= BOARD （工作板） ================= */
 function openBoard(){
+  coachUse("board");
   const b=$("board");
   let h='<div style="display:flex;align-items:center;gap:12px">'+
     "<h2>▦ 工作板</h2><span class=\"small\">像白板一樣總覽所有工作脈絡，點卡片直接跳轉</span>"+
@@ -3654,6 +4302,15 @@ async function updatePreviewMain(){
       const trunc=r.truncated?'<div class="truncNote">檔案較大，只預覽前 512 KB（共 '+
         fmtSize(r.size)+"）。</div>":"";
       const logBtns=logButtonsHtml(e,r.content);
+      if(logBtns){
+        const lk=coachHashKey(e.path);
+        coachSession.logPreviews[lk]=
+          (coachSession.logPreviews[lk]||0)+1;
+        if(coachSession.logPreviews[lk]>=3||e.size>1048576)
+          setTimeout(()=>maybeCoachTip("logLens",
+            {logPreviewCount:coachSession.logPreviews[lk],
+             logSize:e.size,entry:e}),500);
+      }
       if(MD_EXTS.includes(e.ext))
         body.innerHTML=trunc+logBtns+'<div class="md">'+mdToHtml(r.content)+"</div>"+
           '<hr class="sep">'+info;
@@ -3707,6 +4364,7 @@ function toggleSplit(){
       ws.tabs.push(other);
     }
     ws.split={on:true,tabId:other.id};
+    coachUse("dualPane");
     loadTab(other,false);
   }
   scheduleSave();renderAll();
@@ -3752,6 +4410,7 @@ async function exportKind(kind,argId){
   const suggested="檔棧-"+KIND_LABEL[kind];
   const res=JSON.parse(await fsExport(kind,content,suggested));
   if(!res.ok){toast(res.error,true);return;}
+  coachFlag("lastExportAt");coachUse("backupExport");
   const box=openModal("<h2>⬆ 已匯出"+esc(KIND_LABEL[kind])+"</h2>"+
     '<div class="sub">檔案已存到 exports 資料夾，也可以直接複製 JSON 到別台電腦匯入。</div>'+
     '<input type="text" readonly value="'+esc(res.path)+'">'+
@@ -3945,12 +4604,21 @@ async function scanRoots(roots,cap){
 }
 function openClassify(mode){
   classMode=mode||"health";
-  if(classMode==="health")markOnboardingFlag("healthViewed");
+  const coachFeature={health:"health",triage:"triage",
+    warehouse:"warehouse",vault:"vault",smart:"smart",
+    evap:"evaporation"}[classMode];
+  if(coachFeature)coachUse(coachFeature);
+  if(classMode==="health"){
+    markOnboardingFlag("healthViewed");
+    coachFlag("healthLastAt");
+  }
+  if(classMode==="triage")coachScreenOpened("triage","分類收件匣");
+  if(classMode==="vault")coachScreenOpened("vault","憑證保險箱");
   $("classOverlay").classList.add("show");
   renderClassifyShell();
   const render={health:renderHealth,triage:renderTriage,
     warehouse:renderWarehouse,temp:renderTempView,
-    vault:renderVault,smart:renderSmart}[classMode];
+    vault:renderVault,smart:renderSmart,evap:renderEvap}[classMode];
   if(render)render();
   if(classMode==="rules"){closeClassify();rulesManager();}
 }
@@ -3960,7 +4628,8 @@ $("classOverlay").addEventListener("mousedown",e=>{
 function renderClassifyShell(){
   const tabs=[["health","🩺 桌面健檢"],["triage","📥 分類收件匣"],
     ["warehouse","🏭 D槽倉庫"],["temp","⏳ 暫存區"],
-    ["vault","🔐 憑證保險箱"],["smart","🧠 智慧分類"]];
+    ["vault","🔐 憑證保險箱"],["smart","🧠 智慧分類"],
+    ["evap","🌫 桌面蒸發"]];
   $("classView").innerHTML=
     '<div class="classHead"><h2>🧹 分類管理</h2>'+
     '<span class="small">桌面=收件匣 · Documents=已分類知識庫 · D槽=倉庫</span>'+
@@ -4008,6 +4677,7 @@ async function renderHealth(){
   const buckets={today:0,week:0,month:0,old30:0,old90:0};
   for(const e of top)buckets[ageBucket(e.mtime)]++;
   const credCount=classified.filter(c=>c.cls.category==="credential").length;
+  coachSession.plaintextCount=credCount;
   const versionChains=groupVersionChains(top);
   const versionPile=versionChains.reduce((a,c)=>a+c.extraCount,0);
   const hs=healthScore({total:top.length,credentialCount:credCount,
@@ -4100,6 +4770,11 @@ async function renderHealth(){
   const other=await scanRoots(roots,8000);
   if(classMode!=="health"||!$("dupBox"))return;
   const cands=duplicateCandidates(top,other.entries).slice(0,30);
+  coachSession.duplicateCount=cands.length;
+  if(cands.length&&!coachStats().flags.duplicatesSeenAt)
+    coachFlag("duplicatesSeenAt");
+  if(!cands.length&&coachStats().flags.duplicatesSeenAt){
+    delete coachStats().flags.duplicatesSeenAt;scheduleSave();}
   const verified=[];
   for(const c of cands){
     try{
@@ -4293,7 +4968,8 @@ function renderTriageList(){
   const vis=visibleTriage();
   const pending=triageItems.filter(i=>i.action==="pending").length;
   const accepted=triageItems.filter(i=>i.action!=="pending"&&i.action!=="skip").length;
-  let h='<div class="small" style="line-height:1.85">桌面收件匣共 <b>'+triageItems.length+
+  let h=coachStripHtml("triage")+
+    '<div class="small" style="line-height:1.85">桌面收件匣共 <b>'+triageItems.length+
     '</b> 個項目，未決定 '+pending+'，已決定 '+accepted+
     '。逐項確認建議，或全部接受後預覽計畫再執行——<b>預覽確認前不會移動任何檔案</b>。<br>'+
     '鍵盤：<span class="kbd">Enter</span> 接受建議並下一項 · <span class="kbd">1</span>–<span class="kbd">9</span> 選分類 · '+
@@ -4378,6 +5054,7 @@ function renderTriageList(){
       "</div></div></div>";
   }).join("");
   body.innerHTML=h;
+  wireCoachStrip(body);
   const cur=body.querySelector(".triRow.current");
   if(cur)cur.scrollIntoView({block:"nearest"});
   body.querySelector("#trFilter").onchange=e=>{
@@ -4679,6 +5356,8 @@ async function undoLastBatch(){
     S.classify.ttl=S.classify.ttl.filter(r=>!doneDst.has(r.path));
     scheduleSave();refreshPanes();checkDesktopGuard(true);
     toast("↩ 已復原 "+res.done.length+" 個項目");
+    coachEvent("undoUsed");coachUse("undoJournal");
+    setTimeout(()=>maybeCoachTip("undoScope",{}),600);
   }
   if(res.errors&&res.errors.length)
     toast("復原部分失敗："+res.errors.join("；"),true);
@@ -4846,6 +5525,7 @@ async function ensureVaultUnlocked(){
   if(VAULT.unlocked)return true;
   openClassify("vault");
   toast("請先解鎖（或建立）保險箱，解鎖後回到分類收件匣再執行一次",true);
+  coachErrorHelp("vaultLocked",null,"因為這個動作需要先解鎖保險箱");
   return false;
 }
 async function renderVault(){
@@ -4853,9 +5533,11 @@ async function renderVault(){
   const st=JSON.parse(await fsVaultStatus());
   VAULT.exists=st.exists;
   if(classMode!=="vault")return;
-  if(!st.exists){renderVaultSetup(body);return;}
-  if(!VAULT.unlocked){renderVaultUnlock(body,st);return;}
-  renderVaultList(body);
+  if(!st.exists)renderVaultSetup(body);
+  else if(!VAULT.unlocked)renderVaultUnlock(body,st);
+  else renderVaultList(body);
+  body.insertAdjacentHTML("afterbegin",coachStripHtml("vault"));
+  wireCoachStrip(body);
 }
 function renderVaultSetup(body){
   body.innerHTML=
@@ -4899,6 +5581,7 @@ function renderVaultSetup(body){
     VAULT.master=p1;VAULT.entries=[];VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
     if(await saveVault()){
       VAULT.exists=true;onboardingEnv.vaultExists=true;
+      if(!coachStats().flags.vaultSetupAt)coachFlag("vaultSetupAt");
       toast("🔐 保險箱已建立。接著到分類收件匣把桌面憑證檔匯入進來");
       renderClassifyShell();renderVault();
       afterOnboardingProgress(true);
@@ -4930,6 +5613,7 @@ function renderVaultUnlock(body,st){
     }catch(e){VAULT.entries=[];}
     VAULT.master=pw.value;VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
     VAULT.exists=true;onboardingEnv.vaultExists=true;
+      if(!coachStats().flags.vaultSetupAt)coachFlag("vaultSetupAt");
     if(VAULT.entries.length)markOnboardingFlag("credentialsImported");
     toast("🔓 保險箱已解鎖（"+VAULT.entries.length+" 個條目）");
     renderClassifyShell();renderVault();
@@ -4960,6 +5644,7 @@ function vaultImportUI(body){
     catch(e){VAULT.entries=[];}
     VAULT.master=pw;VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
     VAULT.exists=true;onboardingEnv.vaultExists=true;
+      if(!coachStats().flags.vaultSetupAt)coachFlag("vaultSetupAt");
     if(VAULT.entries.length)markOnboardingFlag("credentialsImported");
     toast("🔐 已匯入加密備份（"+VAULT.entries.length+" 個條目）");
     renderClassifyShell();renderVault();
@@ -5271,6 +5956,8 @@ async function checkDesktopGuard(force){
       items.map(e=>daysOld(e.mtime))):0;
     guardState={count:items.length,oldestDays:oldest,
       over:items.length>cs.guardThreshold||oldest>cs.guardOldDays};
+    coachSession.plaintextCount=
+      items.filter(e=>isCredentialLike(e)).length;
   }catch(e){guardState=null;}
   renderGuardBanner();renderSidebar();
 }
@@ -5344,12 +6031,17 @@ async function startInterrupt(){
   const now=new Date(),p=x=>String(x).padStart(2,"0");
   const def="插單 "+p(now.getHours())+":"+p(now.getMinutes());
   const depth=S.context.interruptStack.length;
+  const guide=coachStats().guidesSeen.interrupt?""
+    :"\n① 輸入標題封存現場 ② 插單中再按 Ctrl+Shift+X 是巢狀插單 "+
+     "③ 結案自動歸檔並原樣回來";
   const title=await promptModal(
     depth?"🚨 巢狀插單（第 "+(depth+1)+" 層）":"🚨 插單模式",
     "輸入插單標題：目前的工作（工作區、分頁、選取、捲動）會完整封存，"+
-    "桌面會建立插單資料夾並開啟。結案後自動歸檔並原樣回到這裡。",
+    "桌面會建立插單資料夾並開啟。結案後自動歸檔並原樣回到這裡。"+guide,
     def);
   if(title===null)return;
+  coachStats().guidesSeen.interrupt=Date.now();
+  coachUse("interrupt");
   const folderName=interruptFolderName(title,Date.now());
   const res=JSON.parse(await fsMkdir(INFO.desktop,folderName));
   if(!res.ok){toast(res.error,true);return;}
@@ -5469,6 +6161,7 @@ async function desktopSnapshot(){
   }catch(e){return {count:0,credCount:0,names:[],healthScore:null};}
 }
 async function openShutdown(){
+  coachUse("shutdown");
   const snap=await desktopSnapshot();
   const c=S.classify;
   const box=openModal("<h2>🌙 下班儀式</h2>"+
@@ -5611,6 +6304,7 @@ function followNotesAfterMove(moves){
   if(changed)scheduleSave();
 }
 function noteEditor(entry,existing){
+  coachUse("notes");
   const n=existing||{content:"",trigger:"nextOpen",days:3};
   const box=openModal("<h2>💬 留言給未來的我</h2>"+
     '<div class="sub">'+esc(entry.name)+"<br>"+esc(entry.path)+"</div>"+
@@ -5802,6 +6496,7 @@ function logStatsHtml(parsed,raw){
       "只分析前 200,000 行。</div>":"");
 }
 async function openLogLens(entry){
+  coachUse("logLens");
   let data;
   try{data=await loadLogParsed(entry.path);}
   catch(e){toast(String(e.message||e),true);return;}
@@ -6054,6 +6749,7 @@ function meetingNotesTemplate(title,dateObj){
     "## 議程\n- \n\n## 決議\n- \n\n## 待辦\n- [ ] \n\n## 備註\n- \n";
 }
 function openVersionCopy(entry,mode){
+  coachUse("versionRelay");
   const parsed=parseVersionName(entry.name);
   const rule=S.context.versionRules[parsed.topicKey];
   const suggested=nextVersionName(entry.name,{mode:mode,rule:rule});
@@ -6418,6 +7114,8 @@ function openWelcome(replay){
     '<div class="warnBox">🔐 <b>帳號密碼不要明文放桌面。</b>'+
     "檔棧內建加密憑證保險箱（主密碼＋AES-256），分類收件匣會幫你把桌面 "+
     "credentials 文字檔匯入進去，驗證可解密後再處理原檔。</div>"+
+    '<div class="small">🆘 卡住時按 <b>F1</b>：情境教練用一句話描述意圖就帶你到對的功能；'+
+    "提示只在卡住或低效時出現，不在開機時跳。</div>"+
     '<div class="small">隱私：完全不連網、無帳號、無遙測，'+
     "所有資料只存在這台電腦；狀態持續自動保存，Windows 強制重開也原樣回復。</div>"+
     '<div class="ops">'+
@@ -6473,6 +7171,7 @@ function openChecklist(refreshed){
 }
 /* ---------- spotlight tour ---------- */
 function startTour(fromIdx){
+  coachSession.paletteSelected=true;ctxActed=true;
   closeModal();closePalette();closeBoard();closeClassify();hideCtx();
   if(!S.settings.sidebar||!S.settings.preview){
     S.settings.sidebar=true;S.settings.preview=true;
@@ -6629,6 +7328,25 @@ function openSettings(){
     '<div class="small">Ctrl+` 在目前資料夾開啟（Ctrl+Shift+` 系統管理員，'+
     '會跳 UAC 確認）；工具列與右鍵選單也有入口。選的 shell 找不到時會'+
     '自動改用下一個並提示。</div>'+
+    '<hr class="sep"><h3 style="margin:4px 0">🧭 情境教練（v0.5）</h3>'+
+    '<div class="small">沒有開機 tips：提示只在你卡住或做法低效的那一刻出現，'+
+    '並說明「因為你剛剛…」。智慧是<b>本機行為觀察</b>（只記次數與時間，'+
+    '路徑只存雜湊與資料夾類型），不是雲端 AI、完全不連網。'+
+    '用過 3 次以上的功能就不再提醒。</div>'+
+    '<label class="row">提示強度 <select id="setCoachIntensity">'+
+      [["off","關閉（連錯誤協助都不顯示）"],
+       ["quiet","安靜（只在出錯時給「怎麼解決」）"],
+       ["normal","適中（每次最多 1 則情境提示，預設）"],
+       ["coach","教練（每次最多 3 則）"]]
+      .map(x=>'<option value="'+x[0]+'"'+
+        (S.coach.intensity===x[0]?" selected":"")+">"+x[1]+"</option>")
+      .join("")+'</select></label>'+
+    '<div class="small" id="coachStatsSummary"></div>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">'+
+    '<button id="setCoachHelp">🆘 開啟我卡住了（F1）</button>'+
+    '<button id="setCoachResetTips">重置已關閉／延後的提示</button>'+
+    '<button id="setCoachResetMastery">重置熟練紀錄</button>'+
+    '<button id="setCoachClear">清除全部教練統計</button></div>'+
     '<hr class="sep"><h3 style="margin:4px 0">匯出 / 匯入</h3>'+
     '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">'+
     '<button class="primary" id="setDataCenter">🗄️ 開啟資料中心（匯出／匯入／自動備份）</button>'+
@@ -6695,6 +7413,40 @@ function openSettings(){
   box.querySelector("#setTour").onclick=()=>{closeModal();startTour(0);};
   box.querySelector("#setChecklist").onclick=()=>openChecklist();
   box.querySelector("#setZones").onclick=()=>openWelcome(true);
+  const coachSummary=()=>{
+    const c=S.coach;
+    const mastered=FEATURE_CATALOG.filter(f=>
+      coachMasteryLevel(c,f.id)==="mastered").length;
+    const used=FEATURE_CATALOG.filter(f=>
+      coachMasteryLevel(c,f.id)==="used").length;
+    const optOut=Object.values(c.tipState)
+      .filter(t=>t&&t.optOut).length;
+    const el=box.querySelector("#coachStatsSummary");
+    if(el)el.textContent="統計摘要：已熟練 "+mastered+" 個功能、用過 "+
+      used+" 個、已永久關閉 "+optOut+" 則提示；"+
+      "本次已顯示 "+coachSession.tipsShown+" 則。"+
+      "統計只存在這台電腦，分享設定匯出不會包含教練統計。";
+  };
+  coachSummary();
+  box.querySelector("#setCoachIntensity").onchange=e=>{
+    S.coach.intensity=e.target.value;scheduleSave();
+    toast("🧭 教練強度："+e.target.selectedOptions[0].textContent);};
+  box.querySelector("#setCoachHelp").onclick=()=>openCoachHelp();
+  box.querySelector("#setCoachResetTips").onclick=()=>{
+    S.coach.tipState={};scheduleSave();coachSummary();
+    toast("🧭 已重置提示狀態，之後符合情境會再提醒");};
+  box.querySelector("#setCoachResetMastery").onclick=()=>{
+    S.coach.featureUse={};scheduleSave();coachSummary();
+    toast("🧭 已重置熟練紀錄");};
+  box.querySelector("#setCoachClear").onclick=async()=>{
+    const ok=await confirmModal("清除教練統計？",
+      "會清除功能使用次數、提示狀態與行為計數（不影響檔案、"+
+      "工作區、書籤或保險箱）。","清除",true);
+    if(!ok)return;
+    const intensity=S.coach.intensity;
+    S.coach=defaultCoach();S.coach.intensity=intensity;
+    S.coach.firstUseAt=Date.now();
+    scheduleSave();coachSummary();toast("🧭 教練統計已清除");};
   box.querySelector("#setClose").onclick=closeModal;
 }
 const SHORTCUTS=[
@@ -6703,6 +7455,7 @@ const SHORTCUTS=[
     ["Ctrl+P 或 Ctrl+K","快速跳轉（書籤／快速位置／分頁／工作區／路徑）"],
     ["Ctrl+Shift+B","工作板（白板式總覽）"],
     ["Ctrl+/ 或 ?","全部快捷鍵說明（本頁）"],
+    ["F1","我卡住了：情境教練（描述意圖找功能／熟練地圖）"],
     ["Ctrl+B","顯示／隱藏側邊欄"],
     ["Ctrl+Shift+P","顯示／隱藏預覽窗格"],
     ["Ctrl+H","顯示／隱藏隱藏檔案"],
@@ -6761,6 +7514,10 @@ const SHORTCUTS=[
     ["工具列 ⌨ PowerShell","在此開啟（Shift+點擊＝系統管理員）"],
     ["右鍵 → ⌨ 在此開啟 PowerShell","資料夾／檔案所在資料夾／空白處／書籤／快速位置／分頁皆可"],
     ["右鍵 → 📋 複製 cd 指令","複製 cd '路徑'，貼到既有 PowerShell 前往該資料夾"]]],
+  ["情境教練（v0.5）",[
+    ["F1","我卡住了：用一句話描述想做的事，教練帶你到對的功能"],
+    ["頂部「🆘 卡住了」／側邊欄","同上；含目前情境診斷與熟練地圖"],
+    ["教練提示卡","只在卡住或低效時出現（不在開機時）；可知道了／稍後提醒／不要再提醒這個"]]],
   ["新手引導（v0.3）",[
     ["頂部「🌱 引導」","重看新手導覽、開始使用清單、三區系統說明"],
     ["← / → / Enter（導覽中）","上一步／下一步"],
@@ -6897,6 +7654,7 @@ async function sinkEvapItems(items,auto){
 async function confirmSinkEvap(items){
   if(!S.classify.warehouseReady){
     toast("先設定 D 槽倉庫，蒸發才有歸宿",true);
+    coachErrorHelp("warehouseUnset",null,"因為蒸發需要倉庫作為歸宿");
     openClassify("warehouse");return;
   }
   const rows=items.map(it=>{
@@ -7016,6 +7774,7 @@ async function collectHandoverFiles(source){
     seen.add(e.path);return true;}).slice(0,300);
 }
 async function openHandover(source){
+  coachUse("handover");
   source=source||{type:"workspace",ws:curWs(),name:curWs().name};
   const files=await collectHandoverFiles(source);
   const chains=groupVersionChains(files.filter(f=>!f.isDir));
@@ -7161,6 +7920,8 @@ function refreshVaultHealthCount(){
   return report;
 }
 function renderVaultHealth(body){
+  coachUse("vaultHealth");
+  coachFlag("vaultHealthLastAt");
   const report=refreshVaultHealthCount()||
     vaultHealthAnalyze(VAULT.entries);
   const sevLabel={high:"高",mid:"中",low:"低"};
@@ -7264,6 +8025,8 @@ function sectionCountsHtml(sections,checkedIds){
 }
 async function openDataCenter(opts){
   opts=opts||{};
+  coachUse("datacenter");
+  coachScreenOpened("datacenter","資料中心");
   dcState.tab=opts.tab||"export";
   if(opts.preselect){
     dcState.profile="custom";
@@ -7274,6 +8037,7 @@ async function openDataCenter(opts){
     '<div class="sub">匯出、匯入、自動備份都在這裡。統一格式 '+
     "<code>.filestack.json</code>（formatVersion 2）；"+
     "保險箱永遠只以<b>加密區塊</b>進出，明文與主密碼永遠不在檔案裡。</div>"+
+    coachStripHtml("datacenter")+
     '<div class="profileRow">'+
     [["export","⬆ 匯出"],["import","⬇ 匯入"],["backup","🕘 自動備份"]]
       .map(t=>'<button data-dctab="'+t[0]+'" class="'+
@@ -7281,6 +8045,7 @@ async function openDataCenter(opts){
     "</div><div id=\"dcBody\"></div>"+
     '<div class="ops"><button class="primary" id="dcClose">完成</button></div>',
     true);
+  wireCoachStrip(box);
   box.querySelector("#dcClose").onclick=closeModal;
   box.querySelectorAll("[data-dctab]").forEach(b=>b.onclick=()=>{
     dcState.tab=b.dataset.dctab;openDataCenter({tab:dcState.tab});});
@@ -7335,6 +8100,7 @@ async function renderDcExport(body){
     const res=JSON.parse(await fsExport("datacenter",content,
       "檔棧-"+label+".filestack"));
     if(!res.ok){toast(res.error,true);return;}
+    coachFlag("lastExportAt");coachUse("backupExport");
     toast("⬆ 已匯出"+label+"："+res.path);
     closeModal();
     const done=openModal("<h2>⬆ 已匯出"+esc(label)+"</h2>"+
@@ -7382,7 +8148,9 @@ async function renderDcImport(body){
       dcState.importParsed=parsed;
       dcState.importModes={};
       renderDcImportPreview(body,parsed);
-    }catch(err){toast("解析失敗："+err.message,true);}
+    }catch(err){toast("解析失敗："+err.message,true);
+      coachErrorHelp("importParse",null,
+        "因為這份內容無法解析成檔棧匯入格式");}
   };
 }
 function renderDcImportPreview(body,parsed){
@@ -7467,6 +8235,7 @@ async function applyUnifiedImport(parsed,modes,vaultPassword){
       catch(e){VAULT.entries=[];}
       VAULT.master=vaultPassword;VAULT.unlocked=true;vaultTouch();refreshVaultHealthCount();
       VAULT.exists=true;onboardingEnv.vaultExists=true;
+      if(!coachStats().flags.vaultSetupAt)coachFlag("vaultSetupAt");
     }
     S=migrate(S);
     S.dataCenter.lastImportAt=Date.now();
@@ -7558,6 +8327,20 @@ function applySectionImport(id,data,mode){
       if(data.companionEnabled!==undefined)
         S.context.companionEnabled=!!data.companionEnabled;
       break;
+    case "coachStats":{
+      const incoming=normalizeCoach(data.coach||{});
+      if(replace)S.coach=incoming;
+      else{
+        const cur=normalizeCoach(S.coach);
+        for(const k of Object.keys(incoming.featureUse))
+          cur.featureUse[k]=Math.max(cur.featureUse[k]||0,
+            incoming.featureUse[k]||0);
+        Object.assign(cur.tipState,incoming.tipState);
+        Object.assign(cur.flags,incoming.flags);
+        cur.intensity=incoming.intensity;
+        S.coach=pruneCoachStats(cur,Date.now());
+      }
+      break;}
     case "warehouseConfig":
       if(data.warehouseRoot){
         S.classify.warehouseRoot=data.warehouseRoot;
@@ -7590,7 +8373,9 @@ function renderDcBackup(body){
 }
 async function runAutoBackup(manual){
   if(!S.classify.warehouseReady){
-    if(manual)toast("先設定 D 槽倉庫，自動備份才有地方放",true);
+    if(manual){toast("先設定 D 槽倉庫，自動備份才有地方放",true);
+      coachErrorHelp("warehouseUnset",null,
+        "因為自動備份需要倉庫作為目的地");}
     return false;
   }
   try{
@@ -7616,6 +8401,493 @@ async function maybeAutoBackupOnLaunch(){
   if(autoBackupDue(S.dataCenter.lastAutoBackupAt,Date.now(),
       S.dataCenter.autoBackup))
     await runAutoBackup(false);
+}
+
+
+/* ================= v0.5 情境教練（runtime） =================
+   No startup tips, no schedule: a tip appears only at the moment of
+   friction/inefficiency, explains why, and can be dismissed, snoozed
+   or permanently opted out. Intelligence is local behavior counting
+   (counts/timestamps/hashed keys) — no cloud AI, no network. */
+const coachSession={startedAt:Date.now(),tipsShown:0,ctxAbandon:0,
+  paletteAbandon:0,tabSwitches:[],wsSwitchTimes:[],plaintextCount:0,
+  duplicateCount:0,lastDuplicate:null,logPreviews:{},screenOpenedAt:0,
+  screenInteracted:false,idleTimer:null,lastAmbientEval:0};
+let coachCardTimer=null,coachCurrentTip=null;
+function coachStats(){return S.coach;}
+function folderTypeOf(path){
+  if(!path||path==="::pc")return "pc";
+  const p=String(path).toLowerCase().replace(/\//g,"\\");
+  const under=(root)=>root&&p.startsWith(
+    String(root).toLowerCase().replace(/\//g,"\\").replace(/\\+$/,""));
+  if(under(S.classify.warehouseRoot))return "warehouse";
+  if(under(INFO.desktop))return "desktop";
+  if(under(INFO.documents))return "documents";
+  if(under(INFO.downloads))return "downloads";
+  return "other";
+}
+function coachUse(featureId,n){
+  if(!S||!featureId)return;
+  const c=coachStats();
+  c.featureUse[featureId]=(c.featureUse[featureId]||0)+(n||1);
+  scheduleSave();
+}
+function coachEvent(name){
+  if(!S)return;
+  const c=coachStats();
+  if(!Array.isArray(c.events[name]))c.events[name]=[];
+  c.events[name].push(Date.now());
+  c.events[name]=c.events[name].slice(-100);
+  scheduleSave();
+}
+function coachFlag(name,value){
+  if(!S)return;
+  coachStats().flags[name]=value==null?Date.now():value;
+  scheduleSave();
+}
+function coachContext(extra){
+  const ws=curWs(),tab=focusedTab();
+  const now=Date.now();
+  coachSession.wsSwitchTimes=coachSession.wsSwitchTimes
+    .filter(t=>now-t<10*60000);
+  coachSession.tabSwitches=coachSession.tabSwitches
+    .filter(t=>now-t.ts<120000);
+  const pairs=new Set(coachSession.tabSwitches.map(t=>t.id));
+  const ctx={sessionTipsShown:coachSession.tipsShown,
+    sessionMs:now-coachSession.startedAt,hour:new Date(now).getHours(),
+    tabCount:ws?ws.tabs.length:0,groupCount:ws?ws.groups.length:0,
+    splitOn:!!(ws&&ws.split.on),
+    desktopCount:guardState?guardState.count:0,
+    desktopOldestDays:guardState?guardState.oldestDays:0,
+    evapDue:guardState?(guardState.evapDue||0):0,
+    plaintextCredential:coachSession.plaintextCount,
+    duplicateCount:coachSession.duplicateCount,
+    ctxAbandonSession:coachSession.ctxAbandon,
+    paletteAbandonSession:coachSession.paletteAbandon,
+    tabSwitchPairs:pairs.size<=2?coachSession.tabSwitches.length:0,
+    workspaceSwitchesRecent:coachSession.wsSwitchTimes.length,
+    folderPath:tab?tab.path:"",folderName:tab?pathBase(tab.path):"",
+    folderKey:tab&&tab.path!=="::pc"?coachHashKey(tab.path):"",
+    hasBookmarkOrQuick:!!tab&&(S.bookmarks.some(b=>b.path===tab.path)||
+      S.quickLocations.some(q=>q.path===tab.path))};
+  return Object.assign(ctx,extra||{});
+}
+function coachUiBusy(){
+  return tourState||
+    $("modalOverlay").classList.contains("show")||
+    $("paletteOverlay").classList.contains("show")||
+    $("boardOverlay").classList.contains("show");
+}
+function hideCoachCard(){
+  const el=$("coachCard");
+  el.className="";el.innerHTML="";
+  clearTimeout(coachCardTimer);coachCardTimer=null;
+  coachCurrentTip=null;
+}
+/* Non-modal coach card, bottom-right. Auto-fades after ~25s if ignored
+   (paused on hover); never blocks work. */
+function showCoachCard(opts){
+  const el=$("coachCard");
+  el.className="show"+(opts.error?" err":"");
+  el.innerHTML='<div class="ccHead"><span class="ccIcon">'+opts.icon+
+    '</span><span class="ccTitle">'+esc(opts.title)+"</span></div>"+
+    (opts.why?'<div class="ccWhy">'+esc(opts.why)+"</div>":"")+
+    (opts.body?'<div class="ccBody">'+esc(opts.body)+"</div>":"")+
+    (opts.steps&&opts.steps.length
+      ?'<ul class="ccSteps">'+opts.steps.map(s=>"<li>"+esc(s)+"</li>")
+        .join("")+"</ul>":"")+
+    '<div class="ccOps">'+
+    (opts.actionLabel
+      ?'<button class="primary" id="ccAction">'+esc(opts.actionLabel)+
+       "</button>":"")+
+    '<button id="ccDismiss">'+(opts.error?"關閉":"知道了")+"</button>"+
+    (opts.tipId?'<button id="ccSnooze">稍後提醒</button>':"")+
+    "</div>"+
+    (opts.tipId
+      ?'<div class="ccFoot"><span>🧭 情境教練 · 本機觀察，不連網</span>'+
+       '<button id="ccOptOut">不要再提醒這個</button>'+
+       '<button id="ccHelp">我卡住了 F1</button></div>'
+      :'<div class="ccFoot"><span>🧭 情境教練 · 本機觀察，不連網</span></div>');
+  const arm=()=>{
+    clearTimeout(coachCardTimer);
+    coachCardTimer=setTimeout(hideCoachCard,25000);};
+  arm();
+  el.onmouseenter=()=>clearTimeout(coachCardTimer);
+  el.onmouseleave=arm;
+  const act=el.querySelector("#ccAction");
+  if(act)act.onclick=()=>{
+    const fn=opts.onAction;hideCoachCard();if(fn)fn();};
+  el.querySelector("#ccDismiss").onclick=()=>{
+    if(opts.tipId)coachDismissTip(opts.tipId);
+    hideCoachCard();};
+  const sn=el.querySelector("#ccSnooze");
+  if(sn)sn.onclick=()=>{
+    const c=coachStats();
+    const st=c.tipState[opts.tipId]=c.tipState[opts.tipId]||{};
+    st.snoozeUntil=Date.now()+86400000; // snooze 1 day
+    scheduleSave();hideCoachCard();
+    toast("🧭 好，明天之後再提醒這個");};
+  const oo=el.querySelector("#ccOptOut");
+  if(oo)oo.onclick=()=>{
+    const c=coachStats();
+    const st=c.tipState[opts.tipId]=c.tipState[opts.tipId]||{};
+    st.optOut=true;scheduleSave();hideCoachCard();
+    toast("🧭 不會再提醒這個了（設定裡可以重置）");};
+  const hp=el.querySelector("#ccHelp");
+  if(hp)hp.onclick=()=>{hideCoachCard();openCoachHelp();};
+}
+function coachDismissTip(tipId){
+  const c=coachStats();
+  const st=c.tipState[tipId]=c.tipState[tipId]||{};
+  st.dismissedAt=Date.now();scheduleSave();
+}
+function coachMarkShown(tipId){
+  const c=coachStats();
+  const st=c.tipState[tipId]=c.tipState[tipId]||{};
+  st.shown=(st.shown||0)+1;st.lastShownAt=Date.now();
+  coachSession.tipsShown++;
+  scheduleSave();
+}
+function coachTipAction(tipId,ctx){
+  ctx=ctx||{};
+  switch(tipId){
+    case "plaintextCredential":
+      if(!S.classify.warehouseReady){
+        toast("先建立倉庫，分類才有歸宿；接著就能匯入憑證檔");
+        openClassify("warehouse");
+      }else{triageFilterCat="credential";openClassify("triage");}
+      break;
+    case "triageManual":case "meetingRename":openClassify("triage");break;
+    case "manualVersion":
+      if(ctx.entry&&!ctx.entry.isDir)openVersionCopy(ctx.entry,"version");
+      else openCoachHelp("簡報新版本");
+      break;
+    case "interruptPattern":startInterrupt();break;
+    case "copyPathTerminal":openTerminalHere(false);break;
+    case "frequentFolder":
+      if(ctx.folderPath)addBookmark(ctx.folderPath,ctx.folderName);
+      break;
+    case "dualPaneSwitch":{
+      const ws=curWs();if(ws&&!ws.split.on)toggleSplit();break;}
+    case "manyTabsNoGroups":{
+      const ws=curWs(),tab=focusedTab();
+      if(ws&&tab)createGroupWithTab(ws,tab);break;}
+    case "desktopHealth":case "duplicatesUnacted":
+      openClassify("health");break;
+    case "evaporationDue":openClassify("evap");break;
+    case "logLens":
+      if(ctx.entry)openLogLens(ctx.entry);
+      else openCoachHelp("log 錯誤分析");
+      break;
+    case "frequentFileNotes":
+      if(ctx.entry)noteEditor(ctx.entry,null);
+      else openNotesOverview();
+      break;
+    case "paletteAbandon":case "filterRepeat":openPalette();break;
+    case "paletteRepeat":quickManager();break;
+    case "vaultHealthCheck":openClassify("vault");break;
+    case "backupNever":openDataCenter({});break;
+    case "undoScope":openClassify("health");break;
+    case "ctxAbandonHelp":openCoachHelp();break;
+    case "shutdownEvening":openShutdown();break;
+    default:openCoachHelp();
+  }
+}
+function maybeCoachTip(tipId,extraCtx){
+  if(!S||coachUiBusy())return false;
+  if($("coachCard").classList.contains("show"))return false;
+  const ctx=coachContext(extraCtx);
+  const r=tipShouldFire(tipId,coachStats(),ctx,Date.now());
+  if(!r.fire)return false;
+  const tip=tipById(tipId);
+  coachMarkShown(tipId);coachCurrentTip=tipId;
+  showCoachCard({icon:tip.icon,title:tip.title,why:r.why,body:tip.body,
+    actionLabel:tip.action,tipId:tipId,
+    onAction:()=>coachTipAction(tipId,ctx)});
+  return true;
+}
+/* Evaluate all triggers, show at most one (highest priority). Called
+   at moments of friction/inefficiency, never on a schedule/startup. */
+function evaluateCoach(extraCtx){
+  if(!S||coachUiBusy())return false;
+  if($("coachCard").classList.contains("show"))return false;
+  const ctx=coachContext(extraCtx);
+  const pick=coachPickTip(coachStats(),ctx,Date.now());
+  if(!pick)return false;
+  coachMarkShown(pick.tip.id);coachCurrentTip=pick.tip.id;
+  showCoachCard({icon:pick.tip.icon,title:pick.tip.title,why:pick.why,
+    body:pick.tip.body,actionLabel:pick.tip.action,tipId:pick.tip.id,
+    onAction:()=>coachTipAction(pick.tip.id,ctx)});
+  return true;
+}
+/* Ambient evaluation on user activity (navigation etc.), throttled.
+   This is the moment-of-use check, not a startup/scheduled tip. */
+function coachAmbient(extraCtx){
+  const now=Date.now();
+  if(now-coachSession.lastAmbientEval<20000)return;
+  coachSession.lastAmbientEval=now;
+  evaluateCoach(extraCtx);
+}
+/* Error-context help: immediate, concrete, NOT counted against the
+   session cap. Shown even in quiet mode; only global off disables it. */
+function coachErrorHelp(kind,detail,why){
+  if(!S||coachStats().intensity==="off")return;
+  const h=errorHelpFor(kind,detail);
+  const actions={datacenter:()=>openDataCenter({}),
+    vault:()=>openClassify("vault"),settings:()=>openSettings(),
+    warehouse:()=>openClassify("warehouse"),help:()=>openCoachHelp()};
+  showCoachCard({icon:h.icon,title:"怎麼解決："+h.title,
+    why:why||"",steps:h.steps,error:true,
+    actionLabel:h.actionLabel,
+    onAction:actions[h.actionId]||null});
+}
+function errorHelpHtml(kind,detail){
+  const h=errorHelpFor(kind,detail);
+  return '<div class="warnBox" style="text-align:left"><b>'+h.icon+
+    " 怎麼解決："+esc(h.title)+"</b><ul style=\"margin:6px 0 0;"+
+    'padding-left:19px">'+h.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+
+    "</ul></div>";
+}
+/* First-use micro-guide strip inside a screen (not modal, once). */
+function coachStripHtml(screen){
+  const g=SCREEN_GUIDES[screen];
+  if(!g||coachStats().guidesSeen[screen])return "";
+  return '<div class="coachStrip" data-coach-strip="'+screen+'">'+
+    '<div class="csHead"><span>'+esc(g.title)+'</span>'+
+    '<span class="grow"></span><button data-coach-strip-close="'+screen+
+    '">知道了</button></div><ol>'+
+    g.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ol></div>";
+}
+function wireCoachStrip(root){
+  if(!root)return;
+  root.querySelectorAll("[data-coach-strip-close]").forEach(b=>{
+    b.onclick=()=>{
+      coachStats().guidesSeen[b.dataset.coachStripClose]=Date.now();
+      scheduleSave();
+      const strip=b.closest("[data-coach-strip]");
+      if(strip)strip.remove();
+    };});
+}
+/* Idle-on-screen mini-guide: if the user sits on triage/vault/
+   datacenter for 60s without interacting, surface the 3 steps once. */
+function coachScreenOpened(screen,label){
+  coachSession.screenOpenedAt=Date.now();
+  coachSession.screenInteracted=false;
+  clearTimeout(coachSession.idleTimer);
+  if(!SCREEN_GUIDES[screen])return;
+  if(coachStats().idleGuidesSeen[screen])return;
+  coachSession.idleTimer=setTimeout(()=>{
+    if(coachSession.screenInteracted)return;
+    if(coachStats().intensity==="off"||
+       coachStats().intensity==="quiet")return;
+    coachStats().idleGuidesSeen[screen]=Date.now();
+    scheduleSave();
+    const g=SCREEN_GUIDES[screen];
+    showCoachCard({icon:"🧭",title:g.title,
+      why:"因為你在「"+(label||screen)+"」停留了一陣子",
+      steps:g.steps,actionLabel:"知道了",onAction:null});
+  },60000);
+}
+document.addEventListener("mousedown",()=>{
+  coachSession.screenInteracted=true;},true);
+/* Feature deep-link used by help panel / mastery map / intent results. */
+function coachGoFeature(featureId){
+  coachUse(featureId);
+  closeModal();closeClassify();
+  switch(featureId){
+    case "triage":openClassify("triage");break;
+    case "health":openClassify("health");break;
+    case "warehouse":openClassify("warehouse");break;
+    case "vault":case "vaultHealth":openClassify("vault");break;
+    case "palette":openPalette();break;
+    case "bookmark":case "quick":quickManager();break;
+    case "tabGroups":{
+      const ws=curWs(),tab=focusedTab();
+      if(ws&&tab)createGroupWithTab(ws,tab);break;}
+    case "workspace":openBoard();break;
+    case "board":openBoard();break;
+    case "dualPane":{const ws=curWs();
+      if(ws&&!ws.split.on)toggleSplit();break;}
+    case "versionRelay":openCoachHelp("簡報新版本");break;
+    case "interrupt":startInterrupt();break;
+    case "shutdown":openShutdown();break;
+    case "notes":openNotesOverview();break;
+    case "companion":S.settings.preview=true;scheduleSave();renderAll();
+      toast("👥 選取檔案，預覽窗格會顯示常一起用的檔案同伴");break;
+    case "logLens":openCoachHelp("log 錯誤分析");break;
+    case "terminal":openTerminalHere(false);break;
+    case "datacenter":openDataCenter({});break;
+    case "evaporation":openClassify("evap");break;
+    case "handover":
+      openHandover({type:"workspace",ws:curWs(),name:curWs().name});break;
+    case "smart":openClassify("smart");break;
+    case "preview":S.settings.preview=true;scheduleSave();renderAll();break;
+    case "help":openCoachHelp();break;
+    case "shortcuts":openShortcuts();break;
+    case "tour":openChecklist();break;
+    default:openCoachHelp();
+  }
+}
+function coachContextDiagnosis(){
+  const ws=curWs(),tab=focusedTab();
+  const sel=tab?selectedEntries(focusedPane,tab):[];
+  const where=classMode&&$("classOverlay").classList.contains("show")
+    ?"分類管理（"+classMode+"）"
+    :"工作區「"+(ws?ws.name:"")+"」· "+(tab?pathBase(tab.path):"")+
+     (sel.length?" · 已選 "+sel.length+" 個項目":"");
+  const actions=[];
+  if(sel.length===1&&!sel[0].isDir&&
+     parseVersionName(sel[0].name).version)
+    actions.push({label:"🔁 複製為新版本",
+      fn:()=>openVersionCopy(sel[0],"version")});
+  if(sel.length===1&&isLogLike(sel[0].name,""))
+    actions.push({label:"🔍 開啟 Log 透鏡",
+      fn:()=>openLogLens(sel[0])});
+  if(tab&&folderTypeOf(tab.path)==="desktop")
+    actions.push({label:"📥 分類收件匣清桌面",
+      fn:()=>openClassify("triage")});
+  if(coachSession.plaintextCount>0)
+    actions.push({label:"🔐 把明文憑證匯入保險箱",
+      fn:()=>coachTipAction("plaintextCredential",{})});
+  if(ws&&ws.tabs.length>8&&!ws.groups.length)
+    actions.push({label:"🎨 幫分頁建群組",
+      fn:()=>coachGoFeature("tabGroups")});
+  actions.push({label:"⌘ Ctrl+P 快速跳轉",fn:openPalette});
+  actions.push({label:"🚨 插單模式（被打斷先封存）",fn:startInterrupt});
+  actions.push({label:"🌙 下班儀式",fn:openShutdown});
+  return {where:where,actions:actions.slice(0,3)};
+}
+function masteryMapHtml(){
+  const groups={mastered:[],used:[],unused:[]};
+  for(const f of FEATURE_CATALOG)
+    groups[coachMasteryLevel(coachStats(),f.id)].push(f);
+  const labels={mastered:"✅ 已熟練（教練不再提醒）",
+    used:"🟦 用過",unused:"⬜ 還沒用過"};
+  let h="";
+  for(const k of ["mastered","used","unused"]){
+    if(!groups[k].length)continue;
+    h+='<div class="scCat">'+labels[k]+"（"+groups[k].length+"）</div>";
+    for(const f of groups[k])
+      h+='<div class="helpFeat"><span style="font-size:19px">'+f.icon+
+        '</span><div class="hfMain"><span class="hfTitle">'+esc(f.title)+
+        "</span> "+(f.shortcut?'<span class="kbd">'+esc(f.shortcut)+
+        "</span>":"")+'<div class="hfValue">'+esc(f.value)+"</div></div>"+
+        '<span class="masteryTag '+k+'">'+
+        (k==="mastered"?"已熟練":k==="used"?"用過":"還沒用過")+"</span>"+
+        '<button data-coach-go="'+f.id+'">帶我去</button></div>';
+  }
+  return h;
+}
+/* 「我卡住了」help panel: intent search + context diagnosis +
+   mastery map + one next-feature recommendation. */
+function openCoachHelp(initialQuery){
+  coachUse("help");
+  const diag=coachContextDiagnosis();
+  const next=nextSuggestedFeature(coachStats(),coachContext(),Date.now());
+  const box=openModal("<h2>🆘 我卡住了</h2>"+
+    '<div class="sub">用一句話描述你想做的事（例如「把檔案搬到D槽」'+
+    '「密碼放哪」「簡報新版本」「老闆插單」），教練在本機比對功能目錄'+
+    "帶你過去——不連網、不是雲端 AI。</div>"+
+    '<input type="text" id="coachQuery" placeholder="我想…（中文或英文都可以）" '+
+    'value="'+esc(initialQuery||"")+'">'+
+    '<div id="coachResults"></div>'+
+    '<div class="okBox">📍 你現在在：<b>'+esc(diag.where)+"</b>"+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">'+
+    diag.actions.map((a,i)=>'<button data-diag="'+i+'">'+esc(a.label)+
+      "</button>").join("")+"</div></div>"+
+    (next?'<div class="warnBox">🧭 下一個建議學的：<b>'+next.feature.icon+
+      " "+esc(next.feature.title)+"</b> — "+esc(next.reason)+
+      '<div style="margin-top:8px"><button class="primary" '+
+      'data-coach-go="'+next.feature.id+'">帶我去試試</button></div></div>'
+      :"")+
+    "<h3 style=\"margin:16px 0 4px\">🧭 熟練地圖</h3>"+
+    '<div class="small">用過 3 次以上的功能，教練就不再提醒；'+
+    "這裡只記錄本機使用次數，不記錄檔案內容。</div>"+
+    masteryMapHtml()+
+    '<div class="ops" style="justify-content:flex-start">'+
+    '<button id="coachTour">🧭 重看新手導覽</button>'+
+    '<button id="coachShortcuts">⌨ 全部快捷鍵</button>'+
+    '<button id="coachChecklist">✅ 開始使用清單</button>'+
+    '<span style="flex:1"></span>'+
+    '<button class="primary" id="coachClose">完成</button></div>',true);
+  const renderResults=q=>{
+    const res=matchIntent(q,5);
+    const el=box.querySelector("#coachResults");
+    if(!q.trim()){el.innerHTML="";return;}
+    el.innerHTML=res.length?res.map(r=>
+      '<div class="helpFeat"><span style="font-size:19px">'+
+      r.feature.icon+'</span><div class="hfMain"><span class="hfTitle">'+
+      esc(r.feature.title)+"</span> "+(r.feature.shortcut
+        ?'<span class="kbd">'+esc(r.feature.shortcut)+"</span>":"")+
+      '<div class="hfValue">'+esc(r.feature.value)+"</div></div>"+
+      '<button class="primary" data-coach-go="'+r.feature.id+
+      '">帶我去</button></div>').join("")
+      :'<div class="small" style="padding:10px 2px">沒比對到功能，'+
+       "換個說法試試（例如「密碼」「簡報」「插單」「備份」），"+
+       "或看下面的熟練地圖。</div>";
+    wireCoachGo(el);
+  };
+  const wireCoachGo=root=>{
+    root.querySelectorAll("[data-coach-go]").forEach(b=>{
+      b.onclick=()=>coachGoFeature(b.dataset.coachGo);});};
+  wireCoachGo(box);
+  box.querySelectorAll("[data-diag]").forEach(b=>{
+    b.onclick=()=>{closeModal();diag.actions[Number(b.dataset.diag)].fn();};});
+  const input=box.querySelector("#coachQuery");
+  input.oninput=()=>renderResults(input.value);
+  input.onkeydown=e=>{e.stopPropagation();
+    if(e.key==="Enter"){
+      const res=matchIntent(input.value,1);
+      if(res.length)coachGoFeature(res[0].feature.id);}};
+  renderResults(initialQuery||"");
+  box.querySelector("#coachTour").onclick=()=>{closeModal();startTour(0);};
+  box.querySelector("#coachShortcuts").onclick=openShortcuts;
+  box.querySelector("#coachChecklist").onclick=openChecklist;
+  box.querySelector("#coachClose").onclick=closeModal;
+  setTimeout(()=>input.focus(),30);
+}
+
+
+function coachFolderVisit(path){
+  if(!S||!path||path==="::pc")return;
+  const c=coachStats(),key=coachHashKey(path);
+  const rec=c.folderVisits[key]=c.folderVisits[key]||{count:0};
+  rec.count++;rec.lastAt=Date.now();rec.type=folderTypeOf(path);
+  pruneCoachStats(c,Date.now());scheduleSave();
+  if(rec.count>=5)maybeCoachTip("frequentFolder",{});
+  else coachAmbient({});
+}
+function coachFileOpened(entry){
+  if(!S||!entry||entry.isDir)return;
+  if(isCredentialLike(entry))return; // privacy: never track credentials
+  const c=coachStats(),key=coachHashKey(entry.path);
+  const rec=c.fileOpenDays[key]=c.fileOpenDays[key]||{days:[],count:0};
+  const today=dateKey(Date.now());
+  if(!rec.days.includes(today))rec.days.push(today);
+  rec.count++;rec.lastAt=Date.now();
+  pruneCoachStats(c,Date.now());scheduleSave();
+  if(rec.days.length>=5)
+    maybeCoachTip("frequentFileNotes",{fileKey:key,entry:entry});
+}
+function coachFilterUsed(path){
+  if(!S||!path||path==="::pc")return;
+  const c=coachStats(),key=coachHashKey(path);
+  const rec=c.filterUse[key]=c.filterUse[key]||{count:0};
+  rec.count++;rec.lastAt=Date.now();scheduleSave();
+  if(rec.count>=4)maybeCoachTip("filterRepeat",{folderKey:key});
+}
+function coachPaletteSelect(query){
+  coachSession.paletteSelected=true;
+  coachUse("palette");
+  const q=String(query||"").trim();
+  if(q.length>=2){
+    const c=coachStats(),key=coachHashKey(q);
+    const rec=c.paletteQueries[key]=c.paletteQueries[key]||{count:0};
+    rec.count++;rec.lastAt=Date.now();scheduleSave();
+    if(rec.count>=3)
+      setTimeout(()=>maybeCoachTip("paletteRepeat",
+        {paletteQueryKey:key}),600);
+  }
 }
 
 /* ================= KEYBOARD ================= */
@@ -7644,6 +8916,8 @@ document.addEventListener("keydown",e=>{
     if(classOpen){closeClassify();return;}
     return;
   }
+  if(e.key==="F1"&&!isTyping(e)){
+    e.preventDefault();openCoachHelp();return;}
   if(palOpen||isTyping(e))return;
   const ws=curWs(),tab=focusedTab();
   const ctrl=e.ctrlKey||e.metaKey;
@@ -7798,6 +9072,7 @@ $("btnBoard").onclick=openBoard;
 $("btnClassify").onclick=()=>openClassify("health");
 $("btnPalette").onclick=openPalette;
 $("btnHelp").onclick=()=>openChecklist();
+$("btnCoach").onclick=()=>openCoachHelp();
 $("btnInterrupt").onclick=()=>startInterrupt();
 $("btnShutdown").onclick=()=>openShutdown();
 $("btnShortcuts").onclick=openShortcuts;
@@ -7842,7 +9117,7 @@ window.addEventListener("beforeunload",()=>{saveNow();});
 (async function init(){
   try{INFO=JSON.parse(await fsInfo());}
   catch(e){INFO={home:"C:\\",documents:"C:\\",downloads:"C:\\",desktop:"C:\\",
-    dataDir:"",exePath:"",version:"0.3.1",drives:[],hotkeyOK:false};}
+    dataDir:"",exePath:"",version:"0.5.0",drives:[],hotkeyOK:false};}
   let restored=false,existingWithoutOnboarding=false;
   try{
     const raw=await fsLoad();

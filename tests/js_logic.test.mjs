@@ -12,9 +12,9 @@ const m = html.match(/\/\/ ==PURE-BEGIN==([\s\S]*?)\/\/ ==PURE-END==/);
 assert(m, "PURE section markers not found");
 const pure = new Function(
   m[1] +
-    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText,defaultOnboarding,normalizeOnboarding,onboardingDecision,TOUR_STEPS,CHECKLIST_ITEMS,checklistStatus,defaultContextState,normalizeContextState,sanitizeFolderTitle,interruptFolderName,elapsedLabel,dateKey,shouldShowMorning,noteVisible,noteTriggerLabel,pruneOpenEvents,companionScores,logLevelOf,logTimestampOf,normalizeLogMessage,isLogLike,parseLogText,compareLogCategories,redactText,parseVersionName,formatDateToken,bumpVersionToken,weeklyRelayDate,nextVersionName,groupVersionChains,versionBadgeMap,learnVersionRule,TERMINAL_SHELLS,normalizeTerminalShell,terminalShellLabel,psCdCommand,evaporationInfo,evaporationForecast,vaultHealthAnalyze,DATA_SECTIONS,EXPORT_PROFILES,profileSections,buildSectionsFromState,sectionItemCount,buildUnifiedEnvelope,parseImportData,importConflicts,autoBackupDue,handoverMarkdown};"
+    ";return {esc,fmtSize,pathBase,parentOf,crumbsOf,fuzzyScore,mdToHtml,parseHotkey,hotkeyMatches,iconFor,CLASS_CATEGORIES,WAREHOUSE_FOLDERS,joinPath,destForCategory,classifyEntry,isCredentialLike,suggestName,learnKeyword,healthScore,ttlStatus,ageBucket,duplicateCandidates,smartFilter,passwordStrength,generatePassword,defaultClassify,warehouseReadmeText,defaultOnboarding,normalizeOnboarding,onboardingDecision,TOUR_STEPS,CHECKLIST_ITEMS,checklistStatus,defaultContextState,normalizeContextState,sanitizeFolderTitle,interruptFolderName,elapsedLabel,dateKey,shouldShowMorning,noteVisible,noteTriggerLabel,pruneOpenEvents,companionScores,logLevelOf,logTimestampOf,normalizeLogMessage,isLogLike,parseLogText,compareLogCategories,redactText,parseVersionName,formatDateToken,bumpVersionToken,weeklyRelayDate,nextVersionName,groupVersionChains,versionBadgeMap,learnVersionRule,TERMINAL_SHELLS,normalizeTerminalShell,terminalShellLabel,psCdCommand,evaporationInfo,evaporationForecast,vaultHealthAnalyze,DATA_SECTIONS,EXPORT_PROFILES,profileSections,buildSectionsFromState,sectionItemCount,buildUnifiedEnvelope,parseImportData,importConflicts,autoBackupDue,handoverMarkdown,FEATURE_CATALOG,TIP_CATALOG,featureById,tipById,defaultCoach,normalizeCoach,coachHashKey,coachMastered,coachMasteryLevel,tipTrigger,tipWhyText,tipShouldFire,coachPickTip,matchIntent,nextSuggestedFeature,errorHelpFor,SCREEN_GUIDES,pruneCoachStats};"
 )();
-const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath, defaultOnboarding, normalizeOnboarding, onboardingDecision, TOUR_STEPS, CHECKLIST_ITEMS, checklistStatus, defaultContextState, normalizeContextState, sanitizeFolderTitle, interruptFolderName, elapsedLabel, dateKey, shouldShowMorning, noteVisible, noteTriggerLabel, pruneOpenEvents, companionScores, logLevelOf, logTimestampOf, normalizeLogMessage, isLogLike, parseLogText, compareLogCategories, redactText, parseVersionName, formatDateToken, bumpVersionToken, weeklyRelayDate, nextVersionName, groupVersionChains, versionBadgeMap, learnVersionRule, TERMINAL_SHELLS, normalizeTerminalShell, terminalShellLabel, psCdCommand, evaporationInfo, evaporationForecast, vaultHealthAnalyze, DATA_SECTIONS, EXPORT_PROFILES, profileSections, buildSectionsFromState, sectionItemCount, buildUnifiedEnvelope, parseImportData, importConflicts, autoBackupDue, handoverMarkdown } = pure;
+const { fmtSize, pathBase, parentOf, crumbsOf, fuzzyScore, mdToHtml, parseHotkey, hotkeyMatches, classifyEntry, destForCategory, isCredentialLike, suggestName, learnKeyword, healthScore, ttlStatus, ageBucket, duplicateCandidates, smartFilter, passwordStrength, generatePassword, joinPath, defaultOnboarding, normalizeOnboarding, onboardingDecision, TOUR_STEPS, CHECKLIST_ITEMS, checklistStatus, defaultContextState, normalizeContextState, sanitizeFolderTitle, interruptFolderName, elapsedLabel, dateKey, shouldShowMorning, noteVisible, noteTriggerLabel, pruneOpenEvents, companionScores, logLevelOf, logTimestampOf, normalizeLogMessage, isLogLike, parseLogText, compareLogCategories, redactText, parseVersionName, formatDateToken, bumpVersionToken, weeklyRelayDate, nextVersionName, groupVersionChains, versionBadgeMap, learnVersionRule, TERMINAL_SHELLS, normalizeTerminalShell, terminalShellLabel, psCdCommand, evaporationInfo, evaporationForecast, vaultHealthAnalyze, DATA_SECTIONS, EXPORT_PROFILES, profileSections, buildSectionsFromState, sectionItemCount, buildUnifiedEnvelope, parseImportData, importConflicts, autoBackupDue, handoverMarkdown, FEATURE_CATALOG, TIP_CATALOG, featureById, tipById, defaultCoach, normalizeCoach, coachHashKey, coachMastered, coachMasteryLevel, tipTrigger, tipWhyText, tipShouldFire, coachPickTip, matchIntent, nextSuggestedFeature, errorHelpFor, SCREEN_GUIDES, pruneCoachStats } = pure;
 
 // fmtSize
 assert.equal(fmtSize(0), "0 B");
@@ -221,7 +221,7 @@ assert.equal(onboardingDecision(
 assert.equal(onboardingDecision({ welcomeSeen: true }), "none");
 
 // Tour steps sanity: 8-11 steps, unique ids, non-empty targets/copy
-assert(TOUR_STEPS.length >= 8 && TOUR_STEPS.length <= 11);
+assert(TOUR_STEPS.length >= 8 && TOUR_STEPS.length <= 12);
 assert.equal(new Set(TOUR_STEPS.map((s) => s.id)).size, TOUR_STEPS.length);
 for (const s of TOUR_STEPS) {
   assert(s.target && s.target.length > 1, "tour target: " + s.id);
@@ -616,5 +616,204 @@ const hoAcct = handoverMarkdown({ name: "P",
   vaultServices: [{ title: "VPN", username: "yuting" }],
   includeAccounts: true });
 assert(hoAcct.includes("yuting"));
+
+
+// ---- v0.5 情境教練 ----
+assert(TIP_CATALOG.length >= 20, "at least 20 tips");
+assert(FEATURE_CATALOG.length >= 20, "feature catalog");
+const CNOW = Date.now();
+const freshCoach = () => {
+  const c = defaultCoach();
+  c.firstUseAt = CNOW;
+  return c;
+};
+// trigger: manual warehouse moves -> triage tip, with why text
+{
+  const c = freshCoach();
+  c.events.manualWarehouse = [CNOW - 1000, CNOW - 2000, CNOW - 3000];
+  const r = tipShouldFire("triageManual", c, { sessionTipsShown: 0 }, CNOW);
+  assert.equal(r.fire, true);
+  assert(r.why.includes("因為你"), "why explains trigger");
+  assert(tipWhyText("triageManual", c, {}, CNOW).includes("手動搬"));
+  // below threshold does not fire
+  const c2 = freshCoach();
+  c2.events.manualWarehouse = [CNOW - 1000];
+  assert.equal(tipShouldFire("triageManual", c2, {}, CNOW).fire, false);
+  // old events outside window do not fire
+  const c3 = freshCoach();
+  c3.events.manualWarehouse = [CNOW - 8 * 86400000, CNOW - 9 * 86400000,
+    CNOW - 10 * 86400000];
+  assert.equal(tipShouldFire("triageManual", c3, {}, CNOW).fire, false);
+}
+// mastery: feature used >=3 times suppresses its tip forever
+{
+  const c = freshCoach();
+  c.events.manualWarehouse = [CNOW, CNOW, CNOW];
+  c.featureUse.triage = 3;
+  const r = tipShouldFire("triageManual", c, {}, CNOW);
+  assert.equal(r.fire, false);
+  assert.equal(r.reason, "mastered");
+  assert.equal(coachMasteryLevel(c, "triage"), "mastered");
+  c.featureUse.triage = 1;
+  assert.equal(coachMasteryLevel(c, "triage"), "used");
+  assert.equal(coachMasteryLevel(c, "vault"), "unused");
+}
+// session cap + intensity
+{
+  const c = freshCoach();
+  c.events.copyPath = [CNOW, CNOW, CNOW];
+  assert.equal(tipShouldFire("copyPathTerminal", c,
+    { sessionTipsShown: 1 }, CNOW).reason, "session-cap");
+  c.intensity = "coach";
+  assert.equal(tipShouldFire("copyPathTerminal", c,
+    { sessionTipsShown: 2 }, CNOW).fire, true);
+  assert.equal(tipShouldFire("copyPathTerminal", c,
+    { sessionTipsShown: 3 }, CNOW).fire, false);
+  c.intensity = "quiet";
+  assert.equal(tipShouldFire("copyPathTerminal", c,
+    { sessionTipsShown: 0 }, CNOW).reason, "quiet");
+  c.intensity = "off";
+  assert.equal(tipShouldFire("copyPathTerminal", c,
+    { sessionTipsShown: 0 }, CNOW).reason, "off");
+}
+// opt-out / snooze / dismiss cooldown (3 days)
+{
+  const c = freshCoach();
+  c.events.copyPath = [CNOW, CNOW, CNOW];
+  c.tipState.copyPathTerminal = { optOut: true };
+  assert.equal(tipShouldFire("copyPathTerminal", c, {}, CNOW).reason,
+    "opt-out");
+  c.tipState.copyPathTerminal = { snoozeUntil: CNOW + 3600000 };
+  assert.equal(tipShouldFire("copyPathTerminal", c, {}, CNOW).reason,
+    "snoozed");
+  c.tipState.copyPathTerminal = { dismissedAt: CNOW - 86400000 };
+  assert.equal(tipShouldFire("copyPathTerminal", c, {}, CNOW).reason,
+    "cooldown");
+  c.tipState.copyPathTerminal = { dismissedAt: CNOW - 4 * 86400000 };
+  assert.equal(tipShouldFire("copyPathTerminal", c, {}, CNOW).fire, true);
+}
+// context triggers
+{
+  const c = freshCoach();
+  assert.equal(tipShouldFire("plaintextCredential", c,
+    { plaintextCredential: 2 }, CNOW).fire, true);
+  assert.equal(tipShouldFire("manyTabsNoGroups", c,
+    { tabCount: 9, groupCount: 0 }, CNOW).fire, true);
+  assert.equal(tipShouldFire("manyTabsNoGroups", c,
+    { tabCount: 9, groupCount: 1 }, CNOW).fire, false);
+  assert.equal(tipShouldFire("dualPaneSwitch", c,
+    { tabSwitchPairs: 6, splitOn: false }, CNOW).fire, true);
+  assert.equal(tipShouldFire("desktopHealth", c,
+    { desktopCount: 30, desktopOldestDays: 5 }, CNOW).fire, true);
+  c.flags.healthLastAt = CNOW - 86400000;
+  assert.equal(tipShouldFire("desktopHealth", c,
+    { desktopCount: 30 }, CNOW).fire, false);
+  assert.equal(tipShouldFire("shutdownEvening", c,
+    { hour: 19, sessionMs: 3 * 3600000 }, CNOW).fire, true);
+  assert.equal(tipShouldFire("shutdownEvening", c,
+    { hour: 10, sessionMs: 3 * 3600000 }, CNOW).fire, false);
+  assert.equal(tipShouldFire("ctxAbandonHelp", c,
+    { ctxAbandonSession: 3 }, CNOW).fire, true);
+  assert.equal(tipShouldFire("interruptPattern", c,
+    { workspaceSwitchesRecent: 3, newDesktopFolder: true }, CNOW).fire,
+    true);
+  assert.equal(tipShouldFire("logLens", c,
+    { logPreviewCount: 1, logSize: 2 * 1048576 }, CNOW).fire, true);
+}
+// frequent folder / file days via hashed keys
+{
+  const c = freshCoach();
+  const fk = coachHashKey("D:\\專案\\甲");
+  assert(!fk.includes("專案"), "hash key hides path");
+  c.folderVisits[fk] = { count: 5, lastAt: CNOW, type: "other" };
+  assert.equal(tipShouldFire("frequentFolder", c,
+    { folderKey: fk, folderName: "甲", hasBookmarkOrQuick: false },
+    CNOW).fire, true);
+  assert.equal(tipShouldFire("frequentFolder", c,
+    { folderKey: fk, hasBookmarkOrQuick: true }, CNOW).fire, false);
+  c.fileOpenDays[fk] = { days: ["1", "2", "3", "4", "5"], count: 9 };
+  assert.equal(tipShouldFire("frequentFileNotes", c,
+    { fileKey: fk }, CNOW).fire, true);
+}
+// backup / vault health time-based triggers
+{
+  const c = freshCoach();
+  c.firstUseAt = CNOW - 15 * 86400000;
+  assert.equal(tipShouldFire("backupNever", c, {}, CNOW).fire, true);
+  c.flags.lastExportAt = CNOW - 86400000;
+  assert.equal(tipShouldFire("backupNever", c, {}, CNOW).fire, false);
+  c.flags.vaultSetupAt = CNOW - 31 * 86400000;
+  assert.equal(tipShouldFire("vaultHealthCheck", c, {}, CNOW).fire, true);
+  c.featureUse.vaultHealth = 1;
+  assert.equal(tipShouldFire("vaultHealthCheck", c, {}, CNOW).fire, false);
+}
+// pick highest priority
+{
+  const c = freshCoach();
+  c.events.copyPath = [CNOW, CNOW, CNOW];
+  const pick = coachPickTip(c, { plaintextCredential: 1 }, CNOW);
+  assert.equal(pick.tip.id, "plaintextCredential");
+  assert(pick.why.includes("明文憑證"));
+}
+// intent matcher: Chinese intent phrases
+{
+  const top = (q) => matchIntent(q, 5).map((r) => r.feature.id);
+  assert(top("把檔案搬到D槽").includes("triage") ||
+    top("把檔案搬到D槽").includes("warehouse"));
+  assert.equal(top("密碼放哪")[0], "vault");
+  assert(top("簡報新版本").includes("versionRelay"));
+  assert(top("老闆插單").includes("interrupt"));
+  assert(top("備份換電腦").includes("datacenter"));
+  assert(top("powershell").includes("terminal"));
+  assert.deepEqual(matchIntent("", 5), []);
+  assert.deepEqual(matchIntent("zzzzqqqq", 5), []);
+}
+// next suggested feature with reason
+{
+  const c = freshCoach();
+  const n1 = nextSuggestedFeature(c, { plaintextCredential: 1 }, CNOW);
+  assert.equal(n1.feature.id, "vault");
+  assert(n1.reason.length > 0);
+  c.events.manualWarehouse = [CNOW, CNOW];
+  const n2 = nextSuggestedFeature(c, {}, CNOW);
+  assert.equal(n2.feature.id, "triage");
+}
+// error help catalog
+{
+  for (const kind of ["pasteConflict", "importParse", "vaultLocked",
+    "renameInvalid", "terminalMissing", "warehouseUnset"]) {
+    const h = errorHelpFor(kind);
+    assert(h.title && h.steps.length >= 2, kind);
+  }
+  assert.equal(errorHelpFor("vaultLocked").actionId, "vault");
+  assert.equal(errorHelpFor("warehouseUnset").actionId, "warehouse");
+}
+// screen guides: 3 steps each
+for (const s of ["triage", "vault", "datacenter", "interrupt"])
+  assert.equal(SCREEN_GUIDES[s].steps.length, 3, s);
+// normalize + prune caps
+{
+  const c = normalizeCoach({ intensity: "bogus", featureUse: [] });
+  assert.equal(c.intensity, "normal");
+  assert.deepEqual(c.featureUse, {});
+  const big = freshCoach();
+  for (let i = 0; i < 300; i++)
+    big.folderVisits["h" + i] = { count: 1, lastAt: CNOW + i };
+  big.events.copyPath = Array.from({ length: 200 }, () => CNOW);
+  pruneCoachStats(big, CNOW);
+  assert(Object.keys(big.folderVisits).length <= 200);
+  assert(big.events.copyPath.length <= 100);
+}
+// coach stats export: in full, never in share
+{
+  const st = { coach: Object.assign(freshCoach(),
+    { featureUse: { triage: 5 } }) };
+  const full = buildSectionsFromState(st, { profile: "full" });
+  assert(full.coachStats, "full backup includes coach stats");
+  assert.equal(sectionItemCount("coachStats", full.coachStats), 1);
+  const share = buildSectionsFromState(st, { profile: "share" });
+  assert(!share.coachStats, "share export excludes coach stats");
+  assert(profileSections("share").includes("coachStats") === false);
+}
 
 console.log("js_logic.test.mjs: all assertions passed");
