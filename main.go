@@ -1,6 +1,6 @@
 //go:build windows
 
-// 檔棧 FileStack v0.1 — Windows 11 portable single-exe file explorer.
+// 檔棧 FileStack v0.2 — Windows 11 portable single-exe file explorer.
 // No installer, no account, no network, no paywall: every feature is
 // unlocked. State lives next to the exe in FileStackData\state.json
 // (atomic writes), UI is embedded HTML rendered by WebView2.
@@ -19,7 +19,7 @@ import (
 var indexHTML string
 
 const windowTitle = "檔棧 FileStack"
-const version = "0.1.0"
+const version = "0.2.0"
 
 func main() {
 	if checkSingleInstance() {
@@ -113,6 +113,31 @@ func main() {
 		}
 		return okJSON(map[string]interface{}{"ok": true, "content": s}), nil
 	})
+	_ = w.Bind("fsHash", func(path string) (string, error) { return hashFileOp(path), nil })
+	_ = w.Bind("fsScan", func(reqJSON string) (string, error) { return scanOp(reqJSON), nil })
+	_ = w.Bind("fsCreateTree", func(reqJSON string) (string, error) {
+		return createTreeOp(reqJSON), nil
+	})
+	_ = w.Bind("fsMovePlan", func(reqJSON string) (string, error) {
+		return movePlanOp(reqJSON), nil
+	})
+	_ = w.Bind("fsVaultStatus", func() (string, error) { return vaultStatusOp(), nil })
+	_ = w.Bind("fsVaultLoad", func(password string) (string, error) {
+		return vaultLoadOp(password), nil
+	})
+	_ = w.Bind("fsVaultSave", func(password, plaintext string) (string, error) {
+		return vaultSaveOp(password, plaintext), nil
+	})
+	_ = w.Bind("fsVaultExport", func(destDir string) (string, error) {
+		return vaultExportOp(destDir), nil
+	})
+	_ = w.Bind("fsVaultImport", func(path, password string) (string, error) {
+		return vaultImportOp(path, password), nil
+	})
+	_ = w.Bind("fsSecureDelete", func(path string) (string, error) {
+		return secureDeleteOp(path), nil
+	})
+	_ = w.Bind("fsClipboardGet", func() (string, error) { return getClipboardText(), nil })
 	_ = w.Bind("fsClipboard", func(text string) (string, error) { return setClipboardText(text), nil })
 	_ = w.Bind("fsSetAutostart", func(on bool) (string, error) { return setAutostart(on) })
 	_ = w.Bind("fsSetCloseToTray", func(on bool) (string, error) {

@@ -59,6 +59,8 @@ var (
 	procEmptyClipboard      = user32.NewProc("EmptyClipboard")
 	procSetClipboardData    = user32.NewProc("SetClipboardData")
 	procCloseClipboard      = user32.NewProc("CloseClipboard")
+	procGetClipboardData    = user32.NewProc("GetClipboardData")
+	procGlobalSize          = kernel32.NewProc("GlobalSize")
 	procShellNotifyIconW    = shell32.NewProc("Shell_NotifyIconW")
 	procExtractIconExW      = shell32.NewProc("ExtractIconExW")
 	procShellExecuteW       = shell32.NewProc("ShellExecuteW")
@@ -540,4 +542,42 @@ func setClipboardText(text string) string {
 	procSetClipboardData.Call(cfUnicodeText, h)
 	procCloseClipboard.Call()
 	return okJSON(map[string]interface{}{"ok": true})
+}
+
+// getClipboardText reads Unicode text from the clipboard. Used by the vault
+// to clear a copied password after 30s ONLY if the clipboard still holds
+// that exact password (never clobber something the user copied later).
+func getClipboardText() string {
+	const cfUnicodeText = 13
+	r, _, _ := procOpenClipboard.Call(mainHWND)
+	if r == 0 {
+		return errJSON("剪貼簿被其他程式占用")
+	}
+	defer procCloseClipboard.Call()
+	h, _, _ := procGetClipboardData.Call(cfUnicodeText)
+	if h == 0 {
+		return okJSON(map[string]interface{}{"ok": true, "text": ""})
+	}
+	p, _, _ := procGlobalLock.Call(h)
+	if p == 0 {
+		return errJSON("剪貼簿鎖定失敗")
+	}
+	defer procGlobalUnlock.Call(h)
+	size, _, _ := procGlobalSize.Call(h)
+	n := int(size) / 2
+	if n > 1<<20 {
+		n = 1 << 20
+	}
+	u := make([]uint16, n)
+	if n > 0 {
+		procRtlMoveMemory.Call(uintptr(unsafe.Pointer(&u[0])), p, uintptr(n*2))
+	}
+	// Trim at first NUL.
+	end := 0
+	for end < len(u) && u[end] != 0 {
+		end++
+	}
+	return okJSON(map[string]interface{}{
+		"ok": true, "text": syscall.UTF16ToString(u[:end]),
+	})
 }
